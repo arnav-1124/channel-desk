@@ -1,0 +1,35 @@
+import { defineConfig } from 'vite';
+import react from '@vitejs/plugin-react';
+import tailwindcss from '@tailwindcss/vite';
+import { tanstackRouter } from '@tanstack/router-plugin/vite';
+import path from 'node:path';
+
+export default defineConfig({
+  plugins: [
+    tailwindcss(),
+    // Must precede @vitejs/plugin-react per official TanStack Router docs
+    tanstackRouter({
+      target: 'react',
+      autoCodeSplitting: true,
+    }),
+    react(),
+  ],
+  resolve: {
+    alias: {
+      '@': path.resolve(import.meta.dirname, 'src'),
+    },
+  },
+  clearScreen: false,
+  server: {
+    port: 1420,
+    strictPort: true,
+    host: '127.0.0.1',
+  },
+  envPrefix: ['VITE_', 'TAURI_ENV_'],
+  build: {
+    target: process.env.TAURI_ENV_PLATFORM === 'windows' ? 'chrome105' : 'safari13',
+    // Vite 8 uses native Oxc minifier by default (`esbuild` is deprecated and not bundled)
+    minify: process.env.TAURI_ENV_DEBUG ? false : true,
+    sourcemap: Boolean(process.env.TAURI_ENV_DEBUG),
+  },
+});

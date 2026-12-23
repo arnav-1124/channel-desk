@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Builds
+dist/
+dist-ssr/
+src-tauri/target/
+src-tauri/gen/
+
+# Generated route tree (rebuilt by @tanstack/router-plugin)
+# Keep committed only if desired; Vite regenerates cleanly on dev/build
+src/routeTree.gen.ts
+
+# Env & local secrets
+.env
+.env.*
+!.env.example
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+*.log
+.vscode/*
+!.vscode/extensions.json
