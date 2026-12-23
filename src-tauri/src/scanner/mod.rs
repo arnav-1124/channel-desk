@@ -1,9 +1,10 @@
 use std::fs;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use chrono::Utc;
-use crate::models::{ChannelMeta, ContentItemMeta, DiscoveredAsset, DiscoveredItem, WorkspaceScan};
+use crate::models::{ChannelMeta, ContentItemMeta, DiscoveredAsset, DiscoveredItem, ReviewNote, WorkspaceScan};
+use crate::security::canonical_root;
 
-fn classify_asset(file_name: &str) -> &'static str {
+pub fn classify_asset(file_name: &str) -> &'static str {
     let lower = file_name.to_lowercase();
     if lower.ends_with(".mp4") || lower.ends_with(".mov") || lower.ends_with(".webm") || lower.ends_with(".mkv") {
         "video"
@@ -11,18 +12,20 @@ fn classify_asset(file_name: &str) -> &'static str {
         "audio"
     } else if lower.ends_with(".srt") || lower.ends_with(".vtt") || lower.ends_with(".ass") {
         "caption"
-    } else if lower.ends_with(".md") {
-        "script"
-    } else if lower.starts_with("thumb")
-        && (lower.ends_with(".png") || lower.ends_with(".jpg") || lower.ends_with(".jpeg") || lower.ends_with(".webp"))
-    {
+    } else if lower.ends_with(".md") || lower.ends_with(".txt") {
+        if lower == "upload-pack.txt" {
+            "other"
+        } else {
+            "script"
+        }
+    } else if lower.ends_with(".png") || lower.ends_with(".jpg") || lower.ends_with(".jpeg") || lower.ends_with(".webp") {
         "thumbnail"
     } else {
         "other"
     }
 }
 
-fn humanize_slug(slug: &str) -> String {
+pub fn humanize_slug(slug: &str) -> String {
     slug.replace(['-', '_'], " ")
         .split_whitespace()
         .map(|w| {
@@ -36,22 +39,141 @@ fn humanize_slug(slug: &str) -> String {
         .join(" ")
 }
 
+pub fn default_channel_meta(slug: &str) -> ChannelMeta {
+    ChannelMeta {
+        slug: slug.to_string(),
+        name: humanize_slug(slug),
+        handle: None,
+        language: "hi".to_string(),
+        default_description_footer: String::new(),
+        default_tags: Vec::new(),
+        made_for_kids_default: false,
+        banner_path: None,
+        avatar_path: None,
+        updated_at: None,
+    }
+}
+
+fn find_branding_assets(ch_dir: &Path) -> (Option<String>, Option<String>) {
+    let assets_dir = ch_dir.join("assets");
+    if !assets_dir.is_dir() {
+        return (None, None);
+    }
+    let mut banner = None;
+    let mut avatar = None;
+    if let Ok(entries) = fs::read_dir(&assets_dir) {
+        for entry in entries.flatten() {
+            let p = entry.path();
+            if !p.is_file() {
+                continue;
+            }
+            let lower = entry.file_name().to_string_lossy().to_lowercase();
+            let is_img = lower.ends_with(".png") || lower.ends_with(".jpg") || lower.ends_with(".jpeg") || lower.ends_with(".webp");
+            if !is_img {
+                continue;
+            }
+            if banner.is_none() && (lower.starts_with("banner") || lower.starts_with("cover")) {
+                banner = Some(p.to_string_lossy().to_string());
+            } else if avatar.is_none() && (lower.starts_with("avatar") || lower.starts_with("profile") || lower.starts_with("logo")) {
+                avatar = Some(p.to_string_lossy().to_string());
+            }
+        }
+    }
+    (banner, avatar)
+}
+
+pub fn default_item_meta(channel_slug: &str, kind: &str, slug: &str) -> ContentItemMeta {
+    ContentItemMeta {
+        slug: slug.to_string(),
+        channel_slug: channel_slug.to_string(),
+        kind: kind.to_string(),
+        title: humanize_slug(slug),
+        status: "idea".to_string(),
+        description: String::new(),
+        tags: Vec::new(),
+        hashtags: Vec::new(),
+        pinned_comment: String::new(),
+        made_for_kids: None,
+        category: "Entertainment".to_string(),
+        language: "hi".to_string(),
+        scheduled_for: None,
+        published_url: None,
+        position: None,
+        updated_at: None,
+    }
+}
+
+fn count_unresolved_notes(item_dir: &Path) -> usize {
+    let review_path = item_dir.join("review.json");
+    if !review_path.is_file() {
+        return 0;
+    }
+    fs::read_to_string(&review_path)
+        .ok()
+        .and_then(|s| serde_json::from_str::<Vec<ReviewNote>>(&s).ok())
+        .map(|notes| notes.into_iter().filter(|n| !n.resolved).count())
+        .unwrap_or(0)
+}
+
+fn compute_readiness_warnings(kind: &str, has_meta_json: bool, meta: &ContentItemMeta, assets: &[DiscoveredAsset], unresolved: usize) -> Vec<String> {
+    let mut warnings = Vec::new();
+    if !has_meta_json {
+        warnings.push("Missing meta.json (loaded as idea)".to_string());
+    }
+    let has_video = assets.iter().any(|a| a.kind == "video");
+    let has_thumb = assets.iter().any(|a| a.kind == "thumbnail");
+    let has_caption = assets.iter().any(|a| a.kind == "caption");
+    let has_script = assets.iter().any(|a| a.kind == "script");
+
+    if kind != "post" {
+        if !has_video {
+            warnings.push("No Video".to_string());
+        }
+        if !has_thumb {
+            warnings.push("No Thumb".to_string());
+        }
+        if kind == "video" && !has_caption {
+            warnings.push("No SRT".to_string());
+        }
+        if meta.made_for_kids.is_none() {
+            warnings.push("Audience Unset".to_string());
+        }
+        if meta.tags.is_empty() {
+            warnings.push("No Tags".to_string());
+        }
+    }
+    if !has_script {
+        warnings.push("No Script".to_string());
+    }
+    if unresolved > 0 {
+        warnings.push(format!("{unresolved} Open Note{}", if unresolved == 1 { "" } else { "s" }));
+    }
+    warnings
+}
+
 fn scan_item_folder(channel_slug: &str, kind: &str, item_dir: &Path) -> DiscoveredItem {
     let slug = item_dir.file_name().and_then(|s| s.to_str()).unwrap_or("unknown").to_string();
-    let mut warnings = Vec::new();
     let meta_path = item_dir.join("meta.json");
     let has_meta_json = meta_path.is_file();
+    let mut parse_warn = None;
 
     let meta = if has_meta_json {
-        match fs::read_to_string(&meta_path).and_then(|s| serde_json::from_str::<ContentItemMeta>(&s).map_err(|e| std::io::Error::new(std::io::ErrorKind::InvalidData, e))) {
-            Ok(parsed) => parsed,
+        match fs::read_to_string(&meta_path)
+            .and_then(|s| serde_json::from_str::<ContentItemMeta>(&s).map_err(|e| std::io::Error::new(std::io::ErrorKind::InvalidData, e)))
+        {
+            Ok(mut parsed) => {
+                // Keep folder-derived identity consistent
+                parsed.slug = slug.clone();
+                parsed.channel_slug = channel_slug.to_string();
+                parsed.kind = kind.to_string();
+                parsed
+            }
             Err(err) => {
-                warnings.push(format!("Invalid meta.json: {err}"));
+                parse_warn = Some(format!("Invalid meta.json: {err}"));
                 default_item_meta(channel_slug, kind, &slug)
             }
         }
     } else {
-        warnings.push("Missing meta.json (loaded as idea draft)".to_string());
         default_item_meta(channel_slug, kind, &slug)
     };
 
@@ -75,6 +197,13 @@ fn scan_item_folder(channel_slug: &str, kind: &str, item_dir: &Path) -> Discover
             });
         }
     }
+    assets.sort_by(|a, b| a.kind.cmp(&b.kind).then_with(|| a.name.cmp(&b.name)));
+
+    let unresolved_notes = count_unresolved_notes(item_dir);
+    let mut warnings = compute_readiness_warnings(kind, has_meta_json, &meta, &assets, unresolved_notes);
+    if let Some(w) = parse_warn {
+        warnings.insert(0, w);
+    }
 
     DiscoveredItem {
         slug,
@@ -82,48 +211,23 @@ fn scan_item_folder(channel_slug: &str, kind: &str, item_dir: &Path) -> Discover
         kind: kind.to_string(),
         folder_path: item_dir.to_string_lossy().to_string(),
         has_meta_json,
+        unresolved_notes,
         meta,
         assets,
         warnings,
     }
 }
 
-fn default_item_meta(channel_slug: &str, kind: &str, slug: &str) -> ContentItemMeta {
-    ContentItemMeta {
-        slug: slug.to_string(),
-        channel_slug: channel_slug.to_string(),
-        kind: kind.to_string(),
-        title: humanize_slug(slug),
-        status: "idea".to_string(),
-        description: String::new(),
-        tags: Vec::new(),
-        hashtags: Vec::new(),
-        pinned_comment: String::new(),
-        made_for_kids: None,
-        category: "Entertainment".to_string(),
-        language: "hi".to_string(),
-        scheduled_for: None,
-        published_url: None,
-        updated_at: None,
-    }
-}
-
 /// Scans `<root>/channels/<channel-slug>/{videos,shorts,posts}/<item-slug>/` safely.
 pub fn scan_root(root_path: &str) -> Result<WorkspaceScan, String> {
-    let root = PathBuf::from(root_path)
-        .canonicalize()
-        .map_err(|e| format!("Cannot access folder '{root_path}': {e}"))?;
-    if !root.is_dir() {
-        return Err("Selected path is not a directory.".to_string());
-    }
-
+    let root = canonical_root(root_path)?;
     let channels_dir = root.join("channels");
     let mut channels = Vec::new();
     let mut items = Vec::new();
     let mut warnings = Vec::new();
 
     if !channels_dir.is_dir() {
-        warnings.push("No 'channels/' subfolder found yet inside the connected root.".to_string());
+        warnings.push("No 'channels/' subfolder yet — create a channel or click Create Sample Channel.".to_string());
         return Ok(WorkspaceScan {
             root_path: root.to_string_lossy().to_string(),
             scanned_at: Utc::now().to_rfc3339(),
@@ -141,35 +245,25 @@ pub fn scan_root(root_path: &str) -> Result<WorkspaceScan, String> {
         }
         let slug = entry.file_name().to_string_lossy().to_string();
         let ch_json = ch_dir.join("channel.json");
-        let ch_meta = if ch_json.is_file() {
-            match fs::read_to_string(&ch_json).and_then(|s| serde_json::from_str::<ChannelMeta>(&s).map_err(|e| std::io::Error::new(std::io::ErrorKind::InvalidData, e))) {
-                Ok(parsed) => parsed,
+        let mut ch_meta = if ch_json.is_file() {
+            match fs::read_to_string(&ch_json)
+                .and_then(|s| serde_json::from_str::<ChannelMeta>(&s).map_err(|e| std::io::Error::new(std::io::ErrorKind::InvalidData, e)))
+            {
+                Ok(mut parsed) => {
+                    parsed.slug = slug.clone();
+                    parsed
+                }
                 Err(err) => {
                     warnings.push(format!("Invalid channel.json in '{slug}': {err}"));
-                    ChannelMeta {
-                        slug: slug.clone(),
-                        name: humanize_slug(&slug),
-                        handle: None,
-                        language: "hi".to_string(),
-                        default_description_footer: String::new(),
-                        default_tags: Vec::new(),
-                        made_for_kids_default: false,
-                        updated_at: None,
-                    }
+                    default_channel_meta(&slug)
                 }
             }
         } else {
-            ChannelMeta {
-                slug: slug.clone(),
-                name: humanize_slug(&slug),
-                handle: None,
-                language: "hi".to_string(),
-                default_description_footer: String::new(),
-                default_tags: Vec::new(),
-                made_for_kids_default: false,
-                updated_at: None,
-            }
+            default_channel_meta(&slug)
         };
+        let (banner_path, avatar_path) = find_branding_assets(&ch_dir);
+        ch_meta.banner_path = banner_path;
+        ch_meta.avatar_path = avatar_path;
         channels.push(ch_meta);
 
         for (dir_name, kind) in [("videos", "video"), ("shorts", "short"), ("posts", "post")] {
@@ -187,6 +281,9 @@ pub fn scan_root(root_path: &str) -> Result<WorkspaceScan, String> {
             }
         }
     }
+
+    channels.sort_by(|a, b| a.slug.cmp(&b.slug));
+    items.sort_by(|a, b| a.channel_slug.cmp(&b.channel_slug).then_with(|| a.kind.cmp(&b.kind)).then_with(|| a.slug.cmp(&b.slug)));
 
     Ok(WorkspaceScan {
         root_path: root.to_string_lossy().to_string(),

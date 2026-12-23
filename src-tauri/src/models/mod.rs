@@ -1,10 +1,19 @@
 use serde::{Deserialize, Serialize};
 
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[serde(rename_all = "camelCase")]
+pub struct AppConfig {
+    pub last_root_path: Option<String>,
+    #[serde(default)]
+    pub recent_roots: Vec<String>,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ChannelMeta {
     pub slug: String,
     pub name: String,
+    #[serde(default)]
     pub handle: Option<String>,
     #[serde(default = "default_lang")]
     pub language: String,
@@ -14,6 +23,11 @@ pub struct ChannelMeta {
     pub default_tags: Vec<String>,
     #[serde(default)]
     pub made_for_kids_default: bool,
+    #[serde(default)]
+    pub banner_path: Option<String>,
+    #[serde(default)]
+    pub avatar_path: Option<String>,
+    #[serde(default)]
     pub updated_at: Option<String>,
 }
 
@@ -45,7 +59,22 @@ pub struct ContentItemMeta {
     pub scheduled_for: Option<String>,
     #[serde(default)]
     pub published_url: Option<String>,
+    #[serde(default)]
+    pub position: Option<f64>,
+    #[serde(default)]
     pub updated_at: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ReviewNote {
+    pub id: String,
+    #[serde(default)]
+    pub timestamp: String,
+    pub text: String,
+    #[serde(default)]
+    pub resolved: bool,
+    pub created_at: String,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -65,6 +94,7 @@ pub struct DiscoveredItem {
     pub kind: String,
     pub folder_path: String,
     pub has_meta_json: bool,
+    pub unresolved_notes: usize,
     pub meta: ContentItemMeta,
     pub assets: Vec<DiscoveredAsset>,
     pub warnings: Vec<String>,

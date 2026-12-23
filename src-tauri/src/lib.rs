@@ -1,20 +1,32 @@
+mod commands;
 mod models;
 mod scanner;
+mod security;
+mod watcher;
 
-use models::WorkspaceScan;
-
-#[tauri::command]
-fn scan_workspace(root_path: String) -> Result<WorkspaceScan, String> {
-    scanner::scan_root(&root_path)
-}
+use watcher::WatcherState;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
+        .manage(WatcherState::new())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_fs::init())
         .plugin(tauri_plugin_opener::init())
-        .invoke_handler(tauri::generate_handler![scan_workspace])
+        .invoke_handler(tauri::generate_handler![
+            commands::get_app_config,
+            commands::set_last_root,
+            commands::scan_workspace,
+            commands::create_channel,
+            commands::update_channel_meta,
+            commands::create_item,
+            commands::update_item_meta,
+            commands::read_item_text,
+            commands::write_item_text,
+            commands::read_review_notes,
+            commands::save_review_notes,
+            commands::create_sample_workspace,
+        ])
         .run(tauri::generate_context!())
         .expect("error while running ChannelDesk");
 }

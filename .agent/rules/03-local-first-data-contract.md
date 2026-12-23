@@ -12,7 +12,7 @@ The user's connected folder **is the database**. It must work cleanly on **any d
         ├── assets/               # Shared logos, banners, intros, audio kits
         ├── videos/
         │   └── <item-slug>/
-        │       ├── meta.json     # Optional sidecar (status, SEO, chapters, flags)
+        │       ├── meta.json     # Optional sidecar (status, position, SEO, chapters, flags)
         │       ├── script.md     # Also auto-detects raw-story*.md, storyboard*.md
         │       ├── review.json   # Optional timestamped review comments
         │       ├── *.mp4 / *.mov / *.webm

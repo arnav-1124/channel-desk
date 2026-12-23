@@ -14,14 +14,18 @@
       {
         "label": "main",
         "title": "ChannelDesk",
-        "width": 1280,
-        "height": 800,
+        "width": 1360,
+        "height": 840,
         "minWidth": 960,
         "minHeight": 640
       }
     ],
     "security": {
-      "csp": "default-src 'self'; img-src 'self' asset: http://asset.localhost data:; media-src 'self' asset: http://asset.localhost; style-src 'self' 'unsafe-inline'"
+      "assetProtocol": {
+        "enable": true,
+        "scope": []
+      },
+      "csp": "default-src 'self' ipc: http://ipc.localhost; img-src 'self' asset: http://asset.localhost blob: data:; media-src 'self' asset: http://asset.localhost blob: data:; style-src 'self' 'unsafe-inline'"
     }
   },
   "bundle": {

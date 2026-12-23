@@ -5,7 +5,7 @@
 - Feature-sliced frontend under `src/`:
   - `src/routes/` — thin TanStack Router route entrypoints only.
   - `src/features/<domain>/` — domain UI, hooks, and helpers (`workspace`, `dashboard`, `channels`, `items`, `upload-pack`).
-  - `src/components/ui/` — reusable dark UI primitives (Radix UI based — no raw ugly browser number spinners, native `title` popups, or unstyled scrollbars).
+  - `src/components/ui/` — reusable dark UI primitives copied/adapted in **shadcn/ui style** on top of Radix UI (do **not** install `shadcn` as a dependency; no raw ugly browser number spinners, native `title` popups, or unstyled scrollbars).
   - `src/lib/` — typed Tauri `invoke` wrappers (`tauriApi.ts`), `zod` v4 schemas, formatters.
 - Modular Rust backend under `src-tauri/src/`:
   - `commands/` — thin Tauri command handlers (validate & jail every path!).
