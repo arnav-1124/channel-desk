@@ -73,6 +73,7 @@ export function TopBar({ onOpenPalette }: { onOpenPalette: () => void }) {
 function buildBreadcrumbs(pathname: string): string[] {
   if (pathname === '/' || pathname === '') return ['ChannelDesk', 'Overview'];
   if (pathname.startsWith('/channels')) return ['ChannelDesk', 'Channels'];
+  if (pathname.startsWith('/tools')) return ['ChannelDesk', 'Tools'];
   if (pathname.startsWith('/settings')) return ['ChannelDesk', 'Folders'];
   if (pathname.startsWith('/items/')) {
     const parts = pathname.split('/').filter(Boolean);

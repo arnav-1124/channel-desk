@@ -57,7 +57,7 @@ function ChannelsPage() {
         <div>
           <h1 className="text-xl font-semibold tracking-tight">Channels</h1>
           <p className="text-xs text-ink-secondary mt-0.5">
-            Branding preview (from <code className="font-mono">assets/banner.*</code> &amp; <code className="font-mono">avatar.*</code>) and per-channel defaults in <code className="font-mono">channel.json</code>.
+            Preview your banner and profile picture, and set default tags and descriptions for new uploads.
           </p>
         </div>
         {scan && (
@@ -151,7 +151,7 @@ function ChannelsPage() {
                 </label>
                 <div className="flex justify-end">
                   <button type="button" disabled={saving} onClick={() => void handleSave()} className="h-8 px-4 rounded-md bg-white text-black font-medium hover:bg-white/90 inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-40">
-                    <Save className="w-3.5 h-3.5" /> {saving ? 'Saving...' : 'Save channel.json'}
+                    <Save className="w-3.5 h-3.5" /> {saving ? 'Saving...' : 'Save Defaults'}
                   </button>
                 </div>
               </div>

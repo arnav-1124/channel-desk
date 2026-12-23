@@ -5,12 +5,14 @@ export function Slider({
   value,
   min = 0,
   max = 100,
+  step = 1,
   onChange,
   ariaLabel,
 }: {
   value: number;
   min?: number;
   max?: number;
+  step?: number;
   onChange: (next: number) => void;
   ariaLabel?: string;
 }) {
@@ -21,7 +23,9 @@ export function Slider({
     const rect = trackRef.current?.getBoundingClientRect();
     if (!rect || rect.width <= 0) return;
     const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
-    onChange(Math.round(min + ratio * (max - min)));
+    const raw = min + ratio * (max - min);
+    const snapped = step > 1 ? Math.round((raw - min) / step) * step + min : Math.round(raw);
+    onChange(Math.max(min, Math.min(max, snapped)));
   };
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {

@@ -211,7 +211,7 @@ function OverviewPage() {
               <div className="flex flex-wrap items-center gap-2">
                 <div className="relative flex-1 min-w-[200px] max-w-xs">
                   <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-ink-muted" />
-                  <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search title, slug, tag..." className="w-full h-8 pl-8 pr-3 rounded-md bg-surface border border-white/[0.1] text-xs focus:outline-none focus:border-white/30" />
+                  <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search title, folder, or tag..." className="w-full h-8 pl-8 pr-3 rounded-md bg-surface border border-white/[0.1] text-xs focus:outline-none focus:border-white/30" />
                 </div>
                 <Select ariaLabel="Filter by channel" value={channelFilter} onValueChange={setChannelFilter} options={[{ value: 'all', label: 'All Channels' }, ...scan.channels.map((c) => ({ value: c.slug, label: c.name }))]} />
                 <Select ariaLabel="Filter by format" value={kindFilter} onValueChange={(v) => setKindFilter(v as 'all' | ContentKind)} options={[{ value: 'all', label: 'All Formats' }, { value: 'video', label: 'Videos' }, { value: 'short', label: 'Shorts' }, { value: 'post', label: 'Posts' }]} />

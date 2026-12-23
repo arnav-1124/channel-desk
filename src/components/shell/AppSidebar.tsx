@@ -7,6 +7,7 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   Tv,
+  Wrench,
 } from 'lucide-react';
 import { useWorkspace } from '@/app/WorkspaceContext';
 import { Tooltip } from '@/components/ui/Tooltip';
@@ -21,6 +22,7 @@ const COLLAPSED_WIDTH = 56;
 const NAV_ITEMS = [
   { to: '/', label: 'Overview', icon: LayoutDashboard },
   { to: '/channels', label: 'Channels', icon: Tv },
+  { to: '/tools', label: 'Tools', icon: Wrench },
   { to: '/settings', label: 'Folders', icon: FolderCog },
 ] as const;
 
@@ -265,7 +267,7 @@ export function AppSidebar() {
               </button>
             </Tooltip>
             <div className="px-1 flex items-center justify-between text-[9.5px] text-ink-muted">
-              <span>Sync-safe JSON</span>
+              <span>Saved on your PC</span>
               <span className="font-mono opacity-75">Ctrl+B</span>
             </div>
           </>
