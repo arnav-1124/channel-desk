@@ -269,6 +269,47 @@ pub fn create_sample_workspace(app: tauri::AppHandle, root_path: String) -> Resu
     create_sample_workspace_impl(&canon.to_string_lossy())
 }
 
+#[tauri::command]
+pub fn save_export_file(target_path: String, content: String) -> Result<(), String> {
+    let p = PathBuf::from(&target_path);
+    if !p.is_absolute() {
+        return Err("Export destination must be an absolute path.".to_string());
+    }
+    let ext = p.extension().and_then(|e| e.to_str()).unwrap_or("").to_lowercase();
+    if !matches!(ext.as_str(), "md" | "csv" | "xls" | "txt" | "json" | "html") {
+        return Err(format!("Unsupported export file type '.{ext}'."));
+    }
+    if let Some(parent) = p.parent() {
+        if !parent.is_dir() {
+            return Err("Destination folder does not exist.".to_string());
+        }
+    }
+    write_atomic(&p, &content)
+}
+
+#[tauri::command]
+pub fn open_print_report(app: tauri::AppHandle, file_name: String, html: String) -> Result<String, String> {
+    let safe_base: String = file_name
+        .chars()
+        .filter(|c| c.is_ascii_alphanumeric() || *c == '-' || *c == '_' || *c == '.')
+        .collect();
+    let final_name = if safe_base.ends_with(".html") {
+        safe_base
+    } else {
+        "channeldesk-report.html".to_string()
+    };
+    let dir = std::env::temp_dir().join("channel-desk-reports");
+    fs::create_dir_all(&dir).map_err(|e| format!("Failed creating report folder: {e}"))?;
+    let out_path = dir.join(final_name);
+    write_atomic(&out_path, &html)?;
+    let path_str = out_path.to_string_lossy().to_string();
+    use tauri_plugin_opener::OpenerExt;
+    app.opener()
+        .open_path(&path_str, None::<&str>)
+        .map_err(|e| format!("Failed opening report preview: {e}"))?;
+    Ok(path_str)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

@@ -1,0 +1,219 @@
+import { useEffect, useState } from 'react';
+import { invoke } from '@tauri-apps/api/core';
+import { listen } from '@tauri-apps/api/event';
+import { CheckCircle2, CloudDownload, Loader2 } from 'lucide-react';
+import { Dialog } from '@/components/ui/Dialog';
+import { Switch } from '@/components/ui/Switch';
+import { isTauriRuntime } from '@/lib/storageAdapter';
+
+interface ImportProgress {
+  stage: string;
+  current: number;
+  total: number;
+  message: string;
+}
+
+interface ImportSummary {
+  channelSlug: string;
+  channelName: string;
+  handle: string;
+  videosImported: number;
+  shortsImported: number;
+  thumbnailsDownloaded: number;
+  gotBanner: boolean;
+  gotAvatar: boolean;
+}
+
+export function ImportChannelModal({
+  open,
+  onOpenChange,
+  rootPath,
+  onImported,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  rootPath: string;
+  onImported: (channelSlug: string, summaryText: string) => Promise<void>;
+}) {
+  const [handle, setHandle] = useState('');
+  const [maxVideos, setMaxVideos] = useState('15');
+  const [maxShorts, setMaxShorts] = useState('25');
+  const [includeThumbs, setIncludeThumbs] = useState(true);
+  const [running, setRunning] = useState(false);
+  const [progress, setProgress] = useState<ImportProgress | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [result, setResult] = useState<ImportSummary | null>(null);
+
+  useEffect(() => {
+    if (!open || !isTauriRuntime()) return;
+    let unlisten: (() => void) | null = null;
+    listen<ImportProgress>('import-progress', (ev) => {
+      setProgress(ev.payload);
+    }).then((fn) => {
+      unlisten = fn;
+    });
+    return () => {
+      if (unlisten) unlisten();
+    };
+  }, [open]);
+
+  const handleClose = (next: boolean) => {
+    if (running) return;
+    setError(null);
+    setResult(null);
+    setProgress(null);
+    onOpenChange(next);
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!isTauriRuntime()) {
+      setError('Open ChannelDesk desktop app to import a YouTube channel into your folder.');
+      return;
+    }
+    setError(null);
+    setResult(null);
+    setRunning(true);
+    setProgress({ stage: 'channel', current: 0, total: 1, message: 'Connecting to YouTube...' });
+
+    try {
+      const summary = await invoke<ImportSummary>('import_channel_by_handle', {
+        rootPath,
+        handle,
+        maxVideos: Math.max(0, Math.min(50, Number(maxVideos) || 0)),
+        maxShorts: Math.max(0, Math.min(50, Number(maxShorts) || 0)),
+        includeThumbnails: includeThumbs,
+      });
+      setResult(summary);
+      const parts = [
+        `${summary.videosImported} video${summary.videosImported === 1 ? '' : 's'}`,
+        `${summary.shortsImported} Short${summary.shortsImported === 1 ? '' : 's'}`,
+      ];
+      await onImported(summary.channelSlug, `Imported ${summary.channelName}: ${parts.join(', ')}`);
+    } catch (err) {
+      setError(typeof err === 'string' ? err : err instanceof Error ? err.message : 'Import failed. Check the @handle and try again.');
+    } finally {
+      setRunning(false);
+    }
+  };
+
+  const pct =
+    progress && progress.total > 0 ? Math.min(100, Math.round((progress.current / progress.total) * 100)) : 0;
+
+  return (
+    <Dialog
+      open={open}
+      onOpenChange={handleClose}
+      title="Import Channel from YouTube"
+      description="Copies a public channel's banner, profile picture, recent videos, Shorts, tags, and cover images into your folder — no login needed."
+    >
+      <form onSubmit={(e) => void handleSubmit(e)} className="space-y-4 text-xs">
+        <label className="block space-y-1">
+          <span className="text-[11px] font-medium text-ink-secondary">Channel @handle or Link</span>
+          <input
+            autoFocus
+            disabled={running}
+            value={handle}
+            onChange={(e) => setHandle(e.target.value)}
+            placeholder="@urokaproduction or https://www.youtube.com/@handle"
+            className="w-full h-9 px-3 rounded-md bg-canvas border border-white/[0.12] text-white placeholder:text-ink-muted focus:outline-none focus:border-white/30 disabled:opacity-50"
+          />
+          <span className="block text-[10.5px] text-ink-muted">
+            Safe for your own channel — reads public pages gently with no login or cookies.
+          </span>
+        </label>
+
+        <div className="grid grid-cols-2 gap-3">
+          <label className="block space-y-1">
+            <span className="text-[11px] font-medium text-ink-secondary">Recent Videos to Import (max 50)</span>
+            <input
+              disabled={running}
+              value={maxVideos}
+              onChange={(e) => setMaxVideos(e.target.value.replace(/[^\d]/g, ''))}
+              placeholder="15"
+              className="w-full h-9 px-3 rounded-md bg-canvas border border-white/[0.12] font-mono text-white disabled:opacity-50"
+            />
+          </label>
+          <label className="block space-y-1">
+            <span className="text-[11px] font-medium text-ink-secondary">Recent Shorts to Import (max 50)</span>
+            <input
+              disabled={running}
+              value={maxShorts}
+              onChange={(e) => setMaxShorts(e.target.value.replace(/[^\d]/g, ''))}
+              placeholder="25"
+              className="w-full h-9 px-3 rounded-md bg-canvas border border-white/[0.12] font-mono text-white disabled:opacity-50"
+            />
+          </label>
+        </div>
+
+        <label className="flex items-center justify-between gap-3 rounded-lg border border-white/[0.08] bg-canvas px-3 py-2.5 cursor-pointer">
+          <div>
+            <div className="text-ink-primary font-medium">Download Cover Images</div>
+            <div className="text-[10.5px] text-ink-muted">Saves each video and Short&apos;s thumbnail right into its folder</div>
+          </div>
+          <Switch
+            checked={includeThumbs}
+            onCheckedChange={setIncludeThumbs}
+            ariaLabel="Download cover images"
+          />
+        </label>
+
+        {running && progress && (
+          <div className="rounded-lg border border-white/[0.1] bg-canvas p-3 space-y-2">
+            <div className="flex items-center justify-between text-[11px]">
+              <span className="inline-flex items-center gap-1.5 text-white">
+                <Loader2 className="w-3.5 h-3.5 animate-spin text-sky-300" />
+                {progress.message}
+              </span>
+              <span className="font-mono text-ink-muted">{pct}%</span>
+            </div>
+            <div className="h-1.5 rounded-full bg-white/[0.08] overflow-hidden">
+              <div className="h-full bg-sky-400 transition-all" style={{ width: `${pct}%` }} />
+            </div>
+          </div>
+        )}
+
+        {error && (
+          <div className="rounded-lg border border-red-500/30 bg-red-500/10 p-3 text-red-200 leading-relaxed">
+            {error}
+          </div>
+        )}
+
+        {result && (
+          <div className="rounded-lg border border-emerald-500/25 bg-emerald-500/10 p-3 text-emerald-200 flex items-start gap-2">
+            <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
+            <div className="space-y-0.5">
+              <div className="font-semibold text-emerald-100">{result.channelName} imported!</div>
+              <div className="text-[11px]">
+                {result.videosImported} videos · {result.shortsImported} Shorts · {result.thumbnailsDownloaded} cover images
+                {result.gotBanner ? ' · Banner' : ''}
+                {result.gotAvatar ? ' · Profile pic' : ''}
+              </div>
+            </div>
+          </div>
+        )}
+
+        <div className="flex justify-end gap-2 pt-1">
+          <button
+            type="button"
+            disabled={running}
+            onClick={() => handleClose(false)}
+            className="h-8 px-3 rounded-md border border-white/[0.12] bg-elevated hover:bg-white/[0.08] text-xs cursor-pointer disabled:opacity-40"
+          >
+            {result ? 'Done' : 'Cancel'}
+          </button>
+          {!result && (
+            <button
+              type="submit"
+              disabled={running || !handle.trim()}
+              className="h-8 px-3.5 rounded-md bg-white text-black font-medium hover:bg-white/90 inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-40"
+            >
+              <CloudDownload className="w-3.5 h-3.5" />
+              {running ? 'Importing...' : 'Start Import'}
+            </button>
+          )}
+        </div>
+      </form>
+    </Dialog>
+  );
+}

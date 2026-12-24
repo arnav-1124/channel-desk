@@ -1,11 +1,14 @@
 import { useEffect, useState } from 'react';
 import { createFileRoute, Link } from '@tanstack/react-router';
-import { Plus, Save } from 'lucide-react';
+import { CloudDownload, Plus, Save } from 'lucide-react';
 import { useWorkspace } from '@/app/WorkspaceContext';
+import { ExportBar } from '@/components/ExportBar';
 import { Switch } from '@/components/ui/Switch';
 import { ChannelBanner } from '@/features/channels/ChannelBanner';
+import { ImportChannelModal } from '@/features/channels/ImportChannelModal';
 import { CreateChannelModal } from '@/features/dashboard/CreateModals';
 import { KindBadge } from '@/features/dashboard/ItemCard';
+import { buildChannelExport } from '@/lib/exporters';
 import { tauriStorageAdapter } from '@/lib/storageAdapter';
 import { splitCsvTokens } from '@/lib/utils';
 import type { ChannelMeta } from '@/lib/schemas';
@@ -15,13 +18,14 @@ export const Route = createFileRoute('/channels')({
 });
 
 function ChannelsPage() {
-  const { scan, createChannel, updateChannel } = useWorkspace();
+  const { scan, createChannel, updateChannel, rescan, notify } = useWorkspace();
   const [selectedSlug, setSelectedSlug] = useState<string | null>(null);
   const [draft, setDraft] = useState<ChannelMeta | null>(null);
   const [tagsRaw, setTagsRaw] = useState('');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [showCreate, setShowCreate] = useState(false);
+  const [showImport, setShowImport] = useState(false);
 
   const activeSlug = selectedSlug ?? scan?.channels[0]?.slug ?? null;
   const activeChannel = scan?.channels.find((c) => c.slug === activeSlug) ?? null;
@@ -61,9 +65,14 @@ function ChannelsPage() {
           </p>
         </div>
         {scan && (
-          <button type="button" onClick={() => setShowCreate(true)} className="h-8 px-3.5 rounded-md bg-white text-black text-xs font-medium hover:bg-white/90 inline-flex items-center gap-1.5 cursor-pointer">
-            <Plus className="w-3.5 h-3.5" /> New Channel
-          </button>
+          <div className="flex items-center gap-2 shrink-0">
+            <button type="button" onClick={() => setShowImport(true)} className="h-8 px-3 rounded-md border border-white/[0.12] bg-elevated hover:bg-white/[0.08] text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer">
+              <CloudDownload className="w-3.5 h-3.5" /> Import from YouTube
+            </button>
+            <button type="button" onClick={() => setShowCreate(true)} className="h-8 px-3.5 rounded-md bg-white text-black text-xs font-medium hover:bg-white/90 inline-flex items-center gap-1.5 cursor-pointer">
+              <Plus className="w-3.5 h-3.5" /> New Channel
+            </button>
+          </div>
         )}
       </header>
 
@@ -100,24 +109,32 @@ function ChannelsPage() {
               {/* Real Channel Banner & Avatar Card */}
               <div className="rounded-xl border border-white/[0.08] bg-surface overflow-hidden">
                 <ChannelBanner bannerPath={activeChannel.bannerPath} name={activeChannel.name} />
-                <div className="px-5 py-3.5 flex items-center gap-4 relative z-20">
-                  {activeChannel.avatarPath ? (
-                    <img
-                      src={tauriStorageAdapter.toMediaUrl(activeChannel.avatarPath)}
-                      alt={activeChannel.name}
-                      className="w-18 h-18 -mt-10 rounded-full object-cover border-4 border-surface bg-canvas shadow-lg shrink-0"
-                    />
-                  ) : (
-                    <div className="w-18 h-18 -mt-10 rounded-full border-4 border-surface bg-white/10 flex items-center justify-center text-lg font-bold shrink-0">
-                      {activeChannel.name.slice(0, 2).toUpperCase()}
-                    </div>
-                  )}
-                  <div className="min-w-0">
-                    <div className="text-base font-semibold text-white truncate">{activeChannel.name}</div>
-                    <div className="text-[11px] text-ink-muted font-mono truncate">
-                      {activeChannel.handle ?? `@${activeChannel.slug}`} · {channelItems.length} item(s)
+                <div className="px-5 py-3.5 flex flex-wrap items-center justify-between gap-4 relative z-20">
+                  <div className="flex items-center gap-4 min-w-0">
+                    {activeChannel.avatarPath ? (
+                      <img
+                        src={tauriStorageAdapter.toMediaUrl(activeChannel.avatarPath)}
+                        alt={activeChannel.name}
+                        className="w-18 h-18 -mt-10 rounded-full object-cover border-4 border-surface bg-canvas shadow-lg shrink-0"
+                      />
+                    ) : (
+                      <div className="w-18 h-18 -mt-10 rounded-full border-4 border-surface bg-white/10 flex items-center justify-center text-lg font-bold shrink-0">
+                        {activeChannel.name.slice(0, 2).toUpperCase()}
+                      </div>
+                    )}
+                    <div className="min-w-0">
+                      <div className="text-base font-semibold text-white truncate">{activeChannel.name}</div>
+                      <div className="text-[11px] text-ink-muted font-mono truncate">
+                        {activeChannel.handle ?? `@${activeChannel.slug}`} · {channelItems.length} item(s)
+                      </div>
                     </div>
                   </div>
+                  <ExportBar
+                    label="Export Channel"
+                    buildArtifact={(fmt) => buildChannelExport(activeChannel, channelItems, fmt)}
+                    notify={notify}
+                    onError={setError}
+                  />
                 </div>
               </div>
 
@@ -185,6 +202,18 @@ function ChannelsPage() {
       )}
 
       {showCreate && <CreateChannelModal onClose={() => setShowCreate(false)} onCreate={createChannel} />}
+      {scan && (
+        <ImportChannelModal
+          open={showImport}
+          onOpenChange={setShowImport}
+          rootPath={scan.rootPath}
+          onImported={async (slug, msg) => {
+            await rescan(true);
+            setSelectedSlug(slug);
+            notify(msg);
+          }}
+        />
+      )}
     </div>
   );
 }

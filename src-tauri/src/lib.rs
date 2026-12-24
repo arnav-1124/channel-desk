@@ -1,4 +1,5 @@
 mod commands;
+mod importer;
 mod models;
 mod scanner;
 mod security;
@@ -26,6 +27,9 @@ pub fn run() {
             commands::read_review_notes,
             commands::save_review_notes,
             commands::create_sample_workspace,
+            commands::save_export_file,
+            commands::open_print_report,
+            importer::import_channel_by_handle,
         ])
         .run(tauri::generate_context!())
         .expect("error while running ChannelDesk");

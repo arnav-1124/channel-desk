@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { CheckCircle2, CircleAlert, Copy, FileDown, FolderOpen } from 'lucide-react';
+import { ExportBar } from '@/components/ExportBar';
+import { buildItemExport } from '@/lib/exporters';
 import { buildFullDescription, buildUploadPackText, computeReadiness } from '@/lib/readiness';
 import { tauriStorageAdapter } from '@/lib/storageAdapter';
 import type { ChannelMeta, DiscoveredItem } from '@/lib/schemas';
@@ -82,6 +84,31 @@ export function UploadPackTab({
 
         <div className="h-1.5 rounded-full bg-canvas overflow-hidden">
           <div className={`h-full transition-all ${requiredOk ? 'bg-emerald-400' : 'bg-amber-400'}`} style={{ width: `${Math.round((passed / Math.max(1, checks.length)) * 100)}%` }} />
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-white/[0.06]">
+          <span className="text-[11px] text-ink-secondary">
+            Save this {item.kind} (details, checklist, script &amp; notes) for Notion, Google Sheets, Excel, or PDF:
+          </span>
+          <ExportBar
+            label="Export Item"
+            notify={notify}
+            onError={setError}
+            buildArtifact={async (fmt) => {
+              let scriptText = '';
+              let notes = undefined;
+              const scriptAsset = item.assets.find((a) => a.kind === 'script');
+              if (scriptAsset) {
+                try {
+                  scriptText = await tauriStorageAdapter.readItemText(rootPath, item.channelSlug, item.kind, item.slug, scriptAsset.name);
+                } catch { /* optional */ }
+              }
+              try {
+                notes = await tauriStorageAdapter.readReviewNotes(rootPath, item.channelSlug, item.kind, item.slug);
+              } catch { /* optional */ }
+              return buildItemExport(item, channel, fmt, { scriptText, notes });
+            }}
+          />
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
