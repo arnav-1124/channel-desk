@@ -8,6 +8,43 @@ pub struct AppConfig {
     pub recent_roots: Vec<String>,
 }
 
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[serde(rename_all = "camelCase")]
+pub struct ChannelPublicStats {
+    #[serde(default)]
+    pub subscriber_text: Option<String>,
+    #[serde(default)]
+    pub subscriber_count: Option<u64>,
+    #[serde(default)]
+    pub total_views_text: Option<String>,
+    #[serde(default)]
+    pub video_count_text: Option<String>,
+    #[serde(default)]
+    pub join_date_text: Option<String>,
+    #[serde(default)]
+    pub country: Option<String>,
+    #[serde(default)]
+    pub channel_id: Option<String>,
+    #[serde(default)]
+    pub external_links: Vec<String>,
+    #[serde(default)]
+    pub fetched_at: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ChannelStatsSnapshot {
+    pub date: String,
+    #[serde(default)]
+    pub subscriber_count: Option<u64>,
+    #[serde(default)]
+    pub subscriber_text: Option<String>,
+    #[serde(default)]
+    pub total_views_text: Option<String>,
+    #[serde(default)]
+    pub items_count: usize,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ChannelMeta {
@@ -17,6 +54,8 @@ pub struct ChannelMeta {
     pub handle: Option<String>,
     #[serde(default = "default_lang")]
     pub language: String,
+    #[serde(default = "default_role")]
+    pub role: String,
     #[serde(default)]
     pub default_description_footer: String,
     #[serde(default)]
@@ -28,7 +67,24 @@ pub struct ChannelMeta {
     #[serde(default)]
     pub avatar_path: Option<String>,
     #[serde(default)]
+    pub public_stats: Option<ChannelPublicStats>,
+    #[serde(default)]
+    pub stats_history: Vec<ChannelStatsSnapshot>,
+    #[serde(default)]
     pub updated_at: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[serde(rename_all = "camelCase")]
+pub struct CloudLinks {
+    #[serde(default)]
+    pub video_url: Option<String>,
+    #[serde(default)]
+    pub audio_url: Option<String>,
+    #[serde(default)]
+    pub thumb_url: Option<String>,
+    #[serde(default)]
+    pub captions_url: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -61,6 +117,18 @@ pub struct ContentItemMeta {
     pub published_url: Option<String>,
     #[serde(default)]
     pub position: Option<f64>,
+    #[serde(default)]
+    pub archived: bool,
+    #[serde(default)]
+    pub view_count: Option<u64>,
+    #[serde(default)]
+    pub like_count: Option<u64>,
+    #[serde(default)]
+    pub comment_count: Option<u64>,
+    #[serde(default)]
+    pub duration_seconds: Option<u64>,
+    #[serde(default)]
+    pub cloud_links: Option<CloudLinks>,
     #[serde(default)]
     pub updated_at: Option<String>,
 }
@@ -107,11 +175,19 @@ pub struct WorkspaceScan {
     pub scanned_at: String,
     pub channels: Vec<ChannelMeta>,
     pub items: Vec<DiscoveredItem>,
+    #[serde(default)]
+    pub watchlist_channels: Vec<ChannelMeta>,
+    #[serde(default)]
+    pub watchlist_items: Vec<DiscoveredItem>,
     pub warnings: Vec<String>,
 }
 
 fn default_lang() -> String {
     "hi".to_string()
+}
+
+fn default_role() -> String {
+    "owned".to_string()
 }
 
 fn default_status() -> String {

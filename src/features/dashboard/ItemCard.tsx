@@ -26,11 +26,13 @@ export const ItemCard = memo(function ItemCard({
   isDragging = false,
   onChangeStatus,
   onPointerDragStart,
+  onOpen,
 }: {
   item: DiscoveredItem;
   isDragging?: boolean;
   onChangeStatus: (item: DiscoveredItem, next: ContentStatus) => void;
   onPointerDragStart?: (item: DiscoveredItem, e: React.PointerEvent<HTMLDivElement>) => void;
+  onOpen?: (item: DiscoveredItem) => void;
 }) {
   const shownWarnings = item.warnings.slice(0, 3);
   const extraCount = item.warnings.length - shownWarnings.length;
@@ -67,26 +69,54 @@ export const ItemCard = memo(function ItemCard({
         />
       </div>
 
-      <Link
-        to="/items/$channelSlug/$kind/$itemSlug"
-        params={{ channelSlug: item.channelSlug, kind: item.kind, itemSlug: item.slug }}
-        draggable={false}
-        onDragStart={(e) => e.preventDefault()}
-        className="block group cursor-grab active:cursor-grabbing"
-      >
-        <div className="text-xs font-medium text-ink-primary group-hover:text-white line-clamp-2 leading-snug">
-          {item.meta.title || item.slug}
+      {onOpen ? (
+        <div
+          role="button"
+          tabIndex={0}
+          onClick={() => onOpen(item)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              onOpen(item);
+            }
+          }}
+          className="block group cursor-grab active:cursor-grabbing focus:outline-none"
+        >
+          <div className="text-xs font-medium text-ink-primary group-hover:text-white line-clamp-2 leading-snug">
+            {item.meta.title || item.slug}
+          </div>
+          <div className="text-[10.5px] text-ink-muted mt-0.5 flex items-center justify-between gap-2">
+            <span className="truncate">{item.channelSlug}</span>
+            {item.meta.scheduledFor && (
+              <span className={`inline-flex items-center gap-1 shrink-0 font-mono text-[9.5px] ${isOverdue ? 'text-red-400' : 'text-ink-muted'}`}>
+                <CalendarDays className="w-2.5 h-2.5" />
+                {item.meta.scheduledFor.slice(5)}
+              </span>
+            )}
+          </div>
         </div>
-        <div className="text-[10.5px] text-ink-muted mt-0.5 flex items-center justify-between gap-2">
-          <span className="truncate">{item.channelSlug}</span>
-          {item.meta.scheduledFor && (
-            <span className={`inline-flex items-center gap-1 shrink-0 font-mono text-[9.5px] ${isOverdue ? 'text-red-400' : 'text-ink-muted'}`}>
-              <CalendarDays className="w-2.5 h-2.5" />
-              {item.meta.scheduledFor.slice(5)}
-            </span>
-          )}
-        </div>
-      </Link>
+      ) : (
+        <Link
+          to="/items/$channelSlug/$kind/$itemSlug"
+          params={{ channelSlug: item.channelSlug, kind: item.kind, itemSlug: item.slug }}
+          draggable={false}
+          onDragStart={(e) => e.preventDefault()}
+          className="block group cursor-grab active:cursor-grabbing"
+        >
+          <div className="text-xs font-medium text-ink-primary group-hover:text-white line-clamp-2 leading-snug">
+            {item.meta.title || item.slug}
+          </div>
+          <div className="text-[10.5px] text-ink-muted mt-0.5 flex items-center justify-between gap-2">
+            <span className="truncate">{item.channelSlug}</span>
+            {item.meta.scheduledFor && (
+              <span className={`inline-flex items-center gap-1 shrink-0 font-mono text-[9.5px] ${isOverdue ? 'text-red-400' : 'text-ink-muted'}`}>
+                <CalendarDays className="w-2.5 h-2.5" />
+                {item.meta.scheduledFor.slice(5)}
+              </span>
+            )}
+          </div>
+        </Link>
+      )}
 
       {item.warnings.length > 0 ? (
         <div className="flex flex-wrap gap-1">

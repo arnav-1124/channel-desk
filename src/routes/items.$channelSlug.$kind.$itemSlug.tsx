@@ -38,8 +38,8 @@ function ItemWorkspacePage() {
   if (!scan || !item) {
     return (
       <div className="p-8 max-w-4xl mx-auto space-y-3 text-xs">
-        <Link to="/" className="inline-flex items-center gap-1.5 text-ink-secondary hover:text-white">
-          <ArrowLeft className="w-3.5 h-3.5" /> Back to Overview
+        <Link to="/content" className="inline-flex items-center gap-1.5 text-ink-secondary hover:text-white">
+          <ArrowLeft className="w-3.5 h-3.5" /> Back to Content Board
         </Link>
         <div className="rounded-xl border border-border-subtle bg-surface p-8 text-center text-ink-muted">
           Item not found in connected folder. Connect the folder on Overview and try again.
@@ -52,8 +52,8 @@ function ItemWorkspacePage() {
     <div className="p-6 max-w-6xl mx-auto space-y-5">
       <header className="space-y-3">
         <div className="flex items-center justify-between gap-3">
-          <Link to="/" className="inline-flex items-center gap-1.5 text-xs text-ink-secondary hover:text-white">
-            <ArrowLeft className="w-3.5 h-3.5" /> Back to Overview
+          <Link to="/content" className="inline-flex items-center gap-1.5 text-xs text-ink-secondary hover:text-white">
+            <ArrowLeft className="w-3.5 h-3.5" /> Back to Content Board
           </Link>
           <button
             type="button"

@@ -86,11 +86,14 @@ pub fn create_channel_impl(root_path: &str, name: &str, slug_opt: Option<&str>, 
         name: name.trim().to_string(),
         handle,
         language,
+        role: "owned".to_string(),
         default_description_footer: String::new(),
         default_tags: Vec::new(),
         made_for_kids_default: false,
         banner_path: None,
         avatar_path: None,
+        public_stats: None,
+        stats_history: Vec::new(),
         updated_at: Some(Utc::now().to_rfc3339()),
     };
     let json = serde_json::to_string_pretty(&meta).map_err(|e| e.to_string())?;
@@ -108,7 +111,8 @@ pub fn update_channel_meta_impl(root_path: &str, mut meta: ChannelMeta) -> Resul
     let slug = validate_existing_segment(&meta.slug)?;
     meta.slug = slug.clone();
     meta.updated_at = Some(Utc::now().to_rfc3339());
-    let ch_dir = ensure_inside_root(&root, &root.join("channels").join(&slug))?;
+    let group = if meta.role == "watchlist" { "watchlist" } else { "channels" };
+    let ch_dir = ensure_inside_root(&root, &root.join(group).join(&slug))?;
     if !ch_dir.is_dir() {
         return Err(format!("Channel folder '{slug}' does not exist."));
     }
@@ -308,6 +312,179 @@ pub fn open_print_report(app: tauri::AppHandle, file_name: String, html: String)
         .open_path(&path_str, None::<&str>)
         .map_err(|e| format!("Failed opening report preview: {e}"))?;
     Ok(path_str)
+}
+
+fn is_allowed_media_ext(ext: &str) -> bool {
+    matches!(
+        ext,
+        "mp4" | "mov" | "webm" | "mkv" | "mp3" | "wav" | "m4a" | "ogg"
+            | "srt" | "vtt" | "ass" | "png" | "jpg" | "jpeg" | "webp" | "md" | "txt"
+    )
+}
+
+#[tauri::command]
+pub fn import_local_asset(
+    root_path: String,
+    channel_slug: String,
+    kind: String,
+    item_slug: String,
+    source_path: String,
+    target_name: Option<String>,
+) -> Result<String, String> {
+    let root = canonical_root(&root_path)?;
+    let src = PathBuf::from(&source_path);
+    if !src.is_file() {
+        return Err("Selected file does not exist.".to_string());
+    }
+    let ext = src.extension().and_then(|e| e.to_str()).unwrap_or("").to_lowercase();
+    if !is_allowed_media_ext(&ext) {
+        return Err(format!("Unsupported file type '.{ext}'."));
+    }
+    let ch = validate_existing_segment(&channel_slug)?;
+    let bucket = kind_to_bucket(&kind)?;
+    let slug = validate_existing_segment(&item_slug)?;
+    let item_dir = ensure_inside_root(&root, &root.join("channels").join(&ch).join(bucket).join(&slug))?;
+    if !item_dir.is_dir() {
+        return Err("Target item folder does not exist.".to_string());
+    }
+    let raw_name = target_name
+        .filter(|s| !s.trim().is_empty())
+        .unwrap_or_else(|| src.file_name().and_then(|n| n.to_str()).unwrap_or("asset").to_string());
+    let clean_name: String = raw_name
+        .chars()
+        .filter(|c| c.is_ascii_alphanumeric() || *c == '-' || *c == '_' || *c == '.' || *c == ' ')
+        .collect::<String>()
+        .trim()
+        .to_string();
+    let final_name = if clean_name.is_empty() {
+        format!("asset.{ext}")
+    } else if Path::new(&clean_name).extension().is_none() {
+        format!("{clean_name}.{ext}")
+    } else {
+        clean_name
+    };
+    let dest = ensure_inside_root(&root, &item_dir.join(&final_name))?;
+    fs::copy(&src, &dest).map_err(|e| format!("Failed copying file: {e}"))?;
+    Ok(final_name)
+}
+
+#[tauri::command]
+pub fn import_channel_branding(
+    root_path: String,
+    role: String,
+    channel_slug: String,
+    kind: String,
+    source_path: String,
+) -> Result<String, String> {
+    let root = canonical_root(&root_path)?;
+    let src = PathBuf::from(&source_path);
+    if !src.is_file() {
+        return Err("Selected image file does not exist.".to_string());
+    }
+    let ext = src.extension().and_then(|e| e.to_str()).unwrap_or("").to_lowercase();
+    if !matches!(ext.as_str(), "png" | "jpg" | "jpeg" | "webp") {
+        return Err("Please choose a PNG, JPG, or WEBP image.".to_string());
+    }
+    let prefix = match kind.as_str() {
+        "banner" => "banner",
+        "avatar" => "avatar",
+        _ => return Err("Image type must be banner or avatar.".to_string()),
+    };
+    let group = if role == "watchlist" { "watchlist" } else { "channels" };
+    let slug = validate_existing_segment(&channel_slug)?;
+    let assets_dir = ensure_inside_root(&root, &root.join(group).join(&slug).join("assets"))?;
+    fs::create_dir_all(&assets_dir).map_err(|e| e.to_string())?;
+    // Remove previous banner/avatar files so scanner picks up the new one immediately
+    if let Ok(entries) = fs::read_dir(&assets_dir) {
+        for entry in entries.flatten() {
+            let lname = entry.file_name().to_string_lossy().to_lowercase();
+            if lname.starts_with(prefix) {
+                let _ = fs::remove_file(entry.path());
+            }
+        }
+    }
+    let dest_name = format!("{prefix}.{ext}");
+    let dest = ensure_inside_root(&root, &assets_dir.join(&dest_name))?;
+    fs::copy(&src, &dest).map_err(|e| format!("Failed saving image: {e}"))?;
+    Ok(dest.to_string_lossy().to_string())
+}
+
+#[tauri::command]
+pub fn trash_item(root_path: String, channel_slug: String, kind: String, item_slug: String) -> Result<String, String> {
+    let root = canonical_root(&root_path)?;
+    let ch = validate_existing_segment(&channel_slug)?;
+    let bucket = kind_to_bucket(&kind)?;
+    let slug = validate_existing_segment(&item_slug)?;
+    let item_dir = ensure_inside_root(&root, &root.join("channels").join(&ch).join(bucket).join(&slug))?;
+    if !item_dir.is_dir() {
+        return Err("Item folder does not exist.".to_string());
+    }
+    let trash_dir = root.join(".trash");
+    fs::create_dir_all(&trash_dir).map_err(|e| e.to_string())?;
+    let stamp = Utc::now().format("%Y%m%d-%H%M%S");
+    let dest = ensure_inside_root(&root, &trash_dir.join(format!("{stamp}-{ch}-{bucket}-{slug}")))?;
+    fs::rename(&item_dir, &dest).map_err(|e| format!("Could not move folder to Recycle folder: {e}"))?;
+    Ok(dest.to_string_lossy().to_string())
+}
+
+#[tauri::command]
+pub fn trash_channel(root_path: String, role: String, channel_slug: String) -> Result<String, String> {
+    let root = canonical_root(&root_path)?;
+    let group = if role == "watchlist" { "watchlist" } else { "channels" };
+    let slug = validate_existing_segment(&channel_slug)?;
+    let ch_dir = ensure_inside_root(&root, &root.join(group).join(&slug))?;
+    if !ch_dir.is_dir() {
+        return Err("Channel folder does not exist.".to_string());
+    }
+    let trash_dir = root.join(".trash");
+    fs::create_dir_all(&trash_dir).map_err(|e| e.to_string())?;
+    let stamp = Utc::now().format("%Y%m%d-%H%M%S");
+    let dest = ensure_inside_root(&root, &trash_dir.join(format!("{stamp}-{group}-{slug}")))?;
+    fs::rename(&ch_dir, &dest).map_err(|e| format!("Could not move channel to Recycle folder: {e}"))?;
+    Ok(dest.to_string_lossy().to_string())
+}
+
+#[tauri::command]
+pub fn rename_item_folder(
+    root_path: String,
+    channel_slug: String,
+    kind: String,
+    old_slug: String,
+    new_title: String,
+) -> Result<ContentItemMeta, String> {
+    let root = canonical_root(&root_path)?;
+    let ch = validate_existing_segment(&channel_slug)?;
+    let bucket = kind_to_bucket(&kind)?;
+    let old = validate_existing_segment(&old_slug)?;
+    let new_slug = sanitize_slug(&new_title)?;
+    let parent = ensure_inside_root(&root, &root.join("channels").join(&ch).join(bucket))?;
+    let old_dir = ensure_inside_root(&root, &parent.join(&old))?;
+    let new_dir = ensure_inside_root(&root, &parent.join(&new_slug))?;
+    if !old_dir.is_dir() {
+        return Err("Original item folder does not exist.".to_string());
+    }
+    let meta_path = old_dir.join("meta.json");
+    let mut meta: ContentItemMeta = if meta_path.is_file() {
+        let raw = fs::read_to_string(&meta_path).map_err(|e| e.to_string())?;
+        serde_json::from_str(&raw).unwrap_or_else(|_| default_item_meta(&ch, &kind, &old))
+    } else {
+        default_item_meta(&ch, &kind, &old)
+    };
+    meta.title = new_title.trim().chars().take(100).collect();
+    meta.updated_at = Some(Utc::now().to_rfc3339());
+    if new_slug != old {
+        if new_dir.exists() {
+            return Err(format!("A folder named '{new_slug}' already exists."));
+        }
+        fs::rename(&old_dir, &new_dir).map_err(|e| format!("Could not rename folder: {e}"))?;
+        meta.slug = new_slug;
+        let json = serde_json::to_string_pretty(&meta).map_err(|e| e.to_string())?;
+        write_atomic(&new_dir.join("meta.json"), &(json + "\n"))?;
+    } else {
+        let json = serde_json::to_string_pretty(&meta).map_err(|e| e.to_string())?;
+        write_atomic(&old_dir.join("meta.json"), &(json + "\n"))?;
+    }
+    Ok(meta)
 }
 
 #[cfg(test)]

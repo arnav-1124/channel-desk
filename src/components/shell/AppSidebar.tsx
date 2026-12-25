@@ -3,6 +3,7 @@ import { Link } from '@tanstack/react-router';
 import {
   FolderCog,
   FolderOpen,
+  KanbanSquare,
   LayoutDashboard,
   PanelLeftClose,
   PanelLeftOpen,
@@ -20,7 +21,8 @@ const MAX_WIDTH = 360;
 const COLLAPSED_WIDTH = 56;
 
 const NAV_ITEMS = [
-  { to: '/', label: 'Overview', icon: LayoutDashboard },
+  { to: '/', label: 'Dashboard', icon: LayoutDashboard },
+  { to: '/content', label: 'Content Board', icon: KanbanSquare },
   { to: '/channels', label: 'Channels', icon: Tv },
   { to: '/tools', label: 'Tools', icon: Wrench },
   { to: '/settings', label: 'Folders', icon: FolderCog },
@@ -203,7 +205,8 @@ export function AppSidebar() {
                   return (
                     <Link
                       key={ch.slug}
-                      to="/channels"
+                      to="/content"
+                      search={{ channel: ch.slug, kind: undefined }}
                       className="h-7 px-2.5 rounded-md flex items-center justify-between gap-2 text-[11.5px] text-ink-secondary hover:bg-white/[0.05] hover:text-white transition-colors"
                     >
                       <span className="flex items-center gap-2 min-w-0">

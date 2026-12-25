@@ -29,6 +29,11 @@ pub fn run() {
             commands::create_sample_workspace,
             commands::save_export_file,
             commands::open_print_report,
+            commands::import_local_asset,
+            commands::import_channel_branding,
+            commands::trash_item,
+            commands::trash_channel,
+            commands::rename_item_folder,
             importer::import_channel_by_handle,
         ])
         .run(tauri::generate_context!())

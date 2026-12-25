@@ -14,9 +14,11 @@ const SAMPLE_CHANNEL: ChannelMeta = {
   name: 'Raat Ki Kahaniyan',
   handle: '@RaatKiKahaniyan',
   language: 'hi',
+  role: 'owned',
   defaultDescriptionFooter: 'Subscribe for weekly animated stories!',
   defaultTags: ['hindi stories'],
   madeForKidsDefault: false,
+  statsHistory: [],
 };
 
 const SAMPLE_ITEM: DiscoveredItem = {
@@ -42,6 +44,7 @@ const SAMPLE_ITEM: DiscoveredItem = {
     scheduledFor: null,
     publishedUrl: null,
     position: null,
+    archived: false,
   },
   assets: [
     { name: 'final.mp4', path: 'D:/final.mp4', kind: 'video', sizeBytes: 12000 },

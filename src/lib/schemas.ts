@@ -48,19 +48,52 @@ export const STATUS_LABELS: Record<ContentStatus, string> = {
   published: 'Published',
 };
 
+export const ChannelPublicStatsSchema = z.object({
+  subscriberText: z.string().nullable().optional(),
+  subscriberCount: z.number().nullable().optional(),
+  totalViewsText: z.string().nullable().optional(),
+  videoCountText: z.string().nullable().optional(),
+  joinDateText: z.string().nullable().optional(),
+  country: z.string().nullable().optional(),
+  channelId: z.string().nullable().optional(),
+  externalLinks: z.array(z.string()).default([]),
+  fetchedAt: z.string().nullable().optional(),
+});
+export type ChannelPublicStats = z.infer<typeof ChannelPublicStatsSchema>;
+
+export const ChannelStatsSnapshotSchema = z.object({
+  date: z.string(),
+  subscriberCount: z.number().nullable().optional(),
+  subscriberText: z.string().nullable().optional(),
+  totalViewsText: z.string().nullable().optional(),
+  itemsCount: z.number().int().nonnegative().default(0),
+});
+export type ChannelStatsSnapshot = z.infer<typeof ChannelStatsSnapshotSchema>;
+
 export const ChannelMetaSchema = z.object({
-  slug: z.string().min(1, { error: 'Channel slug is required' }),
+  slug: z.string().min(1, { error: 'Channel folder name is required' }),
   name: z.string().min(1, { error: 'Channel name is required' }),
   handle: z.string().nullable().optional(),
   language: z.string().default('hi'),
+  role: z.enum(['owned', 'watchlist']).optional().default('owned'),
   defaultDescriptionFooter: z.string().default(''),
   defaultTags: z.array(z.string()).default([]),
   madeForKidsDefault: z.boolean().default(false),
   bannerPath: z.string().nullable().optional(),
   avatarPath: z.string().nullable().optional(),
+  publicStats: ChannelPublicStatsSchema.nullable().optional(),
+  statsHistory: z.array(ChannelStatsSnapshotSchema).optional().default([]),
   updatedAt: z.string().nullable().optional(),
 });
 export type ChannelMeta = z.infer<typeof ChannelMetaSchema>;
+
+export const CloudLinksSchema = z.object({
+  videoUrl: z.string().nullable().optional(),
+  audioUrl: z.string().nullable().optional(),
+  thumbUrl: z.string().nullable().optional(),
+  captionsUrl: z.string().nullable().optional(),
+});
+export type CloudLinks = z.infer<typeof CloudLinksSchema>;
 
 export const ContentItemMetaSchema = z.object({
   slug: z.string().min(1),
@@ -78,6 +111,12 @@ export const ContentItemMetaSchema = z.object({
   scheduledFor: z.string().nullable().default(null),
   publishedUrl: z.url({ error: 'Enter a valid URL (https://...)' }).nullable().default(null),
   position: z.number().nullable().optional().default(null),
+  archived: z.boolean().optional().default(false),
+  viewCount: z.number().nullable().optional(),
+  likeCount: z.number().nullable().optional(),
+  commentCount: z.number().nullable().optional(),
+  durationSeconds: z.number().nullable().optional(),
+  cloudLinks: CloudLinksSchema.nullable().optional(),
   updatedAt: z.string().nullable().optional(),
 });
 export type ContentItemMeta = z.infer<typeof ContentItemMetaSchema>;
@@ -117,6 +156,8 @@ export const WorkspaceScanSchema = z.object({
   scannedAt: z.string(),
   channels: z.array(ChannelMetaSchema),
   items: z.array(DiscoveredItemSchema),
+  watchlistChannels: z.array(ChannelMetaSchema).optional().default([]),
+  watchlistItems: z.array(DiscoveredItemSchema).optional().default([]),
   warnings: z.array(z.string()),
 });
 export type WorkspaceScan = z.infer<typeof WorkspaceScanSchema>;

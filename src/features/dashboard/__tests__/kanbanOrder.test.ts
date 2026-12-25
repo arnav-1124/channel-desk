@@ -28,6 +28,7 @@ function makeItem(slug: string, status: DiscoveredItem['meta']['status'], positi
       scheduledFor: null,
       publishedUrl: null,
       position,
+      archived: false,
     },
   };
 }

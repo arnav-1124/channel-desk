@@ -11,7 +11,7 @@ use serde::Serialize;
 use serde_json::Value;
 use tauri::{AppHandle, Emitter};
 
-use crate::models::{ChannelMeta, ContentItemMeta};
+use crate::models::{ChannelMeta, ChannelPublicStats, ChannelStatsSnapshot, ContentItemMeta};
 use crate::security::{canonical_root, ensure_inside_root, sanitize_slug, write_atomic};
 
 const UA: &str = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
@@ -272,6 +272,118 @@ fn extract_hashtags(text: &str) -> Vec<String> {
     out
 }
 
+fn parse_compact_count(raw: &str) -> Option<u64> {
+    let lower = raw.to_lowercase();
+    let mut num_buf = String::new();
+    let mut suffix = '\0';
+    for ch in lower.chars() {
+        if ch.is_ascii_digit() || ch == '.' {
+            num_buf.push(ch);
+        } else if ch == ',' {
+            continue;
+        } else if !num_buf.is_empty() && matches!(ch, 'k' | 'm' | 'b') {
+            suffix = ch;
+            break;
+        } else if !num_buf.is_empty() {
+            break;
+        }
+    }
+    let val = num_buf.parse::<f64>().ok()?;
+    let mult = match suffix {
+        'k' => 1_000.0,
+        'm' => 1_000_000.0,
+        'b' => 1_000_000_000.0,
+        _ => 1.0,
+    };
+    Some((val * mult).round() as u64)
+}
+
+fn find_first_string_key<'a>(val: &'a Value, target_key: &str) -> Option<&'a str> {
+    match val {
+        Value::Object(map) => {
+            if let Some(Value::String(s)) = map.get(target_key) {
+                if !s.trim().is_empty() {
+                    return Some(s.as_str());
+                }
+            }
+            for v in map.values() {
+                if let Some(found) = find_first_string_key(v, target_key) {
+                    return Some(found);
+                }
+            }
+            None
+        }
+        Value::Array(arr) => {
+            for v in arr {
+                if let Some(found) = find_first_string_key(v, target_key) {
+                    return Some(found);
+                }
+            }
+            None
+        }
+        _ => None,
+    }
+}
+
+fn collect_strings_containing(val: &Value, needles: &[&str], out: &mut Vec<String>) {
+    match val {
+        Value::String(s) => {
+            let lower = s.to_lowercase();
+            if needles.iter().any(|n| lower.contains(n)) && s.len() <= 80 && !out.contains(s) {
+                out.push(s.clone());
+            }
+        }
+        Value::Object(map) => {
+            for v in map.values() {
+                collect_strings_containing(v, needles, out);
+            }
+        }
+        Value::Array(arr) => {
+            for v in arr {
+                collect_strings_containing(v, needles, out);
+            }
+        }
+        _ => {}
+    }
+}
+
+fn extract_channel_public_stats(home_data: Option<&Value>, about_data: Option<&Value>, ch_id: &str) -> ChannelPublicStats {
+    let mut stats = ChannelPublicStats {
+        channel_id: if ch_id.is_empty() { None } else { Some(ch_id.to_string()) },
+        fetched_at: Some(Utc::now().to_rfc3339()),
+        ..Default::default()
+    };
+
+    if let Some(about) = about_data {
+        stats.subscriber_text = find_first_string_key(about, "subscriberCountText").map(|s| s.to_string());
+        stats.total_views_text = find_first_string_key(about, "viewCountText").map(|s| s.to_string());
+        stats.video_count_text = find_first_string_key(about, "videoCountText").map(|s| s.to_string());
+        stats.country = find_first_string_key(about, "country").map(|s| s.to_string());
+        let mut joined = Vec::new();
+        collect_strings_containing(about, &["joined "], &mut joined);
+        stats.join_date_text = joined.into_iter().next();
+    }
+
+    if let Some(home) = home_data {
+        if stats.subscriber_text.is_none() {
+            let mut subs = Vec::new();
+            collect_strings_containing(home, &["subscriber"], &mut subs);
+            stats.subscriber_text = subs.into_iter().find(|s| s.chars().any(|c| c.is_ascii_digit()));
+        }
+        if stats.video_count_text.is_none() {
+            let mut vids = Vec::new();
+            collect_strings_containing(home, &[" video"], &mut vids);
+            stats.video_count_text = vids.into_iter().find(|s| s.chars().any(|c| c.is_ascii_digit()));
+        }
+    }
+
+    if let Some(ref st) = stats.subscriber_text {
+        stats.subscriber_count = parse_compact_count(st);
+    }
+
+    stats
+}
+
 fn fetch_item_into_folder(
     client: &Client,
     channel_dir: &Path,
@@ -309,6 +421,17 @@ fn fetch_item_into_folder(
         .and_then(Value::as_array)
         .map(|arr| arr.iter().filter_map(Value::as_str).map(|s| s.to_string()).take(25).collect())
         .unwrap_or_default();
+
+    let view_count = vd
+        .and_then(|v| v.get("viewCount"))
+        .and_then(Value::as_str)
+        .and_then(|s| s.parse::<u64>().ok());
+    let duration_seconds = vd
+        .and_then(|v| v.get("lengthSeconds"))
+        .and_then(Value::as_str)
+        .and_then(|s| s.parse::<u64>().ok());
+    let like_count = extract_balanced_json(&html, &["var ytInitialData = "])
+        .and_then(|d| find_first_string_key(&d, "likeCount").and_then(|s| s.parse::<u64>().ok()));
 
     let hashtags = extract_hashtags(&format!("{title} {description}"));
     let publish_date = micro
@@ -354,6 +477,12 @@ fn fetch_item_into_folder(
         scheduled_for: publish_date,
         published_url: Some(published_url),
         position: Some(((index + 1) * 1000) as f64),
+        archived: false,
+        view_count,
+        like_count,
+        comment_count: None,
+        duration_seconds,
+        cloud_links: None,
         updated_at: Some(Utc::now().to_rfc3339()),
     };
 
@@ -381,11 +510,14 @@ pub async fn import_channel_by_handle(
     max_videos: usize,
     max_shorts: usize,
     include_thumbnails: bool,
+    role: Option<String>,
 ) -> Result<ImportSummary, String> {
     let clean_handle = normalize_handle(&handle)?;
     let root = canonical_root(&root_path)?;
-    let vid_limit = max_videos.min(50);
-    let sh_limit = max_shorts.min(50);
+    let vid_limit = max_videos.min(200);
+    let sh_limit = max_shorts.min(200);
+    let ch_role = if role.as_deref() == Some("watchlist") { "watchlist".to_string() } else { "owned".to_string() };
+    let group_dir_name = if ch_role == "watchlist" { "watchlist" } else { "channels" };
 
     tauri::async_runtime::spawn_blocking(move || {
         let client = build_client()?;
@@ -423,8 +555,16 @@ pub async fn import_channel_by_handle(
         let avatar_url = best_thumb_url(meta_info.and_then(|v| v.pointer("/avatar/thumbnails")));
         let banner_url = best_thumb_url(header_meta.and_then(|v| v.pointer("/banner/imageBannerViewModel/image/sources")));
 
+        let about_data = client
+            .get(format!("https://www.youtube.com/{clean_handle}/about"))
+            .send()
+            .ok()
+            .and_then(|r| r.text().ok())
+            .and_then(|h| extract_balanced_json(&h, &["var ytInitialData = "]));
+        let public_stats = extract_channel_public_stats(init_data.as_ref(), about_data.as_ref(), ch_id);
+
         let ch_slug = sanitize_slug(clean_handle.trim_start_matches('@'))?;
-        let ch_dir = ensure_inside_root(&root, &root.join("channels").join(&ch_slug))?;
+        let ch_dir = ensure_inside_root(&root, &root.join(group_dir_name).join(&ch_slug))?;
         fs::create_dir_all(ch_dir.join("assets")).map_err(|e| e.to_string())?;
         fs::create_dir_all(ch_dir.join("videos")).map_err(|e| e.to_string())?;
         fs::create_dir_all(ch_dir.join("shorts")).map_err(|e| e.to_string())?;
@@ -444,11 +584,14 @@ pub async fn import_channel_by_handle(
             name: ch_title.clone(),
             handle: Some(clean_handle.clone()),
             language: "en".to_string(),
+            role: ch_role.clone(),
             default_description_footer: ch_desc,
             default_tags: parse_keywords(ch_keywords),
             made_for_kids_default: false,
             banner_path: None,
             avatar_path: None,
+            public_stats: Some(public_stats.clone()),
+            stats_history: Vec::new(),
             updated_at: Some(Utc::now().to_rfc3339()),
         };
         let ch_json = serde_json::to_string_pretty(&ch_meta).map_err(|e| e.to_string())?;
@@ -513,6 +656,25 @@ pub async fn import_channel_by_handle(
             if ok { shorts_imported += 1; }
             if th { thumbnails_downloaded += 1; }
             thread::sleep(Duration::from_millis(120));
+        }
+
+        // Append growth snapshot to stats-history.json so Watchlist tracks progress over time
+        let history_path = ch_dir.join("stats-history.json");
+        let mut history: Vec<ChannelStatsSnapshot> = fs::read_to_string(&history_path)
+            .ok()
+            .and_then(|s| serde_json::from_str(&s).ok())
+            .unwrap_or_default();
+        let today = Utc::now().format("%Y-%m-%d").to_string();
+        history.retain(|s| s.date != today);
+        history.push(ChannelStatsSnapshot {
+            date: today,
+            subscriber_count: public_stats.subscriber_count,
+            subscriber_text: public_stats.subscriber_text.clone(),
+            total_views_text: public_stats.total_views_text.clone(),
+            items_count: videos_imported + shorts_imported,
+        });
+        if let Ok(hjson) = serde_json::to_string_pretty(&history) {
+            let _ = write_atomic(&history_path, &(hjson + "\n"));
         }
 
         emit_progress(&app, "done", total, total.max(1), "Import finished!");

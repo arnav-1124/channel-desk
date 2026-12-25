@@ -28,21 +28,33 @@ export function ImportChannelModal({
   open,
   onOpenChange,
   rootPath,
+  defaultRole = 'owned',
+  initialHandle = '',
   onImported,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   rootPath: string;
-  onImported: (channelSlug: string, summaryText: string) => Promise<void>;
+  defaultRole?: 'owned' | 'watchlist';
+  initialHandle?: string;
+  onImported: (channelSlug: string, role: 'owned' | 'watchlist', summaryText: string) => Promise<void>;
 }) {
-  const [handle, setHandle] = useState('');
-  const [maxVideos, setMaxVideos] = useState('15');
-  const [maxShorts, setMaxShorts] = useState('25');
+  const [handle, setHandle] = useState(initialHandle);
+  const [role, setRole] = useState<'owned' | 'watchlist'>(defaultRole);
+  const [maxVideos, setMaxVideos] = useState('30');
+  const [maxShorts, setMaxShorts] = useState('30');
   const [includeThumbs, setIncludeThumbs] = useState(true);
   const [running, setRunning] = useState(false);
   const [progress, setProgress] = useState<ImportProgress | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<ImportSummary | null>(null);
+
+  useEffect(() => {
+    if (open) {
+      setRole(defaultRole);
+      if (initialHandle) setHandle(initialHandle);
+    }
+  }, [open, defaultRole, initialHandle]);
 
   useEffect(() => {
     if (!open || !isTauriRuntime()) return;
@@ -80,16 +92,17 @@ export function ImportChannelModal({
       const summary = await invoke<ImportSummary>('import_channel_by_handle', {
         rootPath,
         handle,
-        maxVideos: Math.max(0, Math.min(50, Number(maxVideos) || 0)),
-        maxShorts: Math.max(0, Math.min(50, Number(maxShorts) || 0)),
+        maxVideos: Math.max(0, Math.min(200, Number(maxVideos) || 0)),
+        maxShorts: Math.max(0, Math.min(200, Number(maxShorts) || 0)),
         includeThumbnails: includeThumbs,
+        role,
       });
       setResult(summary);
       const parts = [
         `${summary.videosImported} video${summary.videosImported === 1 ? '' : 's'}`,
         `${summary.shortsImported} Short${summary.shortsImported === 1 ? '' : 's'}`,
       ];
-      await onImported(summary.channelSlug, `Imported ${summary.channelName}: ${parts.join(', ')}`);
+      await onImported(summary.channelSlug, role, `Imported ${summary.channelName}: ${parts.join(', ')}`);
     } catch (err) {
       setError(typeof err === 'string' ? err : err instanceof Error ? err.message : 'Import failed. Check the @handle and try again.');
     } finally {
@@ -108,6 +121,25 @@ export function ImportChannelModal({
       description="Copies a public channel's banner, profile picture, recent videos, Shorts, tags, and cover images into your folder — no login needed."
     >
       <form onSubmit={(e) => void handleSubmit(e)} className="space-y-4 text-xs">
+        <div className="grid grid-cols-2 gap-1 rounded-lg border border-white/[0.08] bg-canvas p-1">
+          {([
+            ['owned', 'My Channel'],
+            ['watchlist', 'Watchlist (Study)'],
+          ] as const).map(([val, label]) => (
+            <button
+              key={val}
+              type="button"
+              disabled={running}
+              onClick={() => setRole(val)}
+              className={`h-8 rounded-md text-xs font-medium cursor-pointer transition-colors ${
+                role === val ? 'bg-white/[0.12] text-white' : 'text-ink-muted hover:text-white'
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+
         <label className="block space-y-1">
           <span className="text-[11px] font-medium text-ink-secondary">Channel @handle or Link</span>
           <input
@@ -115,32 +147,34 @@ export function ImportChannelModal({
             disabled={running}
             value={handle}
             onChange={(e) => setHandle(e.target.value)}
-            placeholder="@urokaproduction or https://www.youtube.com/@handle"
+            placeholder={role === 'watchlist' ? '@aquadroppov or https://www.youtube.com/@handle' : '@yourchannel or https://www.youtube.com/@handle'}
             className="w-full h-9 px-3 rounded-md bg-canvas border border-white/[0.12] text-white placeholder:text-ink-muted focus:outline-none focus:border-white/30 disabled:opacity-50"
           />
           <span className="block text-[10.5px] text-ink-muted">
-            Safe for your own channel — reads public pages gently with no login or cookies.
+            {role === 'watchlist'
+              ? 'Stored separately in your Watchlist folder so it never mixes with your own Dashboard stats.'
+              : 'Safe for your own channel — reads public pages gently with no login or cookies.'}
           </span>
         </label>
 
         <div className="grid grid-cols-2 gap-3">
           <label className="block space-y-1">
-            <span className="text-[11px] font-medium text-ink-secondary">Recent Videos to Import (max 50)</span>
+            <span className="text-[11px] font-medium text-ink-secondary">Recent Videos (max 200)</span>
             <input
               disabled={running}
               value={maxVideos}
               onChange={(e) => setMaxVideos(e.target.value.replace(/[^\d]/g, ''))}
-              placeholder="15"
+              placeholder="30"
               className="w-full h-9 px-3 rounded-md bg-canvas border border-white/[0.12] font-mono text-white disabled:opacity-50"
             />
           </label>
           <label className="block space-y-1">
-            <span className="text-[11px] font-medium text-ink-secondary">Recent Shorts to Import (max 50)</span>
+            <span className="text-[11px] font-medium text-ink-secondary">Recent Shorts (max 200)</span>
             <input
               disabled={running}
               value={maxShorts}
               onChange={(e) => setMaxShorts(e.target.value.replace(/[^\d]/g, ''))}
-              placeholder="25"
+              placeholder="30"
               className="w-full h-9 px-3 rounded-md bg-canvas border border-white/[0.12] font-mono text-white disabled:opacity-50"
             />
           </label>

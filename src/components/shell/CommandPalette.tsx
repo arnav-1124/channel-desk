@@ -83,8 +83,9 @@ export function CommandPalette({
             </Command.Empty>
 
             <Command.Group heading="Navigation" className="[&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-[10px] [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-wider [&_[cmdk-group-heading]]:text-ink-muted">
-              <PaletteItem icon={LayoutDashboard} label="Overview" onSelect={() => run(() => void navigate({ to: '/' }))} />
-              <PaletteItem icon={Tv} label="Channels Hub" onSelect={() => run(() => void navigate({ to: '/channels' }))} />
+              <PaletteItem icon={LayoutDashboard} label="Dashboard (Stats & Graphs)" onSelect={() => run(() => void navigate({ to: '/' }))} />
+              <PaletteItem icon={Film} label="Content Board (Kanban, List, Calendar)" onSelect={() => run(() => void navigate({ to: '/content' }))} />
+              <PaletteItem icon={Tv} label="Channels & Watchlist" onSelect={() => run(() => void navigate({ to: '/channels' }))} />
               <PaletteItem icon={Wrench} label="Creator Tools (Offline)" keywords={['calculator', 'rpm', 'seo', 'csv', 'rss', 'embed', 'resize', 'banner', 'safe zone']} onSelect={() => run(() => void navigate({ to: '/tools' }))} />
               <PaletteItem icon={FolderCog} label="Folders & Data Contract" onSelect={() => run(() => void navigate({ to: '/settings' }))} />
             </Command.Group>

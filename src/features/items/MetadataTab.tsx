@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
-import { AlertTriangle, CheckCircle2, Plus, Save, X } from 'lucide-react';
+import { AlertTriangle, Check, CheckCircle2, Cloud, Copy, ExternalLink, Plus, Save, X } from 'lucide-react';
 import { DatePicker } from '@/components/ui/DatePicker';
 import { Select } from '@/components/ui/Select';
+import { Tooltip } from '@/components/ui/Tooltip';
 import {
   ContentItemMetaSchema,
   STATUS_LABELS,
@@ -20,6 +21,36 @@ import {
   validateChapters,
 } from '@/lib/readiness';
 import { normalizeHashtag, splitCsvTokens } from '@/lib/utils';
+
+function CopyBtn({ value, label }: { value: string; label: string }) {
+  const [copied, setCopied] = useState(false);
+  const handleCopy = async (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (!value.trim()) return;
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1400);
+    } catch {
+      // ignore clipboard errors
+    }
+  };
+  return (
+    <Tooltip content={copied ? `${label} copied!` : `Copy ${label} to clipboard`} side="top">
+      <button
+        type="button"
+        onClick={(e) => void handleCopy(e)}
+        disabled={!value.trim()}
+        aria-label={`Copy ${label}`}
+        className="h-5 px-1.5 rounded bg-white/[0.06] hover:bg-white/[0.12] text-[10px] text-ink-secondary hover:text-white inline-flex items-center gap-1 cursor-pointer disabled:opacity-35 transition-colors"
+      >
+        {copied ? <Check className="w-2.5 h-2.5 text-emerald-400" /> : <Copy className="w-2.5 h-2.5" />}
+        {copied ? 'Copied' : 'Copy'}
+      </button>
+    </Tooltip>
+  );
+}
 
 export function MetadataTab({
   item,
@@ -73,7 +104,7 @@ export function MetadataTab({
     try {
       await onSave(parsed.data);
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Failed saving meta.json');
+      setError(e instanceof Error ? e.message : 'Could not save changes');
     } finally {
       setSaving(false);
     }
@@ -85,8 +116,11 @@ export function MetadataTab({
 
       <div className="grid grid-cols-1 md:grid-cols-[1fr_200px] gap-4">
         <label className="block space-y-1">
-          <span className="flex justify-between text-ink-secondary">
-            <span>Title</span>
+          <span className="flex items-center justify-between gap-2 text-ink-secondary">
+            <span className="flex items-center gap-2">
+              <span>Title</span>
+              <CopyBtn value={draft.title} label="Title" />
+            </span>
             <span className={`font-mono ${draft.title.length > TITLE_LIMIT ? 'text-red-400' : 'text-ink-muted'}`}>
               {draft.title.length}/{TITLE_LIMIT}
             </span>
@@ -98,7 +132,7 @@ export function MetadataTab({
           />
         </label>
         <div className="space-y-1">
-          <span className="text-ink-secondary block">Status</span>
+          <span className="text-ink-secondary block">Stage</span>
           <Select
             value={draft.status}
             onValueChange={(v) => setDraft({ ...draft, status: v as ContentStatus })}
@@ -110,8 +144,11 @@ export function MetadataTab({
       </div>
 
       <div className="space-y-1.5">
-        <div className="flex items-center justify-between text-ink-secondary">
-          <span>Description (supports chapters like <code>00:00 Intro</code>)</span>
+        <div className="flex flex-wrap items-center justify-between gap-2 text-ink-secondary">
+          <span className="flex items-center gap-2">
+            <span>Description (supports chapters like <code>00:00 Intro</code>)</span>
+            <CopyBtn value={draft.description} label="Description" />
+          </span>
           <div className="flex items-center gap-3">
             {channel?.defaultDescriptionFooter && (
               <button
@@ -150,8 +187,11 @@ export function MetadataTab({
       </div>
 
       <div className="space-y-2">
-        <div className="flex justify-between text-ink-secondary">
-          <span>Tags</span>
+        <div className="flex items-center justify-between text-ink-secondary">
+          <span className="flex items-center gap-2">
+            <span>Tags</span>
+            <CopyBtn value={draft.tags.join(', ')} label="Tags" />
+          </span>
           <span className={`font-mono ${tagChars > TAGS_CHAR_LIMIT ? 'text-red-400' : 'text-ink-muted'}`}>
             {tagChars}/{TAGS_CHAR_LIMIT} chars
           </span>
@@ -190,7 +230,10 @@ export function MetadataTab({
       </div>
 
       <div className="space-y-2">
-        <span className="text-ink-secondary block">Hashtags</span>
+        <span className="flex items-center gap-2 text-ink-secondary">
+          <span>Hashtags</span>
+          <CopyBtn value={draft.hashtags.join(' ')} label="Hashtags" />
+        </span>
         <div className="flex gap-2">
           <input
             value={hashInput}
@@ -250,15 +293,77 @@ export function MetadataTab({
           />
         </div>
         <label className="block space-y-1">
-          <span className="text-ink-secondary">Published Video URL (optional)</span>
+          <span className="flex items-center gap-2 text-ink-secondary">
+            <span>Published Video Link (optional)</span>
+            <CopyBtn value={draft.publishedUrl ?? ''} label="Video Link" />
+          </span>
           <input value={draft.publishedUrl ?? ''} onChange={(e) => setDraft({ ...draft, publishedUrl: e.target.value || null })} placeholder="https://youtu.be/..." className="w-full h-9 px-3 rounded-md bg-canvas border border-border-subtle" />
         </label>
       </div>
 
       <label className="block space-y-1">
-        <span className="text-ink-secondary">Pinned Comment</span>
+        <span className="flex items-center gap-2 text-ink-secondary">
+          <span>Pinned Comment</span>
+          <CopyBtn value={draft.pinnedComment} label="Pinned Comment" />
+        </span>
         <textarea rows={2} value={draft.pinnedComment} onChange={(e) => setDraft({ ...draft, pinnedComment: e.target.value })} className="w-full p-2.5 rounded-md bg-canvas border border-border-subtle" />
       </label>
+
+      {/* Lightweight Cloud Links for heavy files kept on Google Drive / OneDrive / Dropbox */}
+      <div className="rounded-lg border border-white/[0.08] bg-canvas/60 p-4 space-y-3">
+        <div className="space-y-0.5">
+          <div className="flex items-center gap-2 text-ink-primary font-medium">
+            <Cloud className="w-3.5 h-3.5 text-sky-300" />
+            <span>Cloud File Links (Optional)</span>
+          </div>
+          <p className="text-[11px] text-ink-muted">
+            Keep heavy videos and audio in Google Drive, OneDrive, or Dropbox instead of your local disk — paste links here for 1-click access.
+          </p>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          {([
+            ['videoUrl', 'Video File Link'],
+            ['audioUrl', 'Audio / Voiceover Link'],
+            ['thumbUrl', 'Cover Image Link'],
+            ['captionsUrl', 'Captions File Link'],
+          ] as const).map(([key, label]) => {
+            const val = draft.cloudLinks?.[key] ?? '';
+            return (
+              <label key={key} className="block space-y-1">
+                <span className="flex items-center justify-between gap-2 text-[11px] text-ink-secondary">
+                  <span>{label}</span>
+                  <span className="inline-flex items-center gap-1">
+                    <CopyBtn value={val} label={label} />
+                    {val.trim().startsWith('http') && (
+                      <Tooltip content={`Open ${label}`} side="top">
+                        <a
+                          href={val.trim()}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="h-5 w-5 rounded bg-white/[0.06] hover:bg-white/[0.12] text-sky-300 inline-flex items-center justify-center"
+                        >
+                          <ExternalLink className="w-2.5 h-2.5" />
+                        </a>
+                      </Tooltip>
+                    )}
+                  </span>
+                </span>
+                <input
+                  value={val}
+                  onChange={(e) =>
+                    setDraft({
+                      ...draft,
+                      cloudLinks: { ...(draft.cloudLinks ?? {}), [key]: e.target.value || null },
+                    })
+                  }
+                  placeholder="https://drive.google.com/..."
+                  className="w-full h-8 px-2.5 rounded-md bg-canvas border border-border-subtle text-[11px]"
+                />
+              </label>
+            );
+          })}
+        </div>
+      </div>
 
       <div className="flex justify-end">
         <button
@@ -268,7 +373,7 @@ export function MetadataTab({
           className="h-9 px-5 rounded-md bg-white text-black font-medium hover:bg-white/90 inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-40"
         >
           <Save className="w-3.5 h-3.5" />
-          {saving ? 'Saving...' : 'Save Metadata'}
+          {saving ? 'Saving...' : 'Save Details'}
         </button>
       </div>
     </div>

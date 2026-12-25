@@ -7,9 +7,11 @@ const CH: ChannelMeta = {
   name: 'Raat Ki Kahaniyan',
   handle: '@RaatKiKahaniyan',
   language: 'hi',
+  role: 'owned',
   defaultDescriptionFooter: 'Subscribe for weekly stories!',
   defaultTags: ['hindi story', 'mystery'],
   madeForKidsDefault: false,
+  statsHistory: [],
 };
 
 const ITEM: DiscoveredItem = {
@@ -37,6 +39,7 @@ const ITEM: DiscoveredItem = {
     scheduledFor: '2026-12-27',
     publishedUrl: null,
     position: 1000,
+    archived: false,
   },
 };
 

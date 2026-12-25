@@ -6,23 +6,30 @@ The user's connected folder **is the database**. It must work cleanly on **any d
 ## Flexible Folder Hierarchy
 ```text
 <Connected-Root>/
-└── channels/
-    └── <channel-slug>/
-        ├── channel.json          # Optional channel metadata & upload defaults
-        ├── assets/               # Shared logos, banners, intros, audio kits
-        ├── videos/
-        │   └── <item-slug>/
-        │       ├── meta.json     # Optional sidecar (status, position, SEO, chapters, flags)
-        │       ├── script.md     # Also auto-detects raw-story*.md, storyboard*.md
-        │       ├── review.json   # Optional timestamped review comments
-        │       ├── *.mp4 / *.mov / *.webm
-        │       ├── *.wav / *.mp3 / *.m4a
-        │       ├── *.srt / *.vtt
-        │       └── thumb*.png / *.jpg / *.webp
-        ├── shorts/
-        │   └── <item-slug>/      # Same flexible layout, 9:16 default
-        └── posts/
-            └── <item-slug>/      # Community posts, polls, images
+├── channels/                     # Your own channels (counted in Dashboard & Pipeline)
+│   └── <channel-slug>/
+│       ├── channel.json          # Optional channel metadata & upload defaults
+│       ├── assets/               # Shared logos, banners, intros, audio kits
+│       ├── videos/
+│       │   └── <item-slug>/
+│       │       ├── meta.json     # Optional sidecar (status, position, archived, SEO, chapters)
+│       │       ├── script.md     # Also auto-detects raw-story*.md, storyboard*.md
+│       │       ├── review.json   # Optional timestamped review comments
+│       │       ├── *.mp4 / *.mov / *.webm
+│       │       ├── *.wav / *.mp3 / *.m4a
+│       │       ├── *.srt / *.vtt
+│       │       └── thumb*.png / *.jpg / *.webp
+│       ├── shorts/
+│       │   └── <item-slug>/      # Same flexible layout, 9:16 default
+│       └── posts/
+│           └── <item-slug>/      # Community posts, polls, images
+├── watchlist/                    # Competitor / inspiration channels (kept separate from KPIs)
+│   └── <channel-slug>/
+│       ├── channel.json          # Includes publicStats snapshot
+│       ├── stats-history.json    # Append-only growth snapshots on refresh
+│       ├── assets/               # Banner & profile pic
+│       ├── videos/ & shorts/     # Public metadata, views/likes/comments, thumbnails
+└── .trash/                       # Soft recycle folder (safe delete; never hard-wipes)
 ```
 
 ## Sync & Data Safety Rules
