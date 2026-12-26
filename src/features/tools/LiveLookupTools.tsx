@@ -368,16 +368,20 @@ export function MonetizationSignalTool() {
     }
   };
 
-  const isStrong = report?.verdict.startsWith('Likely Monetized') || report?.verdict.startsWith('Strong');
-  const isBelow = report?.verdict.startsWith('Not Monetized') || report?.verdict.startsWith('Below');
+  const isConfirmed = report?.verdict.startsWith('Monetized (');
+  const isLikelyYes = report?.verdict.startsWith('Likely Monetized');
+  const isBelow = report?.verdict.startsWith('Not Monetized');
+  const isLikelyNo = report?.verdict.startsWith('Likely Not Monetized');
   const verdictMeaning = report
-    ? isStrong
+    ? isConfirmed
       ? 'Join/Memberships or Super Thanks is active — YouTube requires Partner Program approval for these.'
-      : isBelow
-        ? 'Channels need at least 500 subscribers before YouTube lets them join the Partner Program.'
-        : report.verdict.includes('Ads Seen')
-          ? 'Ads appeared, but YouTube also runs ads on non-monetized & demonetized channels. No Join/Super Thanks buttons were found.'
-          : 'This channel meets the size requirement, but has no public Join or Super Thanks buttons (common for normal monetized channels and Made-for-Kids channels, where YouTube disables them).'
+      : isLikelyYes
+        ? 'YouTube is serving active ad markers (yt_ad=1 / adPlacements) on this channel’s videos.'
+        : isBelow
+          ? 'Channels need at least 500 subscribers before YouTube lets them join the Partner Program.'
+          : isLikelyNo
+            ? 'YouTube returned no active ad markers (yt_ad=1 / adPlacements) or YPP buttons on the checked videos.'
+            : 'Could not load recent videos from YouTube right now. Try again in a moment.'
     : '';
 
   return (
@@ -410,14 +414,14 @@ export function MonetizationSignalTool() {
         <div className="space-y-3.5">
           <div
             className={`rounded-lg border p-4 flex items-start gap-2.5 ${
-              isStrong
+              isConfirmed || isLikelyYes
                 ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
-                : isBelow
+                : isBelow || isLikelyNo
                   ? 'border-destructive/30 bg-destructive/10 text-destructive'
                   : 'border-amber-500/30 bg-amber-500/10 text-amber-800 dark:text-amber-300'
             }`}
           >
-            {isStrong ? <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" /> : <ShieldAlert className="w-4 h-4 shrink-0 mt-0.5" />}
+            {isConfirmed || isLikelyYes ? <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" /> : <ShieldAlert className="w-4 h-4 shrink-0 mt-0.5" />}
             <div className="space-y-1">
               <div className="font-semibold text-sm">{report.verdict}</div>
               <div className="text-[0.6875rem] opacity-90">{verdictMeaning}</div>

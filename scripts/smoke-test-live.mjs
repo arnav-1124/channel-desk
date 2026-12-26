@@ -184,14 +184,33 @@ async function runApiSmoke(apiBase) {
       expectStatus: 200,
       validate: (d) =>
         d.targetType === 'channel' &&
-        typeof d.verdict === 'string' &&
-        Array.isArray(d.strongSignals) &&
-        Array.isArray(d.weakSignals) &&
+        d.verdict === 'Likely Not Monetized (No Ad Signals)' &&
         Array.isArray(d.videosChecked) &&
-        d.videosChecked.length > 0 &&
-        typeof d.honestWarning === 'string'
+        d.videosChecked.length > 0
           ? null
-          : `unexpected payload: ${JSON.stringify(d).slice(0, 220)}`,
+          : `unexpected payload: ${JSON.stringify({ verdict: d.verdict, strong: d.strongSignals?.length, weak: d.weakSignals?.length, checked: d.videosChecked?.length })}`,
+    },
+    {
+      name: 'monetize-channel-mrbeast',
+      url: `${apiBase}/api/yt-lookup?mode=monetize&target=%40MrBeast`,
+      expectStatus: 200,
+      validate: (d) =>
+        d.targetType === 'channel' &&
+        d.verdict === 'Monetized (Confirmed YPP Features)' &&
+        d.strongSignals?.length > 0
+          ? null
+          : `unexpected payload: ${JSON.stringify({ verdict: d.verdict, strong: d.strongSignals?.length, weak: d.weakSignals?.length, checked: d.videosChecked?.length })}`,
+    },
+    {
+      name: 'monetize-channel-mkbhd',
+      url: `${apiBase}/api/yt-lookup?mode=monetize&target=%40mkbhd`,
+      expectStatus: 200,
+      validate: (d) =>
+        d.targetType === 'channel' &&
+        (d.verdict === 'Likely Monetized (Active Ad Signals)' || d.verdict === 'Monetized (Confirmed YPP Features)') &&
+        d.videosChecked?.length > 0
+          ? null
+          : `unexpected payload: ${JSON.stringify({ verdict: d.verdict, strong: d.strongSignals?.length, weak: d.weakSignals?.length, checked: d.videosChecked?.length })}`,
     },
     {
       name: 'monetize-video-rick',

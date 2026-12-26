@@ -120,32 +120,52 @@ function extractVideoIdsFromChannelHtml(html: string, limit = 3): string[] {
   return out;
 }
 
-function hasChannelMembershipClue(html: string): boolean {
-  return (
-    /"title":"Join"/.test(html) ||
-    /sponsorshipsOfferTeaserRenderer/.test(html) ||
-    /channelMembership/.test(html) ||
-    /\/membership\b/.test(html)
-  );
+function hasRealJoinClue(data: Record<string, unknown> | null): boolean {
+  if (!data) return false;
+  const s = JSON.stringify(data);
+  // Search ONLY inside parsed ytInitialData JSON — never raw HTML, which always contains tracker strings like "eventLabel":"sponsorshipsoffer".
+  return /"sponsorButton"|"sponsorshipsOfferTeaserRenderer"|"Join this channel"|"url":"\/channel\/[^"]+\/join"/i.test(s);
 }
 
-function analyzeVideoMonetization(html: string, player: Record<string, unknown> | null) {
-  const hasSuperThanks =
-    /thanksButton|superThanks|showOfferEngagementPanel|paidDigitalGoodsRenderer/i.test(html);
-  const hasAdPlacements = html.includes('"adPlacements"');
-  const hasPlayerAds = html.includes('"playerAds"');
-  const hasYtAd = html.includes('"yt_ad"');
+function hasRealThanksClue(data: Record<string, unknown> | null): boolean {
+  if (!data) return false;
+  const s = JSON.stringify(data);
+  return /"MONEY_HEART"|"SUPER_THANKS"|"label":"Thanks"|"text":"Thanks"/i.test(s);
+}
+
+function analyzeVideoMonetization(
+  player: Record<string, unknown> | null,
+  watchData: Record<string, unknown> | null,
+) {
+  const rc = asObj(player?.responseContext);
+  const tracking = Array.isArray(rc?.serviceTrackingParams) ? rc.serviceTrackingParams : [];
+  const hasYtAdOne = tracking.some((entry) => {
+    const params = asObj(entry)?.params;
+    return Array.isArray(params) && params.some((p) => {
+      const po = asObj(p);
+      return po?.key === 'yt_ad' && po?.value === '1';
+    });
+  });
+  const adPlacementsCount = Array.isArray(player?.adPlacements) ? player.adPlacements.length : 0;
+  const adSlotsCount = Array.isArray(player?.adSlots) ? player.adSlots.length : 0;
+  const hasPlayerAds = Array.isArray(player?.playerAds) && player.playerAds.length > 0;
   const hasPaidPromo = Boolean(player?.paidContentOverlay);
+
+  const hasJoin = hasRealJoinClue(watchData);
+  const hasSuperThanks = hasRealThanksClue(watchData);
+  const hasAdSlots = hasYtAdOne || adPlacementsCount > 0 || adSlotsCount > 0 || hasPlayerAds;
 
   const strongSignals: string[] = [];
   const weakSignals: string[] = [];
-  if (hasSuperThanks) strongSignals.push('Super Thanks / fan-funding button marker found (requires YPP)');
-  if (hasAdPlacements) weakSignals.push('Public adPlacements block present (YouTube also runs ads on non-monetized & demonetized videos)');
-  if (hasPlayerAds) weakSignals.push('Public playerAds slot present (weak clue — YouTube keeps ad revenue on non-YPP videos)');
-  if (hasYtAd) weakSignals.push('yt_ad parameter present (weak clue — does NOT prove creator earns revenue)');
+  if (hasJoin) strongSignals.push('Channel Memberships (Join button) detected — requires active YPP');
+  if (hasSuperThanks) strongSignals.push('Super Thanks button detected — requires active YPP');
+  if (hasYtAdOne) weakSignals.push('yt_ad = "1" active ad flag found inside player tracking data');
+  if (adPlacementsCount > 0) weakSignals.push(`${adPlacementsCount} adPlacements slot(s) served in player response`);
+  if (adSlotsCount > 0) weakSignals.push(`${adSlotsCount} adSlots block(s) served in player response`);
+  if (hasPlayerAds) weakSignals.push('playerAds block present in player response');
   if (hasPaidPromo) weakSignals.push('Paid promotion badge set by creator (brand deal, separate from AdSense YPP)');
 
-  return { hasSuperThanks, hasAdSlots: hasAdPlacements || hasPlayerAds || hasYtAd, strongSignals, weakSignals };
+  return { hasJoin, hasSuperThanks, hasYtAdOne, hasAdSlots, strongSignals, weakSignals };
 }
 
 async function fetchRssVideoIds(channelId: string, limit = 3): Promise<string[]> {
@@ -170,7 +190,8 @@ async function fetchVideoPage(vid: string) {
   if (!r.ok) throw new Error('Could not read YouTube watch page.');
   const html = await r.text();
   const player = extractBalancedJson(html, 'ytInitialPlayerResponse = ');
-  return { html, player };
+  const watchData = extractBalancedJson(html, 'ytInitialData = ');
+  return { html, player, watchData };
 }
 
 async function fetchChannelPage(url: string) {
@@ -188,7 +209,7 @@ async function fetchChannelPage(url: string) {
   const thumbs = asObj(meta?.avatar)?.thumbnails;
   const avatarUrl = Array.isArray(thumbs) && thumbs.length > 0 ? asStr(asObj(thumbs[thumbs.length - 1])?.url) : '';
   const { subscriberText, videoCountText } = parseChannelCounts(html);
-  const hasMembership = hasChannelMembershipClue(html);
+  const hasMembership = hasRealJoinClue(data);
   const recentVideoIds = extractVideoIdsFromChannelHtml(html, 5);
 
   return {
@@ -262,12 +283,12 @@ export default async function handler(
     if (mode === 'video') {
       const vid = extractVideoId(target);
       if (!vid) return sendJson(res, 400, { error: 'Enter a valid YouTube video URL, Short link, or 11-character ID.' });
-      const { html, player } = await fetchVideoPage(vid);
+      const { player, watchData } = await fetchVideoPage(vid);
       const vd = asObj(player?.videoDetails);
       const mf = asObj(asObj(player?.microformat)?.playerMicroformatRenderer);
       if (!vd) return sendJson(res, 404, { error: 'Public video data not found (video may be private or removed).' });
 
-      const sig = analyzeVideoMonetization(html, player);
+      const sig = analyzeVideoMonetization(player, watchData);
       const desc = asStr(vd.shortDescription);
       const hashtags = Array.from(new Set((desc.match(/#[\p{L}\p{N}_]+/gu) ?? []).slice(0, 20)));
       const channelId = asStr(vd.channelId);
@@ -316,10 +337,10 @@ export default async function handler(
       }
 
       if (vid) {
-        const { html, player } = await fetchVideoPage(vid);
+        const { player, watchData } = await fetchVideoPage(vid);
         const vd = asObj(player?.videoDetails);
         if (!vd) return sendJson(res, 404, { error: 'Public video data not found.' });
-        const sig = analyzeVideoMonetization(html, player);
+        const sig = analyzeVideoMonetization(player, watchData);
         const channelId = asStr(vd.channelId);
         let hasMembership = false;
         let subscriberText: string | null = null;
@@ -331,16 +352,18 @@ export default async function handler(
           } catch { /* optional enrichment */ }
         }
         const strongSignals = [...sig.strongSignals];
-        if (hasMembership) strongSignals.unshift('Channel Memberships (Join button) detected — requires YPP');
+        if (hasMembership && !strongSignals.some((s) => s.includes('Memberships'))) {
+          strongSignals.unshift('Channel Memberships (Join button) detected — requires active YPP');
+        }
         const subApprox = parseSubCountApprox(subscriberText);
         const verdict =
           strongSignals.length > 0
-            ? 'Likely Monetized (Strong YPP Proof)'
+            ? 'Monetized (Confirmed YPP Features)'
             : subApprox !== null && subApprox < 500
               ? 'Not Monetized (Below 500 Subscribers)'
               : sig.hasAdSlots
-                ? 'Cannot Confirm — Ads Seen Only'
-                : 'Cannot Confirm — No Public YPP Features';
+                ? 'Likely Monetized (Active Ad Signals)'
+                : 'Likely Not Monetized (No Ad Signals)';
         return sendJson(res, 200, {
           targetType: 'video',
           name: asStr(vd.title),
@@ -350,8 +373,8 @@ export default async function handler(
           verdict,
           strongSignals,
           weakSignals: sig.weakSignals,
-          videosChecked: [{ id: vid, title: asStr(vd.title), hasSuperThanks: sig.hasSuperThanks, hasAdSlots: sig.hasAdSlots }],
-          honestWarning: 'YouTube can run ads on non-monetized and demonetized videos under its Right to Monetize policy. Only YouTube Studio shows official monetization status.',
+          videosChecked: [{ id: vid, title: asStr(vd.title), hasSuperThanks: sig.hasSuperThanks || sig.hasJoin, hasAdSlots: sig.hasAdSlots }],
+          honestWarning: 'Note: Under YouTube’s Right to Monetize policy, YouTube can occasionally run ads on non-monetized or demonetized videos. Only YouTube Studio shows official Partner status.',
         }, true);
       }
 
@@ -361,40 +384,45 @@ export default async function handler(
       const recentIds = rssIds.length > 0 ? rssIds : ch.recentVideoIds.slice(0, 3);
       const strongSignals: string[] = [];
       const weakSignals: string[] = [];
-      if (ch.hasMembership) strongSignals.push('Channel Memberships (Join button) detected — requires YPP');
+      if (ch.hasMembership) strongSignals.push('Channel Memberships (Join button) detected on channel page — requires active YPP');
 
       const videosChecked: Array<{ id: string; title: string; hasSuperThanks: boolean; hasAdSlots: boolean }> = [];
+      let adVideoCount = 0;
       for (const rv of recentIds) {
         try {
-          const { html, player } = await fetchVideoPage(rv);
+          const { player, watchData } = await fetchVideoPage(rv);
           const vd = asObj(player?.videoDetails);
-          const sig = analyzeVideoMonetization(html, player);
+          const sig = analyzeVideoMonetization(player, watchData);
+          if (sig.hasAdSlots) adVideoCount += 1;
           videosChecked.push({
             id: rv,
             title: asStr(vd?.title) || rv,
-            hasSuperThanks: sig.hasSuperThanks,
+            hasSuperThanks: sig.hasSuperThanks || sig.hasJoin,
             hasAdSlots: sig.hasAdSlots,
           });
-          if (sig.hasSuperThanks && !strongSignals.some((s) => s.includes('Super Thanks'))) {
-            strongSignals.push('Super Thanks / fan-funding detected on recent video (requires YPP)');
+          if (sig.hasJoin && !strongSignals.some((s) => s.includes('Memberships'))) {
+            strongSignals.push('Channel Memberships (Join button) detected on recent video — requires active YPP');
           }
-          if (sig.hasAdSlots && weakSignals.length === 0) {
-            weakSignals.push('Public ad slots detected on recent video(s) — weak clue only, because YouTube also runs ads on non-monetized & demonetized channels');
+          if (sig.hasSuperThanks && !strongSignals.some((s) => s.includes('Super Thanks'))) {
+            strongSignals.push('Super Thanks button detected on recent video — requires active YPP');
           }
         } catch { /* skip single unavailable video */ }
+      }
+      if (adVideoCount > 0) {
+        weakSignals.push(`Active ad markers (yt_ad=1 / adPlacements) found on ${adVideoCount}/${videosChecked.length} recent video(s)`);
       }
 
       const subApprox = parseSubCountApprox(ch.subscriberText);
       const verdict =
         strongSignals.length > 0
-          ? 'Likely Monetized (Strong YPP Proof)'
+          ? 'Monetized (Confirmed YPP Features)'
           : subApprox !== null && subApprox < 500
             ? 'Not Monetized (Below 500 Subscribers)'
             : videosChecked.length === 0
               ? 'Could Not Load Recent Videos'
-              : weakSignals.length > 0
-                ? 'Cannot Confirm — Ads Seen Only'
-                : 'Cannot Confirm — Eligible Size, No Public YPP Features';
+              : adVideoCount > 0
+                ? 'Likely Monetized (Active Ad Signals)'
+                : 'Likely Not Monetized (No Ad Signals)';
 
       return sendJson(res, 200, {
         targetType: 'channel',
@@ -406,7 +434,7 @@ export default async function handler(
         strongSignals,
         weakSignals,
         videosChecked,
-        honestWarning: 'YouTube can run ads on non-monetized and demonetized channels and keep 100% of the revenue. Only Memberships/Super Thanks are strong public YPP clues — and only YouTube Studio shows official monetization status.',
+        honestWarning: 'Note: Under YouTube’s Right to Monetize policy, YouTube can occasionally run ads on non-monetized or demonetized videos. Only YouTube Studio shows official Partner status.',
       }, true);
     }
 
