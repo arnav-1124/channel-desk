@@ -14,7 +14,7 @@ export function KindBadge({ kind }: { kind: ContentKind }) {
   const cfg = KIND_META[kind];
   const Icon = cfg.icon;
   return (
-    <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded border text-[10px] font-medium ${cfg.cls}`}>
+    <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-sm border text-[0.625rem] font-medium ${cfg.cls}`}>
       <Icon className="w-3 h-3" />
       {cfg.label}
     </span>
@@ -85,10 +85,10 @@ export const ItemCard = memo(function ItemCard({
           <div className="text-xs font-medium text-foreground group-hover:underline line-clamp-2 leading-snug">
             {item.meta.title || item.slug}
           </div>
-          <div className="text-[10.5px] text-muted-foreground mt-0.5 flex items-center justify-between gap-2">
+          <div className="text-[0.65625rem] text-muted-foreground mt-0.5 flex items-center justify-between gap-2">
             <span className="truncate">{item.channelSlug}</span>
             {item.meta.scheduledFor && (
-              <span className={`inline-flex items-center gap-1 shrink-0 font-mono text-[9.5px] ${isOverdue ? 'text-rose-500' : 'text-muted-foreground'}`}>
+              <span className={`inline-flex items-center gap-1 shrink-0 font-mono text-[0.59375rem] ${isOverdue ? 'text-rose-500' : 'text-muted-foreground'}`}>
                 <CalendarDays className="w-2.5 h-2.5" />
                 {item.meta.scheduledFor.slice(5)}
               </span>
@@ -106,10 +106,10 @@ export const ItemCard = memo(function ItemCard({
           <div className="text-xs font-medium text-foreground group-hover:underline line-clamp-2 leading-snug">
             {item.meta.title || item.slug}
           </div>
-          <div className="text-[10.5px] text-muted-foreground mt-0.5 flex items-center justify-between gap-2">
+          <div className="text-[0.65625rem] text-muted-foreground mt-0.5 flex items-center justify-between gap-2">
             <span className="truncate">{item.channelSlug}</span>
             {item.meta.scheduledFor && (
-              <span className={`inline-flex items-center gap-1 shrink-0 font-mono text-[9.5px] ${isOverdue ? 'text-rose-500' : 'text-muted-foreground'}`}>
+              <span className={`inline-flex items-center gap-1 shrink-0 font-mono text-[0.59375rem] ${isOverdue ? 'text-rose-500' : 'text-muted-foreground'}`}>
                 <CalendarDays className="w-2.5 h-2.5" />
                 {item.meta.scheduledFor.slice(5)}
               </span>
@@ -121,16 +121,16 @@ export const ItemCard = memo(function ItemCard({
       {item.warnings.length > 0 ? (
         <div className="flex flex-wrap gap-1">
           {shownWarnings.map((w) => (
-            <span key={w} className="px-1.5 py-0.5 rounded bg-amber-500/10 border border-amber-500/25 text-[9.5px] text-amber-700 dark:text-amber-300">
+            <span key={w} className="px-1.5 py-0.5 rounded-sm bg-amber-500/10 border border-amber-500/25 text-[0.59375rem] text-amber-700 dark:text-amber-300">
               {w}
             </span>
           ))}
           {extraCount > 0 && (
-            <span className="px-1.5 py-0.5 rounded bg-secondary text-[9.5px] text-muted-foreground">+{extraCount}</span>
+            <span className="px-1.5 py-0.5 rounded-sm bg-secondary text-[0.59375rem] text-muted-foreground">+{extraCount}</span>
           )}
         </div>
       ) : (
-        <div className="text-[10px] text-emerald-600 dark:text-emerald-400 font-medium">All checks clear</div>
+        <div className="text-[0.625rem] text-emerald-600 dark:text-emerald-400 font-medium">All checks clear</div>
       )}
     </div>
   );

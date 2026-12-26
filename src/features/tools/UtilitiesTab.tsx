@@ -51,7 +51,7 @@ export function UtilitiesTab() {
             <Link2 className="w-4 h-4 text-sky-500 shrink-0" />
             <h2 className="text-sm font-semibold text-foreground">Jump-to-Time Video Link</h2>
           </div>
-          <p className="text-[11.5px] text-muted-foreground leading-relaxed">
+          <p className="text-[0.71875rem] text-muted-foreground leading-relaxed">
             Creates a shareable link that starts playing a YouTube video at the exact minute and second you choose.
           </p>
         </div>
@@ -70,7 +70,7 @@ export function UtilitiesTab() {
         </div>
 
         <div className="mt-auto pt-1 space-y-1.5">
-          <span className="text-[11px] text-muted-foreground">Ready-to-Share Link</span>
+          <span className="text-[0.6875rem] text-muted-foreground">Ready-to-Share Link</span>
           <OutputBox value={tsOut ?? 'Paste a YouTube video link above to generate your link'} disabled={!tsOut} onCopy={() => tsOut && void copy(tsOut, 'jump-to-time link')} />
         </div>
       </section>
@@ -81,7 +81,7 @@ export function UtilitiesTab() {
             <Rss className="w-4 h-4 text-amber-500 shrink-0" />
             <h2 className="text-sm font-semibold text-foreground">Auto-Update Feed Link</h2>
           </div>
-          <p className="text-[11.5px] text-muted-foreground leading-relaxed">
+          <p className="text-[0.71875rem] text-muted-foreground leading-relaxed">
             Turns a channel or playlist into a live update link that news readers, Discord bots, and websites can follow automatically.
           </p>
         </div>
@@ -91,7 +91,7 @@ export function UtilitiesTab() {
         </Field>
 
         <div className="mt-auto pt-1 space-y-1.5">
-          <span className="text-[11px] text-muted-foreground">Live Feed Address</span>
+          <span className="text-[0.6875rem] text-muted-foreground">Live Feed Address</span>
           <OutputBox value={rssOut ? rssOut.url : 'Enter a valid Channel ID (starts with UC) or Playlist ID (starts with PL)'} disabled={!rssOut} onCopy={() => rssOut && void copy(rssOut.url, 'feed link')} />
         </div>
       </section>
@@ -102,7 +102,7 @@ export function UtilitiesTab() {
             <Code2 className="w-4 h-4 text-emerald-500 shrink-0" />
             <h2 className="text-sm font-semibold text-foreground">Put Video on a Website</h2>
           </div>
-          <p className="text-[11.5px] text-muted-foreground leading-relaxed">
+          <p className="text-[0.71875rem] text-muted-foreground leading-relaxed">
             Creates a ready-made snippet you can paste into a blog, school page, or portfolio website.
           </p>
         </div>
@@ -132,7 +132,7 @@ export function UtilitiesTab() {
         </div>
 
         <div className="mt-auto pt-1 space-y-1.5">
-          <span className="text-[11px] text-muted-foreground">Copy &amp; Paste into Your Website</span>
+          <span className="text-[0.6875rem] text-muted-foreground">Copy &amp; Paste into Your Website</span>
           <OutputBox value={embOut ?? 'Paste a YouTube video link above to create the website snippet'} disabled={!embOut} multiline onCopy={() => embOut && void copy(embOut, 'website player code')} />
         </div>
       </section>
@@ -143,7 +143,7 @@ export function UtilitiesTab() {
             <Quote className="w-4 h-4 text-fuchsia-500 shrink-0" />
             <h2 className="text-sm font-semibold text-foreground">Video Credit / Citation</h2>
           </div>
-          <p className="text-[11.5px] text-muted-foreground leading-relaxed">
+          <p className="text-[0.71875rem] text-muted-foreground leading-relaxed">
             Writes a clean, properly formatted credit line when you reference a YouTube video in an article or report (APA 7 style).
           </p>
         </div>
@@ -153,7 +153,7 @@ export function UtilitiesTab() {
             <input value={apaCh} onChange={(e) => setApaCh(e.target.value)} placeholder="Example: Raat Ki Kahaniyan" className="w-full h-9 px-3 rounded-md bg-background border border-input text-foreground focus:outline-none focus:border-ring" />
           </Field>
           <div className="flex flex-col gap-1">
-            <span className="text-[11px] text-muted-foreground">Upload Date</span>
+            <span className="text-[0.6875rem] text-muted-foreground">Upload Date</span>
             <DatePicker value={apaDate} onChange={setApaDate} ariaLabel="Video upload date" placeholder="Pick upload date" />
           </div>
         </div>
@@ -167,7 +167,7 @@ export function UtilitiesTab() {
         </Field>
 
         <div className="mt-auto pt-1 space-y-1.5">
-          <span className="text-[11px] text-muted-foreground">Formatted Credit Line</span>
+          <span className="text-[0.6875rem] text-muted-foreground">Formatted Credit Line</span>
           <OutputBox value={apaOut} onCopy={() => void copy(apaOut, 'video credit')} />
         </div>
       </section>
@@ -178,9 +178,9 @@ export function UtilitiesTab() {
 function Field({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
   return (
     <label className="block space-y-1">
-      <span className="text-[11px] font-medium text-muted-foreground">{label}</span>
+      <span className="text-[0.6875rem] font-medium text-muted-foreground">{label}</span>
       {children}
-      {hint && <span className="block text-[10.5px] text-muted-foreground/80 leading-snug">{hint}</span>}
+      {hint && <span className="block text-[0.65625rem] text-muted-foreground/80 leading-snug">{hint}</span>}
     </label>
   );
 }
@@ -188,14 +188,14 @@ function Field({ label, hint, children }: { label: string; hint?: string; childr
 function OutputBox({ value, disabled, multiline, onCopy }: { value: string; disabled?: boolean; multiline?: boolean; onCopy: () => void }) {
   return (
     <div className="rounded-lg border border-border bg-background p-2.5 flex items-start justify-between gap-2">
-      <div className={`font-mono text-[11px] break-all flex-1 ${disabled ? 'text-muted-foreground' : 'text-foreground'} ${multiline ? 'whitespace-pre-wrap' : 'truncate'}`}>
+      <div className={`font-mono text-[0.6875rem] break-all flex-1 ${disabled ? 'text-muted-foreground' : 'text-foreground'} ${multiline ? 'whitespace-pre-wrap' : 'truncate'}`}>
         {value}
       </div>
       <button
         type="button"
         disabled={disabled}
         onClick={onCopy}
-        className="h-6 px-2 rounded bg-secondary hover:bg-accent border border-border text-[10.5px] text-foreground inline-flex items-center gap-1 shrink-0 cursor-pointer disabled:opacity-35"
+        className="h-6 px-2 rounded-sm bg-secondary hover:bg-accent border border-border text-[0.65625rem] text-foreground inline-flex items-center gap-1 shrink-0 cursor-pointer disabled:opacity-35"
       >
         <Copy className="w-3 h-3 text-sky-500" /> Copy
       </button>

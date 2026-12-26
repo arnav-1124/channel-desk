@@ -27,11 +27,11 @@ export function Tooltip({
         <TooltipPrimitive.Content
           side={side}
           sideOffset={8}
-          className="z-[90] px-2.5 py-1.5 rounded-md bg-popover border border-border text-[11px] font-medium text-popover-foreground shadow-xl flex items-center gap-2 select-none"
+          className="z-[90] px-2.5 py-1.5 rounded-md bg-popover border border-border text-[0.6875rem] font-medium text-popover-foreground shadow-xl flex items-center gap-2 select-none"
         >
           <span>{content}</span>
           {shortcut && (
-            <kbd className="px-1 py-px rounded bg-secondary border border-border text-[9.5px] font-mono text-muted-foreground">
+            <kbd className="px-1 py-px rounded-sm bg-secondary border border-border text-[0.59375rem] font-mono text-muted-foreground">
               {shortcut}
             </kbd>
           )}

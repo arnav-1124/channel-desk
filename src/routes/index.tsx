@@ -131,7 +131,7 @@ function DashboardPage() {
       {error && (
         <div className="rounded-lg border border-destructive/40 bg-destructive/10 px-4 py-2.5 text-xs text-destructive flex items-center justify-between gap-2">
           <span className="flex items-center gap-2"><AlertCircle className="w-4 h-4 shrink-0" />{error}</span>
-          <button type="button" onClick={clearError} className="text-[11px] underline cursor-pointer">Dismiss</button>
+          <button type="button" onClick={clearError} className="text-[0.6875rem] underline cursor-pointer">Dismiss</button>
         </div>
       )}
 
@@ -198,7 +198,7 @@ function DashboardPage() {
                 { value: 'post', label: 'Posts' },
               ]}
             />
-            <span className="ml-auto text-[11px] text-muted-foreground">
+            <span className="ml-auto text-[0.6875rem] text-muted-foreground">
               <strong className="text-foreground tabular-nums">{filtered.length}</strong> items
             </span>
           </div>
@@ -249,7 +249,7 @@ function DashboardPage() {
             <section className="rounded-xl border border-border bg-card p-5 space-y-3">
               <div>
                 <h2 className="text-sm font-semibold text-foreground">Most-Used Title Words</h2>
-                <p className="text-[11px] text-muted-foreground">Click any word to inspect every video using it</p>
+                <p className="text-[0.6875rem] text-muted-foreground">Click any word to inspect every video using it</p>
               </div>
               <div className="flex flex-wrap gap-2">
                 {topKeywords.map((kw) => (
@@ -260,7 +260,7 @@ function DashboardPage() {
                       className="h-7 px-2.5 rounded-md border border-border bg-background hover:bg-accent text-xs text-foreground inline-flex items-center gap-2 cursor-pointer"
                     >
                       <span>{kw.word}</span>
-                      <span className="font-mono text-[10px] text-muted-foreground tabular-nums">{kw.count}</span>
+                      <span className="font-mono text-[0.625rem] text-muted-foreground tabular-nums">{kw.count}</span>
                     </button>
                   </Tooltip>
                 ))}
@@ -283,10 +283,10 @@ function DashboardPage() {
 function KpiCard({ label, value, sub }: { label: string; value: string; sub?: string }) {
   return (
     <div className="rounded-lg border border-border bg-card px-3.5 py-2.5">
-      <div className="text-[10px] text-muted-foreground uppercase tracking-wider">{label}</div>
+      <div className="text-[0.625rem] text-muted-foreground uppercase tracking-wider">{label}</div>
       <div className="flex items-baseline gap-2 mt-0.5">
         <span className="text-xl font-semibold text-foreground tabular-nums">{value}</span>
-        {sub && <span className="text-[10.5px] text-muted-foreground">{sub}</span>}
+        {sub && <span className="text-[0.65625rem] text-muted-foreground">{sub}</span>}
       </div>
     </div>
   );

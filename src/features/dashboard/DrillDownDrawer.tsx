@@ -37,9 +37,9 @@ export function DrillDownDrawer({
         <header className="px-5 py-4 border-b border-border flex items-start justify-between gap-3 shrink-0">
           <div className="min-w-0">
             <h2 className="text-sm font-semibold text-foreground truncate">{selection.title}</h2>
-            <p className="text-[11px] text-muted-foreground mt-0.5">{selection.subtitle}</p>
+            <p className="text-[0.6875rem] text-muted-foreground mt-0.5">{selection.subtitle}</p>
           </div>
-          <IconButton tooltip="Close panel" shortcut="Esc" onClick={onClose} className="w-7 h-7">
+          <IconButton tooltip="Close panel" shortcut="Esc" onClick={onClose} className="w-7 h-7 shrink-0">
             <X className="w-4 h-4" />
           </IconButton>
         </header>
@@ -56,12 +56,12 @@ export function DrillDownDrawer({
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-1.5">
                     <KindBadge kind={it.kind} />
-                    <span className="text-[10px] text-muted-foreground truncate">{it.channelSlug}</span>
+                    <span className="text-[0.625rem] text-muted-foreground truncate">{it.channelSlug}</span>
                   </div>
-                  <span className="text-[10px] font-medium text-muted-foreground uppercase">{STATUS_LABELS[it.meta.status]}</span>
+                  <span className="text-[0.625rem] font-medium text-muted-foreground uppercase">{STATUS_LABELS[it.meta.status]}</span>
                 </div>
                 <div className="font-medium text-foreground leading-snug">{it.meta.title || it.slug}</div>
-                <div className="flex items-center justify-between gap-2 text-[10.5px] text-muted-foreground font-mono">
+                <div className="flex items-center justify-between gap-2 text-[0.65625rem] text-muted-foreground font-mono">
                   <span>{it.meta.scheduledFor ?? 'No date'}</span>
                   <div className="flex items-center gap-2">
                     {typeof it.meta.viewCount === 'number' && it.meta.viewCount > 0 && (

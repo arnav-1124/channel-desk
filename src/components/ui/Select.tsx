@@ -33,7 +33,7 @@ export function Select({
       <SelectPrimitive.Trigger
         aria-label={ariaLabel}
         className={`inline-flex items-center justify-between gap-2 rounded-md border border-input bg-background text-foreground hover:border-ring focus:outline-none focus:ring-1 focus:ring-ring cursor-pointer transition-colors ${
-          compact ? 'h-6 px-2 text-[10.5px]' : 'h-8 px-2.5 text-xs'
+          compact ? 'h-6 px-2 text-[0.65625rem]' : 'h-8 px-2.5 text-xs'
         } ${className}`}
       >
         <span className="truncate flex items-center gap-2">

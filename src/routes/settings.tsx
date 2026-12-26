@@ -85,7 +85,7 @@ function SettingsPage() {
           <Info className="w-4 h-4 shrink-0 text-sky-500" />
           <span>Web Version vs. Desktop App ({inTauri ? 'Currently using Desktop App' : 'Currently in Web Preview'})</span>
         </div>
-        <p className="text-[11.5px] text-muted-foreground">
+        <p className="text-[0.71875rem] text-muted-foreground">
           Full list of offline features, internet lookups, and limits is always available under <strong className="text-foreground">How It Works</strong> in the sidebar.
         </p>
       </section>
@@ -100,7 +100,7 @@ function SettingsPage() {
                 <button
                   type="button"
                   onClick={() => void connectFolder(r)}
-                  className="h-7 px-2.5 rounded border border-border text-[11px] text-foreground hover:bg-accent shrink-0 cursor-pointer"
+                  className="h-7 px-2.5 rounded-sm border border-border text-[0.6875rem] text-foreground hover:bg-accent shrink-0 cursor-pointer"
                 >
                   {scan?.rootPath === r ? 'Active' : 'Open'}
                 </button>
@@ -118,24 +118,24 @@ function SettingsPage() {
               <Trash2 className="w-4 h-4 text-rose-500" />
               <h2 className="font-medium text-foreground">Recycle Bin ({trash.length})</h2>
             </div>
-            <span className="text-[10.5px] text-muted-foreground">Deleted folders land safely inside <code className="font-mono">.trash</code></span>
+            <span className="text-[0.65625rem] text-muted-foreground">Deleted folders land safely inside <code className="font-mono">.trash</code></span>
           </div>
           {trash.length === 0 ? (
-            <p className="text-[11.5px] text-muted-foreground">Your recycle bin is empty.</p>
+            <p className="text-[0.71875rem] text-muted-foreground">Your recycle bin is empty.</p>
           ) : (
             <div className="divide-y divide-border">
               {trash.map((entry) => (
                 <div key={entry.name} className="py-2 flex items-center justify-between gap-3">
                   <div className="min-w-0">
-                    <div className="font-mono text-[11px] text-foreground truncate">{entry.name}</div>
-                    <div className="text-[10.5px] text-muted-foreground">{entry.targetHint}</div>
+                    <div className="font-mono text-[0.6875rem] text-foreground truncate">{entry.name}</div>
+                    <div className="text-[0.65625rem] text-muted-foreground">{entry.targetHint}</div>
                   </div>
                   <Tooltip content="Put this folder back where it came from" side="left">
                     <button
                       type="button"
                       disabled={trashBusy}
                       onClick={() => void handleRestore(entry)}
-                      className="h-7 px-2.5 rounded-md border border-border bg-background hover:bg-accent text-[11px] text-foreground inline-flex items-center gap-1.5 shrink-0 cursor-pointer disabled:opacity-40"
+                      className="h-7 px-2.5 rounded-md border border-border bg-background hover:bg-accent text-[0.6875rem] text-foreground inline-flex items-center gap-1.5 shrink-0 cursor-pointer disabled:opacity-40"
                     >
                       <RotateCcw className="w-3 h-3 text-emerald-500" /> Restore
                     </button>
@@ -149,7 +149,7 @@ function SettingsPage() {
 
       <div className="space-y-2">
         <h2 className="text-xs font-medium text-muted-foreground">How Your Folder Is Organized (Universal — Works on Any Drive)</h2>
-        <pre className="rounded-xl border border-border bg-card p-5 text-[11.5px] font-mono text-muted-foreground overflow-x-auto leading-relaxed">{`<Your-Connected-Folder>/
+        <pre className="rounded-xl border border-border bg-card p-5 text-[0.71875rem] font-mono text-muted-foreground overflow-x-auto leading-relaxed">{`<Your-Connected-Folder>/
 ├── channels/       # Your own channels (counted on Dashboard & Content Board)
 │   └── <channel>/
 │       ├── assets/       # Banner & profile picture

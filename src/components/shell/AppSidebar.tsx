@@ -130,10 +130,10 @@ export function AppSidebar() {
       <div className={`h-12 border-b border-sidebar-border flex items-center ${collapsed ? 'justify-center px-1.5' : 'justify-between px-3'}`}>
         {!collapsed && (
           <Link to="/" className="flex items-center gap-2 min-w-0">
-            <div className="w-6 h-6 rounded-md bg-primary text-primary-foreground font-bold text-[10px] flex items-center justify-center shrink-0">
+            <div className="w-6 h-6 rounded-md bg-primary text-primary-foreground font-bold text-[0.625rem] flex items-center justify-center shrink-0">
               CD
             </div>
-            <span className="text-[13px] font-semibold tracking-tight text-foreground truncate">ChannelDesk</span>
+            <span className="text-[0.8125rem] font-semibold tracking-tight text-foreground truncate">ChannelDesk</span>
           </Link>
         )}
 
@@ -142,7 +142,7 @@ export function AppSidebar() {
             type="button"
             onClick={toggleCollapsed}
             aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            className="w-7 h-7 rounded-md text-muted-foreground hover:text-foreground hover:bg-accent flex items-center justify-center cursor-pointer transition-colors"
+            className="w-7 h-7 shrink-0 rounded-md text-muted-foreground hover:text-foreground hover:bg-accent flex items-center justify-center cursor-pointer transition-colors"
           >
             {collapsed ? <PanelLeftOpen className="w-4 h-4" /> : <PanelLeftClose className="w-4 h-4" />}
           </button>
@@ -152,7 +152,7 @@ export function AppSidebar() {
       {/* Primary Workspace Nav */}
       <nav className="p-2 flex flex-col gap-0.5">
         {!collapsed && (
-          <div className="px-2.5 pt-1 pb-1.5 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+          <div className="px-2.5 pt-1 pb-1.5 text-[0.625rem] font-medium uppercase tracking-wider text-muted-foreground">
             Workspace
           </div>
         )}
@@ -172,7 +172,7 @@ export function AppSidebar() {
                   {!collapsed && <span className="truncate">{label}</span>}
                 </span>
                 {!collapsed && badge !== null && (
-                  <span className="text-[10px] px-1.5 py-px rounded bg-secondary text-muted-foreground tabular-nums">
+                  <span className="text-[0.625rem] px-1.5 py-px rounded-sm bg-secondary text-muted-foreground tabular-nums">
                     {badge}
                   </span>
                 )}
@@ -186,7 +186,7 @@ export function AppSidebar() {
       <div className="flex-1 min-h-0 overflow-y-auto px-2 py-2 border-t border-sidebar-border">
         {!collapsed ? (
           <>
-            <div className="px-2.5 pb-1.5 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+            <div className="px-2.5 pb-1.5 text-[0.625rem] font-medium uppercase tracking-wider text-muted-foreground">
               My Channels
             </div>
             {scan && scan.channels.length > 0 ? (
@@ -198,20 +198,20 @@ export function AppSidebar() {
                       <Link
                         to="/content"
                         search={{ channel: ch.slug, kind: undefined }}
-                        className="h-7 px-2.5 rounded-md flex items-center justify-between gap-2 text-[11.5px] text-sidebar-foreground/80 hover:bg-accent hover:text-accent-foreground transition-colors"
+                        className="h-7 px-2.5 rounded-md flex items-center justify-between gap-2 text-[0.71875rem] text-sidebar-foreground/80 hover:bg-accent hover:text-accent-foreground transition-colors"
                       >
                         <span className="flex items-center gap-2 min-w-0">
                           <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
                           <span className="truncate">{ch.name}</span>
                         </span>
-                        <span className="text-[10px] text-muted-foreground tabular-nums shrink-0">{count}</span>
+                        <span className="text-[0.625rem] text-muted-foreground tabular-nums shrink-0">{count}</span>
                       </Link>
                     </Tooltip>
                   );
                 })}
               </div>
             ) : (
-              <p className="px-2.5 text-[11px] text-muted-foreground leading-snug">No channels yet.</p>
+              <p className="px-2.5 text-[0.6875rem] text-muted-foreground leading-snug">No channels yet.</p>
             )}
           </>
         ) : (
@@ -222,7 +222,7 @@ export function AppSidebar() {
                   <Link
                     to="/content"
                     search={{ channel: ch.slug, kind: undefined }}
-                    className="w-8 h-8 rounded-md bg-secondary hover:bg-accent text-[10px] font-semibold text-foreground flex items-center justify-center border border-border"
+                    className="w-8 h-8 shrink-0 rounded-md bg-secondary hover:bg-accent text-[0.625rem] font-semibold text-foreground flex items-center justify-center border border-border"
                   >
                     {ch.name.slice(0, 2).toUpperCase()}
                   </Link>
@@ -258,7 +258,7 @@ export function AppSidebar() {
               type="button"
               onClick={() => void connectFolder()}
               aria-label="Connect or switch folder"
-              className="w-8 h-8 rounded-md text-muted-foreground hover:text-foreground hover:bg-accent flex items-center justify-center cursor-pointer"
+              className="w-8 h-8 shrink-0 rounded-md text-muted-foreground hover:text-foreground hover:bg-accent flex items-center justify-center cursor-pointer"
             >
               <FolderOpen className="w-4 h-4 text-amber-500" />
             </button>
@@ -272,12 +272,12 @@ export function AppSidebar() {
                 className="w-full px-2 py-1.5 rounded-md bg-secondary/60 hover:bg-accent border border-border flex items-center gap-2 text-left cursor-pointer transition-colors"
               >
                 <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${scan ? 'bg-emerald-500' : 'bg-amber-500'}`} />
-                <span className="font-mono text-[10px] text-foreground truncate flex-1">
+                <span className="font-mono text-[0.625rem] text-foreground truncate flex-1">
                   {scan ? displayRoot : 'Connect folder...'}
                 </span>
               </button>
             </Tooltip>
-            <div className="px-1 flex items-center justify-between text-[9.5px] text-muted-foreground">
+            <div className="px-1 flex items-center justify-between text-[0.59375rem] text-muted-foreground">
               <span>Saved on your PC</span>
               <span className="font-mono opacity-80">Ctrl+B</span>
             </div>

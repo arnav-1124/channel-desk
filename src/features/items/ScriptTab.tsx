@@ -114,7 +114,7 @@ export function ScriptTab({
                 key={id}
                 type="button"
                 onClick={() => setLayout(id)}
-                className={`h-7 px-2 rounded text-[11px] inline-flex items-center gap-1 cursor-pointer ${layout === id ? 'bg-accent text-accent-foreground font-medium' : 'text-muted-foreground hover:text-foreground'}`}
+                className={`h-7 px-2 rounded-sm text-[0.6875rem] inline-flex items-center gap-1 cursor-pointer ${layout === id ? 'bg-accent text-accent-foreground font-medium' : 'text-muted-foreground hover:text-foreground'}`}
               >
                 <Icon className="w-3 h-3" /> {label}
               </button>
@@ -128,7 +128,7 @@ export function ScriptTab({
       </div>
 
       <div className="rounded-xl border border-border bg-card overflow-hidden">
-        <div className="px-4 py-2 border-b border-border flex items-center justify-between text-[11px] text-muted-foreground">
+        <div className="px-4 py-2 border-b border-border flex items-center justify-between text-[0.6875rem] text-muted-foreground">
           <span>
             {selectedFile} · {words} words · ~{Math.floor(estSeconds / 60)}m {estSeconds % 60}s VO
             {dirty && <span className="ml-2 text-amber-600 dark:text-amber-400">Unsaved</span>}
@@ -137,7 +137,7 @@ export function ScriptTab({
             type="button"
             disabled={saving || !dirty}
             onClick={() => void handleSave()}
-            className="h-7 px-3 rounded bg-primary text-primary-foreground font-medium hover:opacity-90 inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-35"
+            className="h-7 px-3 rounded-sm bg-primary text-primary-foreground font-medium hover:opacity-90 inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-35"
           >
             <Save className="w-3 h-3" /> {saving ? 'Saving...' : 'Save'}
           </button>
@@ -157,11 +157,11 @@ export function ScriptTab({
                 }
               }}
               placeholder="# Hook&#10;Write your script, dialogue, and visual cues..."
-              className="w-full p-4 bg-background text-foreground font-mono text-[12px] leading-relaxed focus:outline-none resize-y"
+              className="w-full p-4 bg-background text-foreground font-mono text-[0.75rem] leading-relaxed focus:outline-none resize-y"
             />
           )}
           {layout !== 'edit' && (
-            <article className="p-5 bg-card overflow-y-auto max-h-[520px] space-y-3 text-[12.5px] leading-relaxed text-muted-foreground [&_h1]:text-lg [&_h1]:font-semibold [&_h1]:text-foreground [&_h2]:text-sm [&_h2]:font-semibold [&_h2]:text-foreground [&_h2]:pt-2 [&_strong]:text-foreground [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_code]:bg-secondary [&_code]:px-1 [&_code]:rounded [&_blockquote]:border-l-2 [&_blockquote]:border-border [&_blockquote]:pl-3 [&_blockquote]:italic">
+            <article className="p-5 bg-card overflow-y-auto max-h-[520px] space-y-3 text-[0.78125rem] leading-relaxed text-muted-foreground [&_h1]:text-lg [&_h1]:font-semibold [&_h1]:text-foreground [&_h2]:text-sm [&_h2]:font-semibold [&_h2]:text-foreground [&_h2]:pt-2 [&_strong]:text-foreground [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_code]:bg-secondary [&_code]:px-1 [&_code]:rounded-sm [&_blockquote]:border-l-2 [&_blockquote]:border-border [&_blockquote]:pl-3 [&_blockquote]:italic">
               {content.trim() ? <Markdown>{content}</Markdown> : <p className="text-muted-foreground italic">Nothing to preview yet.</p>}
             </article>
           )}

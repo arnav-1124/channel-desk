@@ -63,7 +63,7 @@ export function SeoPolicyTab() {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 className="text-sm font-semibold text-foreground">Local SEO Score Checker</h2>
-              <p className="text-[11px] text-muted-foreground">Audits title, depth, chapters, tags, hashtags, thumbnail &amp; captions.</p>
+              <p className="text-[0.6875rem] text-muted-foreground">Audits title, depth, chapters, tags, hashtags, thumbnail &amp; captions.</p>
             </div>
             <div className="flex items-center gap-2">
               <span className="text-2xl font-bold font-mono text-foreground tabular-nums">{seo.score}</span>
@@ -84,7 +84,7 @@ export function SeoPolicyTab() {
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <span className="text-[11px] text-muted-foreground">Source</span>
+            <span className="text-[0.6875rem] text-muted-foreground">Source</span>
             <Select
               ariaLabel="Select item to audit"
               value={selectedKey}
@@ -102,7 +102,7 @@ export function SeoPolicyTab() {
           {selectedKey === 'custom' && (
             <div className="space-y-2.5">
               <input value={customTitle} onChange={(e) => setCustomTitle(e.target.value)} placeholder="Video title..." className="w-full h-9 px-3 rounded-md bg-background border border-input text-foreground focus:outline-none focus:border-ring" />
-              <textarea rows={3} value={customDesc} onChange={(e) => setCustomDesc(e.target.value)} placeholder="Description with 00:00 chapters and #hashtags..." className="w-full p-3 rounded-md bg-background border border-input font-mono text-[11px] text-foreground focus:outline-none focus:border-ring" />
+              <textarea rows={3} value={customDesc} onChange={(e) => setCustomDesc(e.target.value)} placeholder="Description with 00:00 chapters and #hashtags..." className="w-full p-3 rounded-md bg-background border border-input font-mono text-[0.6875rem] text-foreground focus:outline-none focus:border-ring" />
               <input value={customTags} onChange={(e) => setCustomTags(e.target.value)} placeholder="Tags (comma separated)..." className="w-full h-9 px-3 rounded-md bg-background border border-input text-foreground focus:outline-none focus:border-ring" />
             </div>
           )}
@@ -118,7 +118,7 @@ export function SeoPolicyTab() {
                   )}
                   <span>{r.label}</span>
                 </span>
-                <span className="text-[11px] text-muted-foreground text-right">
+                <span className="text-[0.6875rem] text-muted-foreground text-right">
                   {r.hint} · <span className="font-mono text-foreground">{r.points}/{r.maxPoints}</span>
                 </span>
               </div>
@@ -131,7 +131,7 @@ export function SeoPolicyTab() {
             <ShieldAlert className="w-4 h-4 text-amber-500" />
             <h2 className="text-sm font-semibold text-foreground">Policy Risk Pre-Check (Local)</h2>
           </div>
-          <p className="text-[11px] text-muted-foreground leading-relaxed">
+          <p className="text-[0.6875rem] text-muted-foreground leading-relaxed">
             Scans your title, description &amp; tags for common advertiser-unfriendly patterns before upload. This is a <strong className="text-foreground">local hint only</strong>, not official YouTube demonetization status.
           </p>
 
@@ -153,9 +153,9 @@ export function SeoPolicyTab() {
                 >
                   <div className="flex items-center justify-between">
                     <span className="font-semibold">{h.category}</span>
-                    <span className="font-mono text-[10px] px-1.5 py-px rounded bg-background/60">&ldquo;{h.term}&rdquo;</span>
+                    <span className="font-mono text-[0.625rem] px-1.5 py-px rounded-sm bg-background/60">&ldquo;{h.term}&rdquo;</span>
                   </div>
-                  <p className="text-[11px] opacity-90">{h.note}</p>
+                  <p className="text-[0.6875rem] opacity-90">{h.note}</p>
                 </div>
               ))}
             </div>
@@ -169,7 +169,7 @@ export function SeoPolicyTab() {
             <FileSpreadsheet className="w-4 h-4 text-emerald-500" />
             <div>
               <h2 className="text-sm font-semibold text-foreground">YouTube Studio Report Viewer</h2>
-              <p className="text-[11px] text-muted-foreground">
+              <p className="text-[0.6875rem] text-muted-foreground">
                 In YouTube Studio, open Analytics → Export and drop the downloaded spreadsheet here to see your real views, watch hours, and earnings privately.
               </p>
             </div>
@@ -210,8 +210,8 @@ export function SeoPolicyTab() {
             </div>
 
             <div className="rounded-lg border border-border bg-background overflow-x-auto">
-              <table className="w-full text-left text-[11px]">
-                <thead className="border-b border-border bg-muted/40 text-muted-foreground uppercase tracking-wider text-[10px]">
+              <table className="w-full text-left text-[0.6875rem]">
+                <thead className="border-b border-border bg-muted/40 text-muted-foreground uppercase tracking-wider text-[0.625rem]">
                   <tr>
                     <th className="py-2 px-3">Top Entry</th>
                     <th className="py-2 px-3 text-right">Views</th>
@@ -241,7 +241,7 @@ export function SeoPolicyTab() {
 function CsvStat({ label, value, accent }: { label: string; value: string; accent?: string }) {
   return (
     <div className="rounded-lg border border-border bg-background px-3 py-2">
-      <div className="text-[10px] uppercase tracking-wider text-muted-foreground">{label}</div>
+      <div className="text-[0.625rem] uppercase tracking-wider text-muted-foreground">{label}</div>
       <div className={`text-base font-semibold font-mono mt-0.5 tabular-nums ${accent ?? 'text-foreground'}`}>{value}</div>
     </div>
   );

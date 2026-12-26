@@ -24,6 +24,9 @@ const FORBIDDEN_PATTERNS = [
   },
   { label: 'Zero-gradient policy violation', regex: /(?:linear|radial|conic)-gradient\s*\(/i },
   { label: 'Light-only washed text token (use text-*-700 dark:text-*-300)', regex: /\btext-(?:sky|emerald|amber|red|fuchsia)-200\b/ },
+  { label: 'Fixed-px font size (use rem so Theme Studio Font Size scales globally)', regex: /\btext-\[\d+(?:\.\d+)?px\]/ },
+  { label: 'Hardcoded arbitrary border radius (use rounded-sm/md/lg/xl/full)', regex: /\brounded-\[\d+(?:\.\d+)?px\]/ },
+  { label: 'Additive --radius calc offset (use multiplicative calc(var(--radius) * k) so 0px is TRUE 0px)', regex: /--radius-[a-z0-9]+:\s*calc\(var\(--radius\)\s*[+-]/ },
 ];
 
 const EXCLUDED_FILES = new Set([
@@ -59,7 +62,15 @@ for (const file of files) {
         violations.push(`${rel}:${idx + 1} — ${rule.label}\n    ${line.trim()}`);
       }
     }
-  });
+    // Extra check: block bare Tailwind `rounded` inside className strings (ignores var(--radius))
+  if (/className=/.test(line) && /["'\s`]rounded["'\s`]/.test(line)) {
+    violations.push(`${rel}:${idx + 1} — Bare Tailwind "rounded" ignores --radius (use rounded-sm / rounded-md / rounded-lg / rounded-xl)\n    ${line.trim()}`);
+  }
+  // Extra check: square icon buttons MUST include shrink-0 so flex layouts never squish them into skinny rectangles
+  if (/className=["'`][^"'`]*\b(?:w-5 h-5|w-6 h-6|w-7 h-7|w-8 h-8|w-9 h-9|h-5 w-5|h-6 w-6|h-7 w-7|h-8 w-8|h-9 w-9)\b/.test(line) && !/\bshrink-0\b/.test(line)) {
+    violations.push(`${rel}:${idx + 1} — Square icon button missing "shrink-0" (prevents flex squish)\n    ${line.trim()}`);
+  }
+});
 }
 
 if (violations.length > 0) {

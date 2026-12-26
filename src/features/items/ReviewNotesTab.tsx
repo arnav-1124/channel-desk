@@ -90,13 +90,13 @@ export function ReviewNotesTab({
                 type="button"
                 aria-label={n.resolved ? 'Mark unresolved' : 'Mark resolved'}
                 onClick={() => void persist(notes.map((x) => (x.id === n.id ? { ...x, resolved: !x.resolved } : x)), n.resolved ? 'Reopened note' : 'Resolved note')}
-                className={`w-5 h-5 rounded border flex items-center justify-center shrink-0 cursor-pointer ${
+                className={`w-5 h-5 rounded-sm border flex items-center justify-center shrink-0 cursor-pointer ${
                   n.resolved ? 'bg-emerald-500/20 border-emerald-500 text-emerald-600 dark:text-emerald-400' : 'border-input text-transparent hover:border-foreground/40'
                 }`}
               >
                 <Check className="w-3 h-3" />
               </button>
-              <span className="font-mono text-[11px] px-1.5 py-0.5 rounded bg-background border border-border text-foreground shrink-0">{n.timestamp}</span>
+              <span className="font-mono text-[0.6875rem] px-1.5 py-0.5 rounded-sm bg-background border border-border text-foreground shrink-0">{n.timestamp}</span>
               <span className={`flex-1 ${n.resolved ? 'line-through text-muted-foreground' : 'text-foreground'}`}>{n.text}</span>
               <button
                 type="button"

@@ -72,9 +72,9 @@ export function CommandPalette({
               value={search}
               onValueChange={setSearch}
               placeholder="Jump to channel, video, short, or run command..."
-              className="flex-1 bg-transparent text-[13px] text-foreground placeholder:text-muted-foreground focus:outline-none"
+              className="flex-1 bg-transparent text-[0.8125rem] text-foreground placeholder:text-muted-foreground focus:outline-none"
             />
-            <kbd className="px-1.5 py-0.5 rounded bg-secondary border border-border text-[9.5px] font-mono text-muted-foreground">
+            <kbd className="px-1.5 py-0.5 rounded-sm bg-secondary border border-border text-[0.59375rem] font-mono text-muted-foreground">
               ESC
             </kbd>
           </div>
@@ -84,7 +84,7 @@ export function CommandPalette({
               No matching channels, items, or commands.
             </Command.Empty>
 
-            <Command.Group heading="Navigation" className="[&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-[10px] [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-wider [&_[cmdk-group-heading]]:text-muted-foreground">
+            <Command.Group heading="Navigation" className="[&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-[0.625rem] [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-wider [&_[cmdk-group-heading]]:text-muted-foreground">
               <PaletteItem icon={LayoutDashboard} iconColor="text-sky-500" label="Dashboard (Stats & Graphs)" onSelect={() => run(() => void navigate({ to: '/' }))} />
               <PaletteItem icon={Film} iconColor="text-violet-500" label="Content Board (Kanban, List, Calendar)" onSelect={() => run(() => void navigate({ to: '/content' }))} />
               <PaletteItem icon={Tv} iconColor="text-rose-500" label="Channels & Watchlist" onSelect={() => run(() => void navigate({ to: '/channels' }))} />
@@ -94,14 +94,14 @@ export function CommandPalette({
               <PaletteItem icon={ShieldCheck} iconColor="text-cyan-500" label="How It Works & Privacy" keywords={['network', 'api', 'privacy', 'offline', 'web', 'desktop']} onSelect={() => run(() => void navigate({ to: '/transparency' }))} />
             </Command.Group>
 
-            <Command.Group heading="Actions" className="[&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-[10px] [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-wider [&_[cmdk-group-heading]]:text-muted-foreground">
+            <Command.Group heading="Actions" className="[&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-[0.625rem] [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-wider [&_[cmdk-group-heading]]:text-muted-foreground">
               <PaletteItem icon={FolderOpen} iconColor="text-amber-500" label="Connect / Switch Root Folder" onSelect={() => run(() => void connectFolder())} />
               {scan && <PaletteItem icon={RefreshCw} iconColor="text-cyan-500" label="Rescan Folder Now" onSelect={() => run(() => void rescan())} />}
               <PaletteItem icon={LayoutDashboard} iconColor="text-sky-500" label="Toggle Sidebar" shortcut="Ctrl+B" onSelect={() => run(onToggleSidebar)} />
             </Command.Group>
 
             {scan && scan.channels.length > 0 && (
-              <Command.Group heading="Channels" className="[&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-[10px] [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-wider [&_[cmdk-group-heading]]:text-muted-foreground">
+              <Command.Group heading="Channels" className="[&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-[0.625rem] [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-wider [&_[cmdk-group-heading]]:text-muted-foreground">
                 {scan.channels.map((ch) => (
                   <PaletteItem
                     key={ch.slug}
@@ -115,7 +115,7 @@ export function CommandPalette({
             )}
 
             {scan && scan.items.length > 0 && (
-              <Command.Group heading="Videos, Shorts & Posts" className="[&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-[10px] [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-wider [&_[cmdk-group-heading]]:text-muted-foreground">
+              <Command.Group heading="Videos, Shorts & Posts" className="[&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-[0.625rem] [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-wider [&_[cmdk-group-heading]]:text-muted-foreground">
                 {scan.items.map((it) => {
                   const Icon = it.kind === 'video' ? Film : it.kind === 'short' ? Smartphone : MessageSquare;
                   return (
@@ -173,9 +173,9 @@ function PaletteItem({
         <span className="truncate">{label}</span>
       </span>
       <span className="flex items-center gap-2 shrink-0">
-        {hint && <span className="text-[10px] text-muted-foreground truncate max-w-[140px]">{hint}</span>}
+        {hint && <span className="text-[0.625rem] text-muted-foreground truncate max-w-[140px]">{hint}</span>}
         {shortcut && (
-          <kbd className="px-1 py-px rounded bg-secondary border border-border text-[9.5px] font-mono text-muted-foreground">
+          <kbd className="px-1 py-px rounded-sm bg-secondary border border-border text-[0.59375rem] font-mono text-muted-foreground">
             {shortcut}
           </kbd>
         )}

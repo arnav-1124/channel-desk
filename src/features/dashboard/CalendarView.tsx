@@ -43,19 +43,19 @@ export function CalendarView({ items }: { items: DiscoveredItem[] }) {
         <div className="px-4 py-3 border-b border-border flex items-center justify-between">
           <h2 className="text-sm font-semibold text-foreground">{monthLabel}</h2>
           <div className="flex items-center gap-1">
-            <button type="button" onClick={() => shift(-1)} aria-label="Previous month" className="w-7 h-7 rounded-md border border-border hover:bg-accent text-foreground flex items-center justify-center cursor-pointer">
+            <button type="button" onClick={() => shift(-1)} aria-label="Previous month" className="w-7 h-7 shrink-0 rounded-md border border-border hover:bg-accent text-foreground flex items-center justify-center cursor-pointer">
               <ChevronLeft className="w-4 h-4" />
             </button>
-            <button type="button" onClick={() => { const t = new Date(); setYear(t.getFullYear()); setMonth(t.getMonth()); }} className="h-7 px-2.5 rounded-md border border-border text-[11px] text-foreground hover:bg-accent cursor-pointer">
+            <button type="button" onClick={() => { const t = new Date(); setYear(t.getFullYear()); setMonth(t.getMonth()); }} className="h-7 px-2.5 rounded-md border border-border text-[0.6875rem] text-foreground hover:bg-accent cursor-pointer">
               Today
             </button>
-            <button type="button" onClick={() => shift(1)} aria-label="Next month" className="w-7 h-7 rounded-md border border-border hover:bg-accent text-foreground flex items-center justify-center cursor-pointer">
+            <button type="button" onClick={() => shift(1)} aria-label="Next month" className="w-7 h-7 shrink-0 rounded-md border border-border hover:bg-accent text-foreground flex items-center justify-center cursor-pointer">
               <ChevronRight className="w-4 h-4" />
             </button>
           </div>
         </div>
 
-        <div className="grid grid-cols-7 border-b border-border text-[10px] uppercase tracking-wider text-muted-foreground bg-muted/40">
+        <div className="grid grid-cols-7 border-b border-border text-[0.625rem] uppercase tracking-wider text-muted-foreground bg-muted/40">
           {WEEKDAYS.map((w) => (
             <div key={w} className="px-2.5 py-2 border-r last:border-r-0 border-border">{w}</div>
           ))}
@@ -72,7 +72,7 @@ export function CalendarView({ items }: { items: DiscoveredItem[] }) {
                 className={`min-h-[96px] p-2 border-b border-r border-border space-y-1 ${day ? 'bg-background/60' : 'bg-muted/30'}`}
               >
                 {day && (
-                  <div className={`text-[10.5px] font-mono w-5 h-5 rounded-full flex items-center justify-center ${isToday ? 'bg-primary text-primary-foreground font-bold' : 'text-muted-foreground'}`}>
+                  <div className={`text-[0.65625rem] font-mono w-5 h-5 rounded-full flex items-center justify-center ${isToday ? 'bg-primary text-primary-foreground font-bold' : 'text-muted-foreground'}`}>
                     {day}
                   </div>
                 )}
@@ -81,7 +81,7 @@ export function CalendarView({ items }: { items: DiscoveredItem[] }) {
                     key={`${it.channelSlug}-${it.kind}-${it.slug}`}
                     to="/items/$channelSlug/$kind/$itemSlug"
                     params={{ channelSlug: it.channelSlug, kind: it.kind, itemSlug: it.slug }}
-                    className={`block px-1.5 py-1 rounded border text-[10px] truncate hover:brightness-125 ${KIND_DOT[it.kind]}`}
+                    className={`block px-1.5 py-1 rounded-sm border text-[0.625rem] truncate hover:brightness-125 ${KIND_DOT[it.kind]}`}
                   >
                     {it.meta.title || it.slug}
                   </Link>
@@ -94,14 +94,14 @@ export function CalendarView({ items }: { items: DiscoveredItem[] }) {
 
       {unscheduled.length > 0 && (
         <div className="rounded-xl border border-border bg-card p-4 space-y-2">
-          <div className="text-[11px] uppercase tracking-wider text-muted-foreground">Unscheduled ({unscheduled.length})</div>
+          <div className="text-[0.6875rem] uppercase tracking-wider text-muted-foreground">Unscheduled ({unscheduled.length})</div>
           <div className="flex flex-wrap gap-1.5">
             {unscheduled.map((it) => (
               <Link
                 key={`${it.channelSlug}-${it.kind}-${it.slug}`}
                 to="/items/$channelSlug/$kind/$itemSlug"
                 params={{ channelSlug: it.channelSlug, kind: it.kind, itemSlug: it.slug }}
-                className={`px-2 py-1 rounded border text-[11px] hover:brightness-125 ${KIND_DOT[it.kind]}`}
+                className={`px-2 py-1 rounded-sm border text-[0.6875rem] hover:brightness-125 ${KIND_DOT[it.kind]}`}
               >
                 {it.meta.title || it.slug}
               </Link>

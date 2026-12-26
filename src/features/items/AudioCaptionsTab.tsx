@@ -67,7 +67,7 @@ export function AudioCaptionsTab({
           <div className="space-y-2">
             {audios.map((a) => (
               <div key={a.path} className="rounded-lg border border-border bg-background p-3 space-y-1.5">
-                <div className="flex justify-between font-mono text-[11px] text-foreground">
+                <div className="flex justify-between font-mono text-[0.6875rem] text-foreground">
                   <span>{a.name}</span>
                   <span className="text-muted-foreground">{formatBytes(a.sizeBytes)}</span>
                 </div>
@@ -89,7 +89,7 @@ export function AudioCaptionsTab({
                 key={c.name}
                 type="button"
                 onClick={() => setSelectedCap(c.name)}
-                className={`h-7 px-2.5 rounded border text-[11px] cursor-pointer ${c.name === selectedCap ? 'bg-primary text-primary-foreground border-primary font-medium' : 'border-border text-muted-foreground hover:text-foreground'}`}
+                className={`h-7 px-2.5 rounded-sm border text-[0.6875rem] cursor-pointer ${c.name === selectedCap ? 'bg-primary text-primary-foreground border-primary font-medium' : 'border-border text-muted-foreground hover:text-foreground'}`}
               >
                 {c.name}
               </button>
@@ -98,7 +98,7 @@ export function AudioCaptionsTab({
               type="button"
               disabled={saving}
               onClick={() => void handleSave()}
-              className="h-7 px-3 rounded bg-primary text-primary-foreground font-medium inline-flex items-center gap-1 cursor-pointer disabled:opacity-40"
+              className="h-7 px-3 rounded-sm bg-primary text-primary-foreground font-medium inline-flex items-center gap-1 cursor-pointer disabled:opacity-40"
             >
               <Save className="w-3 h-3" /> Save {selectedCap}
             </button>
@@ -109,12 +109,12 @@ export function AudioCaptionsTab({
           value={capText}
           onChange={(e) => setCapText(e.target.value)}
           placeholder="1&#10;00:00:00,000 --> 00:00:03,000&#10;Paste or edit SRT/VTT captions..."
-          className="w-full p-3 rounded-md bg-background border border-input text-foreground font-mono text-[11.5px] focus:outline-none focus:border-ring"
+          className="w-full p-3 rounded-md bg-background border border-input text-foreground font-mono text-[0.71875rem] focus:outline-none focus:border-ring"
         />
         {cues.length > 0 && (
           <div className="max-h-56 overflow-y-auto rounded-md border border-border bg-background divide-y divide-border">
             {cues.map((cue) => (
-              <div key={`${cue.index}-${cue.start}`} className="px-3 py-2 flex gap-3 text-[11px]">
+              <div key={`${cue.index}-${cue.start}`} className="px-3 py-2 flex gap-3 text-[0.6875rem]">
                 <span className="font-mono text-muted-foreground shrink-0 w-36">{cue.start} → {cue.end}</span>
                 <span className="text-foreground">{cue.text}</span>
               </div>

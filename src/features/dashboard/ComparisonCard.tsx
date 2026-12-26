@@ -33,12 +33,12 @@ export function ComparisonCard({
       <div className="px-5 py-3.5 border-b border-border flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 className="text-sm font-semibold text-foreground">My Channels vs. Watchlist Benchmark</h2>
-          <p className="text-[11px] text-muted-foreground">Quick side-by-side check to spot what winning channels do differently</p>
+          <p className="text-[0.6875rem] text-muted-foreground">Quick side-by-side check to spot what winning channels do differently</p>
         </div>
       </div>
       <div className="overflow-x-auto">
         <table className="w-full text-xs text-left">
-          <thead className="border-b border-border bg-muted/40 text-[10.5px] uppercase tracking-wider text-muted-foreground">
+          <thead className="border-b border-border bg-muted/40 text-[0.65625rem] uppercase tracking-wider text-muted-foreground">
             <tr>
               <th className="py-2.5 px-5">Metric</th>
               <th className="py-2.5 px-4">
@@ -63,7 +63,7 @@ export function ComparisonCard({
         </table>
       </div>
       {(mine.topKeywords.length > 0 || watch.topKeywords.length > 0) && (
-        <div className="px-5 py-3 border-t border-border bg-muted/20 grid grid-cols-1 sm:grid-cols-2 gap-3 text-[11px]">
+        <div className="px-5 py-3 border-t border-border bg-muted/20 grid grid-cols-1 sm:grid-cols-2 gap-3 text-[0.6875rem]">
           <div>
             <span className="text-muted-foreground">Your top title words: </span>
             <span className="font-medium text-foreground">{mine.topKeywords.join(', ') || '—'}</span>

@@ -63,7 +63,7 @@ export function UploadPackTab({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="font-medium text-sm text-foreground">Pre-Upload Readiness — {passed}/{checks.length} Checks</h2>
-            <p className="text-[11px] text-muted-foreground">
+            <p className="text-[0.6875rem] text-muted-foreground">
               {requiredOk ? 'All required checks passed — ready to upload.' : 'Resolve required items before publishing.'}
             </p>
           </div>
@@ -85,7 +85,7 @@ export function UploadPackTab({
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-border">
-          <span className="text-[11px] text-muted-foreground">
+          <span className="text-[0.6875rem] text-muted-foreground">
             Save this {item.kind} (details, checklist, script &amp; notes) for Notion, Google Sheets, Excel, or PDF:
           </span>
           <ExportBar
@@ -114,8 +114,8 @@ export function UploadPackTab({
             <div key={c.id} className={`p-2.5 rounded-lg border flex items-center gap-2.5 ${c.passed ? 'bg-emerald-500/8 border-emerald-500/25' : c.required ? 'bg-amber-500/8 border-amber-500/30' : 'bg-background border-border'}`}>
               {c.passed ? <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" /> : <CircleAlert className={`w-4 h-4 shrink-0 ${c.required ? 'text-amber-500' : 'text-muted-foreground'}`} />}
               <div className="min-w-0 flex-1">
-                <div className="font-medium text-foreground">{c.label}{!c.required && <span className="ml-1 text-[10px] text-muted-foreground">(optional)</span>}</div>
-                <div className="text-[10.5px] text-muted-foreground truncate">{c.detail}</div>
+                <div className="font-medium text-foreground">{c.label}{!c.required && <span className="ml-1 text-[0.625rem] text-muted-foreground">(optional)</span>}</div>
+                <div className="text-[0.65625rem] text-muted-foreground truncate">{c.detail}</div>
               </div>
             </div>
           ))}
@@ -143,7 +143,7 @@ export function UploadPackTab({
             </button>
           ))}
         </div>
-        <pre className="p-3.5 rounded-lg bg-background border border-border font-mono text-[11px] text-muted-foreground overflow-x-auto whitespace-pre-wrap">{packText}</pre>
+        <pre className="p-3.5 rounded-lg bg-background border border-border font-mono text-[0.6875rem] text-muted-foreground overflow-x-auto whitespace-pre-wrap">{packText}</pre>
       </section>
     </div>
   );

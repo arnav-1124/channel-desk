@@ -58,7 +58,7 @@ function ItemWorkspacePage() {
           <button
             type="button"
             onClick={() => void tauriStorageAdapter.revealFolder(item.folderPath).catch((e) => notify(e instanceof Error ? e.message : 'Failed opening folder'))}
-            className="h-7 px-2.5 rounded-md border border-border bg-secondary text-foreground text-[11px] inline-flex items-center gap-1.5 cursor-pointer hover:bg-accent"
+            className="h-7 px-2.5 rounded-md border border-border bg-secondary text-foreground text-[0.6875rem] inline-flex items-center gap-1.5 cursor-pointer hover:bg-accent"
           >
             <FolderOpen className="w-3 h-3 text-amber-500" /> Open Folder
           </button>
@@ -82,7 +82,7 @@ function ItemWorkspacePage() {
             >
               {t.label}
               {t.id === 'review' && item.unresolvedNotes > 0 && (
-                <span className="ml-1.5 px-1.5 py-px rounded-full bg-amber-500/20 text-amber-700 dark:text-amber-300 text-[10px]">
+                <span className="ml-1.5 px-1.5 py-px rounded-full bg-amber-500/20 text-amber-700 dark:text-amber-300 text-[0.625rem]">
                   {item.unresolvedNotes}
                 </span>
               )}

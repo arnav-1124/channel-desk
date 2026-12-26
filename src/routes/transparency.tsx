@@ -24,7 +24,7 @@ function TransparencyPage() {
             A plain-English summary of what runs offline on your computer, what touches the internet, and how Web compares to Desktop.
           </p>
         </div>
-        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-secondary border border-border text-[11px] font-medium text-foreground">
+        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-secondary border border-border text-[0.6875rem] font-medium text-foreground">
           <ShieldCheck className="w-3.5 h-3.5 text-cyan-500" />
           {inTauri ? 'Running Desktop App' : 'Running Web Preview'}
         </span>
@@ -38,7 +38,7 @@ function TransparencyPage() {
               <Lock className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
               <span>{p.title}</span>
             </div>
-            <p className="text-[11.5px] text-muted-foreground leading-relaxed">{p.detail}</p>
+            <p className="text-[0.71875rem] text-muted-foreground leading-relaxed">{p.detail}</p>
           </div>
         ))}
       </section>
@@ -65,12 +65,12 @@ function TransparencyPage() {
           <Globe className="w-4 h-4 text-violet-500" />
           <div>
             <h2 className="text-sm font-semibold text-foreground">On-Demand Internet Lookups</h2>
-            <p className="text-[11px] text-muted-foreground">These only run when you explicitly click their button. No background polling.</p>
+            <p className="text-[0.6875rem] text-muted-foreground">These only run when you explicitly click their button. No background polling.</p>
           </div>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-xs text-left">
-            <thead className="border-b border-border text-[10.5px] uppercase tracking-wider text-muted-foreground bg-muted/50">
+            <thead className="border-b border-border text-[0.65625rem] uppercase tracking-wider text-muted-foreground bg-muted/50">
               <tr>
                 <th className="py-2.5 px-4">Feature</th>
                 <th className="py-2.5 px-4">When It Runs</th>
@@ -85,13 +85,13 @@ function TransparencyPage() {
                   <td className="py-3 px-4 font-medium text-foreground align-top whitespace-nowrap">
                     {row.feature}
                     {row.desktopOnly && (
-                      <span className="ml-2 px-1.5 py-px rounded bg-secondary text-[10px] text-muted-foreground font-normal">
+                      <span className="ml-2 px-1.5 py-px rounded-sm bg-secondary text-[0.625rem] text-muted-foreground font-normal">
                         Desktop
                       </span>
                     )}
                   </td>
                   <td className="py-3 px-4 text-muted-foreground align-top">{row.trigger}</td>
-                  <td className="py-3 px-4 font-mono text-[11px] text-foreground align-top">
+                  <td className="py-3 px-4 font-mono text-[0.6875rem] text-foreground align-top">
                     {row.hosts.map((h) => (
                       <div key={h}>{h}</div>
                     ))}
@@ -101,7 +101,7 @@ function TransparencyPage() {
                     <div><strong className="text-foreground">Got:</strong> {row.dataReceived}</div>
                   </td>
                   <td className="py-3 px-4 align-top">
-                    <span className="px-2 py-0.5 rounded bg-secondary text-[10.5px] font-medium text-foreground">
+                    <span className="px-2 py-0.5 rounded-sm bg-secondary text-[0.65625rem] font-medium text-foreground">
                       {row.loginRequired}
                     </span>
                   </td>
@@ -116,11 +116,11 @@ function TransparencyPage() {
       <section className="rounded-xl border border-border bg-card overflow-hidden">
         <div className="px-5 py-4 border-b border-border">
           <h2 className="text-sm font-semibold text-foreground">Web Version vs. Desktop App</h2>
-          <p className="text-[11px] text-muted-foreground">Transparent side-by-side limits so you always know what works where.</p>
+          <p className="text-[0.6875rem] text-muted-foreground">Transparent side-by-side limits so you always know what works where.</p>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-xs text-left">
-            <thead className="border-b border-border text-[10.5px] uppercase tracking-wider text-muted-foreground bg-muted/50">
+            <thead className="border-b border-border text-[0.65625rem] uppercase tracking-wider text-muted-foreground bg-muted/50">
               <tr>
                 <th className="py-2.5 px-4">Capability</th>
                 <th className="py-2.5 px-4 text-center">Web</th>
@@ -146,7 +146,7 @@ function TransparencyPage() {
         </div>
       </section>
 
-      <p className="text-[11px] text-muted-foreground">
+      <p className="text-[0.6875rem] text-muted-foreground">
         Safety note: Normal public lookups (importing one channel occasionally or checking ideas) do not hurt your YouTube account or recommendations. Avoid high-volume automated scraping and never share your primary account cookies.
       </p>
     </div>

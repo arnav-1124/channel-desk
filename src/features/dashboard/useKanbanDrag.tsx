@@ -241,7 +241,7 @@ export function useKanbanDrag(onDrop: (item: DiscoveredItem, target: KanbanDropT
           >
             <div className="flex items-center gap-1.5 mb-1.5">
               <KindBadge kind={dragMeta.item.kind} />
-              <span className="text-[10px] text-muted-foreground truncate">{dragMeta.item.channelSlug}</span>
+              <span className="text-[0.625rem] text-muted-foreground truncate">{dragMeta.item.channelSlug}</span>
             </div>
             <div className="text-xs font-medium text-foreground line-clamp-2 leading-snug">
               {dragMeta.item.meta.title || dragMeta.item.slug}
@@ -249,7 +249,7 @@ export function useKanbanDrag(onDrop: (item: DiscoveredItem, target: KanbanDropT
             {dragMeta.item.warnings.length > 0 && (
               <div className="mt-2 flex flex-wrap gap-1">
                 {dragMeta.item.warnings.slice(0, 2).map((w) => (
-                  <span key={w} className="px-1.5 py-0.5 rounded bg-amber-500/10 border border-amber-500/25 text-[9.5px] text-amber-700 dark:text-amber-300">
+                  <span key={w} className="px-1.5 py-0.5 rounded-sm bg-amber-500/10 border border-amber-500/25 text-[0.59375rem] text-amber-700 dark:text-amber-300">
                     {w}
                   </span>
                 ))}

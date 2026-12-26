@@ -27,14 +27,14 @@ export function Dialog({
                 {title}
               </DialogPrimitive.Title>
               {description && (
-                <DialogPrimitive.Description className="text-[11px] text-muted-foreground mt-0.5 leading-relaxed">
+                <DialogPrimitive.Description className="text-[0.6875rem] text-muted-foreground mt-0.5 leading-relaxed">
                   {description}
                 </DialogPrimitive.Description>
               )}
             </div>
             <DialogPrimitive.Close
               aria-label="Close"
-              className="w-6 h-6 rounded text-muted-foreground hover:text-foreground hover:bg-accent flex items-center justify-center cursor-pointer"
+              className="w-7 h-7 shrink-0 aspect-square rounded-md text-muted-foreground hover:text-foreground hover:bg-accent flex items-center justify-center cursor-pointer transition-colors"
             >
               <X className="w-4 h-4" />
             </DialogPrimitive.Close>

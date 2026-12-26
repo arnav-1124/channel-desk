@@ -102,7 +102,7 @@ export function DatePicker({
               aria-label="Clear date"
               onClick={(e) => { e.stopPropagation(); onChange(null); }}
               onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.stopPropagation(); onChange(null); } }}
-              className="text-muted-foreground hover:text-foreground p-0.5 rounded"
+              className="text-muted-foreground hover:text-foreground p-0.5 rounded-sm"
             >
               <X className="w-3 h-3" />
             </span>
@@ -123,7 +123,7 @@ export function DatePicker({
               type="button"
               aria-label="Previous month"
               onClick={() => shiftMonth(-1)}
-              className="w-7 h-7 rounded-md border border-border hover:bg-accent flex items-center justify-center cursor-pointer"
+              className="w-7 h-7 shrink-0 rounded-md border border-border hover:bg-accent flex items-center justify-center cursor-pointer"
             >
               <ChevronLeft className="w-3.5 h-3.5" />
             </button>
@@ -132,13 +132,13 @@ export function DatePicker({
               type="button"
               aria-label="Next month"
               onClick={() => shiftMonth(1)}
-              className="w-7 h-7 rounded-md border border-border hover:bg-accent flex items-center justify-center cursor-pointer"
+              className="w-7 h-7 shrink-0 rounded-md border border-border hover:bg-accent flex items-center justify-center cursor-pointer"
             >
               <ChevronRight className="w-3.5 h-3.5" />
             </button>
           </div>
 
-          <div className="grid grid-cols-7 text-center text-[10px] font-medium text-muted-foreground">
+          <div className="grid grid-cols-7 text-center text-[0.625rem] font-medium text-muted-foreground">
             {WEEKDAYS.map((w) => (
               <div key={w} className="py-1">{w}</div>
             ))}
@@ -155,7 +155,7 @@ export function DatePicker({
                   key={iso}
                   type="button"
                   onClick={() => { onChange(iso); setOpen(false); }}
-                  className={`h-8 rounded-md text-[11px] font-medium cursor-pointer transition-colors ${
+                  className={`h-8 rounded-md text-[0.6875rem] font-medium cursor-pointer transition-colors ${
                     isSelected
                       ? 'bg-primary text-primary-foreground font-semibold'
                       : isToday
@@ -169,18 +169,18 @@ export function DatePicker({
             })}
           </div>
 
-          <div className="pt-2 border-t border-border flex items-center justify-between text-[11px]">
+          <div className="pt-2 border-t border-border flex items-center justify-between text-[0.6875rem]">
             <button
               type="button"
               onClick={() => { onChange(todayIso); setOpen(false); }}
-              className="px-2 py-1 rounded hover:bg-accent text-sky-500 font-medium cursor-pointer"
+              className="px-2 py-1 rounded-sm hover:bg-accent text-sky-500 font-medium cursor-pointer"
             >
               Today
             </button>
             <button
               type="button"
               onClick={() => { onChange(null); setOpen(false); }}
-              className="px-2 py-1 rounded hover:bg-accent text-muted-foreground hover:text-foreground cursor-pointer"
+              className="px-2 py-1 rounded-sm hover:bg-accent text-muted-foreground hover:text-foreground cursor-pointer"
             >
               Clear
             </button>

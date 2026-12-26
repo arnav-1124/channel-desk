@@ -41,6 +41,8 @@ pub fn run() {
             research::fetch_search_suggestions,
             research::fetch_dislike_estimate,
             research::download_video_thumbnail,
+            research::lookup_public_video,
+            research::lookup_public_channel,
         ])
         .run(tauri::generate_context!())
         .expect("error while running ChannelDesk");

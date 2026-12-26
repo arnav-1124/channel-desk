@@ -20,7 +20,7 @@ export const IconButton = forwardRef<
         ref={ref}
         type={type}
         aria-label={rest['aria-label'] ?? tooltip}
-        className={`inline-flex items-center justify-center rounded-md text-muted-foreground hover:text-foreground hover:bg-accent transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${className}`}
+        className={`inline-flex shrink-0 aspect-square items-center justify-center rounded-md text-muted-foreground hover:text-foreground hover:bg-accent transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${className}`}
         {...rest}
       >
         {children}

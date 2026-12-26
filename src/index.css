@@ -113,10 +113,14 @@
   --color-ink-secondary: var(--muted-foreground);
   --color-ink-muted: color-mix(in oklch, var(--muted-foreground) 78%, var(--background));
 
-  --radius-sm: calc(var(--radius) - 2px);
+  /* Pure multiplicative scaling so --radius: 0px produces TRUE 0px corners everywhere! */
+  --radius-xs: calc(var(--radius) * 0.5);
+  --radius-sm: calc(var(--radius) * 0.75);
   --radius-md: var(--radius);
-  --radius-lg: calc(var(--radius) + 2px);
-  --radius-xl: calc(var(--radius) + 6px);
+  --radius-lg: calc(var(--radius) * 1.25);
+  --radius-xl: calc(var(--radius) * 1.5);
+  --radius-2xl: calc(var(--radius) * 2);
+  --radius-3xl: calc(var(--radius) * 2.5);
   --font-sans: var(--font-sans);
   --font-mono: var(--font-mono);
 }

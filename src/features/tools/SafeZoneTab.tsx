@@ -134,7 +134,7 @@ export function SafeZoneTab() {
           <ImageIcon className="w-4 h-4 text-rose-500" />
           <div>
             <h2 className="text-sm font-semibold text-foreground">Thumbnail &amp; Banner Resizer</h2>
-            <p className="text-[11px] text-muted-foreground">Resize any picture to the exact YouTube size right on your computer, with guides showing what gets cropped on phones and TVs.</p>
+            <p className="text-[0.6875rem] text-muted-foreground">Resize any picture to the exact YouTube size right on your computer, with guides showing what gets cropped on phones and TVs.</p>
           </div>
         </div>
         <div className="flex items-center gap-2">
@@ -174,7 +174,7 @@ export function SafeZoneTab() {
           options={(Object.keys(PRESETS) as PresetId[]).map((k) => ({ value: k, label: PRESETS[k].label }))}
         />
         <div className="space-y-1">
-          <div className="flex justify-between text-[11px]">
+          <div className="flex justify-between text-[0.6875rem]">
             <span className="text-muted-foreground">Zoom</span>
             <span className="font-mono text-foreground">{zoom}%</span>
           </div>
@@ -195,7 +195,7 @@ export function SafeZoneTab() {
         }}
         className="rounded-lg border border-border bg-background p-3 flex justify-center overflow-auto"
       >
-        <canvas ref={canvasRef} className="max-w-full max-h-[460px] rounded border border-border" />
+        <canvas ref={canvasRef} className="max-w-full max-h-[460px] rounded-sm border border-border" />
       </div>
     </div>
   );

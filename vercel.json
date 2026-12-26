@@ -20,6 +20,6 @@
     }
   ],
   "rewrites": [
-    { "source": "/((?!assets/|robots\\.txt|sitemap\\.xml|manifest\\.webmanifest).*)", "destination": "/index.html" }
+    { "source": "/((?!api/|assets/|robots\\.txt|sitemap\\.xml|manifest\\.webmanifest).*)", "destination": "/index.html" }
   ]
 }

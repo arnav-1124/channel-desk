@@ -70,9 +70,9 @@ export function TimelineBarChart({
       <div className="flex items-center justify-between gap-2">
         <div>
           <h2 className="text-sm font-semibold text-foreground">Publishing Timeline</h2>
-          <p className="text-[11px] text-muted-foreground">Click any bar to inspect the matching videos &amp; Shorts</p>
+          <p className="text-[0.6875rem] text-muted-foreground">Click any bar to inspect the matching videos &amp; Shorts</p>
         </div>
-        <span className="text-[10.5px] font-mono text-muted-foreground">{dated.length} dated</span>
+        <span className="text-[0.65625rem] font-mono text-muted-foreground">{dated.length} dated</span>
       </div>
 
       {data.length === 0 ? (
@@ -127,7 +127,7 @@ export function FormatDonutChart({
     <div className="rounded-xl border border-border bg-card p-5 space-y-3">
       <div>
         <h2 className="text-sm font-semibold text-foreground">Content Mix</h2>
-        <p className="text-[11px] text-muted-foreground">Click a slice to list items by format</p>
+        <p className="text-[0.6875rem] text-muted-foreground">Click a slice to list items by format</p>
       </div>
 
       {data.length === 0 ? (
@@ -200,7 +200,7 @@ export function StageBreakdownChart({
     <div className="rounded-xl border border-border bg-card p-5 space-y-3">
       <div>
         <h2 className="text-sm font-semibold text-foreground">Progress by Stage</h2>
-        <p className="text-[11px] text-muted-foreground">Click any stage to open those items</p>
+        <p className="text-[0.6875rem] text-muted-foreground">Click any stage to open those items</p>
       </div>
 
       <div className="h-56">
@@ -251,7 +251,7 @@ export function TopViewsChart({
     <div className="rounded-xl border border-border bg-card p-5 space-y-3">
       <div>
         <h2 className="text-sm font-semibold text-foreground">Top Performing Uploads (Views)</h2>
-        <p className="text-[11px] text-muted-foreground">Click a bar to inspect that upload&apos;s full details</p>
+        <p className="text-[0.6875rem] text-muted-foreground">Click a bar to inspect that upload&apos;s full details</p>
       </div>
 
       {data.length === 0 ? (
@@ -307,7 +307,7 @@ export function ReadinessHealthChart({
     <div className="rounded-xl border border-border bg-card p-5 space-y-3.5">
       <div>
         <h2 className="text-sm font-semibold text-foreground">Upload Readiness Health</h2>
-        <p className="text-[11px] text-muted-foreground">Click any row to see which uploads are missing that item</p>
+        <p className="text-[0.6875rem] text-muted-foreground">Click any row to see which uploads are missing that item</p>
       </div>
 
       <div className="space-y-3 text-xs">
@@ -321,7 +321,7 @@ export function ReadinessHealthChart({
               onClick={() => onDrill({ title: `Missing: ${r.label}`, subtitle: `${r.missing.length} item(s)`, items: r.missing })}
               className="w-full text-left space-y-1 cursor-pointer group"
             >
-              <div className="flex items-center justify-between text-[11px]">
+              <div className="flex items-center justify-between text-[0.6875rem]">
                 <span className="text-muted-foreground group-hover:text-foreground transition-colors">{r.label}</span>
                 <span className="font-mono text-foreground tabular-nums">
                   {ok}/{r.total} <span className="text-muted-foreground">({pct}%)</span>

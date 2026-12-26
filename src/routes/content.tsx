@@ -154,7 +154,7 @@ function ContentPipelinePage() {
       {error && (
         <div className="rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-2.5 text-xs text-destructive flex items-center justify-between gap-2">
           <span className="flex items-center gap-2"><AlertCircle className="w-4 h-4 shrink-0" />{error}</span>
-          <button type="button" onClick={clearError} className="text-[11px] underline cursor-pointer">Dismiss</button>
+          <button type="button" onClick={clearError} className="text-[0.6875rem] underline cursor-pointer">Dismiss</button>
         </div>
       )}
 
@@ -165,7 +165,7 @@ function ContentPipelinePage() {
       ) : (
         <>
           {filtered.length > 0 && (
-            <div className="rounded-lg border border-border bg-card px-4 py-2.5 flex items-center gap-3 text-[11px]">
+            <div className="rounded-lg border border-border bg-card px-4 py-2.5 flex items-center gap-3 text-[0.6875rem]">
               <span className="text-muted-foreground shrink-0">Progress</span>
               <div className="flex-1 h-2 rounded-full bg-secondary overflow-hidden flex gap-px">
                 {STATUS_ORDER.map((s) => {
@@ -202,7 +202,7 @@ function ContentPipelinePage() {
                 ['calendar', CalendarDays, 'Calendar', 'Calendar view', 'Monthly view of uploaded and scheduled dates', 'text-amber-500'],
               ] as const).map(([id, Icon, label, aria, tip, color]) => (
                 <Tooltip key={id} content={tip} side="bottom">
-                  <button type="button" aria-label={aria} onClick={() => setViewMode(id)} className={`h-7 px-2.5 rounded text-xs inline-flex items-center gap-1 cursor-pointer ${viewMode === id ? 'bg-accent text-accent-foreground font-medium' : 'text-muted-foreground hover:text-foreground'}`}>
+                  <button type="button" aria-label={aria} onClick={() => setViewMode(id)} className={`h-7 px-2.5 rounded-sm text-xs inline-flex items-center gap-1 cursor-pointer ${viewMode === id ? 'bg-accent text-accent-foreground font-medium' : 'text-muted-foreground hover:text-foreground'}`}>
                     <Icon className={`w-3.5 h-3.5 ${color}`} /> {label}
                   </button>
                 </Tooltip>
@@ -251,7 +251,7 @@ function ContentPipelinePage() {
                       showHighlight ? 'border-emerald-500/70 bg-emerald-500/10' : 'border-border bg-secondary/50'
                     }`}
                   >
-                    <div className="px-1 flex items-center justify-between text-[11px] shrink-0">
+                    <div className="px-1 flex items-center justify-between text-[0.6875rem] shrink-0">
                       <span className="font-semibold uppercase tracking-wider text-muted-foreground">{STATUS_LABELS[status]}</span>
                       <span className="text-muted-foreground tabular-nums">{col.length}</span>
                     </div>
@@ -271,7 +271,7 @@ function ContentPipelinePage() {
                 <div className="rounded-lg border border-border bg-secondary px-3.5 py-2 flex flex-wrap items-center gap-3 text-xs">
                   <span className="font-medium text-foreground">{selectedItems.length} selected</span>
                   <Select compact ariaLabel="Bulk status" value={bulkStatus} onValueChange={(v) => setBulkStatus(v as ContentStatus)} options={STATUS_ORDER.map((s) => ({ value: s, label: STATUS_LABELS[s] }))} />
-                  <button type="button" disabled={busy} onClick={() => void bulkSetStatus(selectedItems, bulkStatus).then(() => setSelectedKeys([]))} className="h-6 px-2.5 rounded bg-primary text-primary-foreground font-medium text-[11px] cursor-pointer">
+                  <button type="button" disabled={busy} onClick={() => void bulkSetStatus(selectedItems, bulkStatus).then(() => setSelectedKeys([]))} className="h-6 px-2.5 rounded-sm bg-primary text-primary-foreground font-medium text-[0.6875rem] cursor-pointer">
                     Apply Stage
                   </button>
                   <button type="button" onClick={() => setSelectedKeys([])} className="ml-auto text-muted-foreground hover:text-foreground cursor-pointer">Clear</button>
@@ -279,7 +279,7 @@ function ContentPipelinePage() {
               )}
               <div className="rounded-xl border border-border bg-card overflow-x-auto">
                 <table className="w-full text-xs text-left">
-                  <thead className="border-b border-border text-[10.5px] uppercase tracking-wider text-muted-foreground bg-muted/40">
+                  <thead className="border-b border-border text-[0.65625rem] uppercase tracking-wider text-muted-foreground bg-muted/40">
                     <tr>
                       <th className="py-2.5 px-3 w-9">
                         <Checkbox checked={allSelected} indeterminate={someSelected} ariaLabel="Select all items" onCheckedChange={(checked) => setSelectedKeys(checked ? filtered.map(itemKey) : [])} />
@@ -308,7 +308,7 @@ function ContentPipelinePage() {
                           </td>
                           <td className="py-2.5 px-3"><KindBadge kind={it.kind} /></td>
                           <td className="py-2.5 px-3 text-muted-foreground">{it.channelSlug}</td>
-                          <td className="py-2.5 px-3 font-mono text-[11px] text-muted-foreground">{it.meta.scheduledFor ?? '—'}</td>
+                          <td className="py-2.5 px-3 font-mono text-[0.6875rem] text-muted-foreground">{it.meta.scheduledFor ?? '—'}</td>
                           <td className="py-2.5 px-3">
                             <Select compact value={it.meta.status} onValueChange={(v) => void handleStatusChange(it, v as ContentStatus)} options={STATUS_ORDER.map((s) => ({ value: s, label: STATUS_LABELS[s] }))} />
                           </td>

@@ -49,24 +49,24 @@ export function TopBar({ onOpenPalette }: { onOpenPalette: () => void }) {
           <button
             type="button"
             onClick={onOpenPalette}
-            className="hidden md:inline-flex h-7 px-2.5 rounded-md border border-border bg-card hover:bg-accent text-[11px] text-muted-foreground items-center gap-2 cursor-pointer"
+            className="hidden md:inline-flex h-7 px-2.5 rounded-md border border-border bg-card hover:bg-accent text-[0.6875rem] text-muted-foreground items-center gap-2 cursor-pointer"
           >
             <Search className="w-3 h-3 text-sky-500" />
             <span>Search...</span>
-            <kbd className="px-1 py-px rounded bg-secondary border border-border text-[9.5px] font-mono">Ctrl+K</kbd>
+            <kbd className="px-1 py-px rounded-sm bg-secondary border border-border text-[0.59375rem] font-mono">Ctrl+K</kbd>
           </button>
         </Tooltip>
 
         {!inTauri ? (
           <Tooltip content="Browser preview — Desktop App unlocks live folder sync and YouTube importing" side="bottom">
-            <span className="hidden sm:inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-secondary border border-border text-[10px] font-medium text-foreground">
+            <span className="hidden sm:inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-secondary border border-border text-[0.625rem] font-medium text-foreground">
               Web Mode
             </span>
           </Tooltip>
         ) : (
           scan && (
             <Tooltip content={watchingLive ? 'Changes in your folder sync automatically' : 'Click Refresh to check for new files'} side="bottom">
-              <span className="hidden sm:inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-secondary border border-border text-[10px] font-medium text-foreground">
+              <span className="hidden sm:inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-secondary border border-border text-[0.625rem] font-medium text-foreground">
                 <span className={`w-1.5 h-1.5 rounded-full bg-emerald-500 ${watchingLive ? 'animate-pulse' : ''}`} />
                 {watchingLive ? 'Live Sync' : `${scan.channels.length} ch`}
               </span>
@@ -78,7 +78,7 @@ export function TopBar({ onOpenPalette }: { onOpenPalette: () => void }) {
         <IconButton
           tooltip={mode === 'dark' ? 'Switch to Light mode' : 'Switch to Dark mode'}
           onClick={toggleMode}
-          className="h-7 w-7 border border-border bg-card"
+          className="h-7 w-7 shrink-0 border border-border bg-card"
         >
           {mode === 'dark' ? <Sun className="w-3.5 h-3.5 text-amber-400" /> : <Moon className="w-3.5 h-3.5 text-indigo-500" />}
         </IconButton>
@@ -88,7 +88,7 @@ export function TopBar({ onOpenPalette }: { onOpenPalette: () => void }) {
             tooltip="Refresh connected folder"
             disabled={busy}
             onClick={() => void rescan()}
-            className="h-7 w-7 border border-border bg-card"
+            className="h-7 w-7 shrink-0 border border-border bg-card"
           >
             <RefreshCw className={`w-3.5 h-3.5 text-cyan-500 ${busy ? 'animate-spin' : ''}`} />
           </IconButton>
@@ -99,7 +99,7 @@ export function TopBar({ onOpenPalette }: { onOpenPalette: () => void }) {
             type="button"
             disabled={busy}
             onClick={() => void connectFolder()}
-            className="h-7 px-2.5 rounded-md border border-border bg-card hover:bg-accent text-[11px] font-medium text-foreground inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-40"
+            className="h-7 px-2.5 rounded-md border border-border bg-card hover:bg-accent text-[0.6875rem] font-medium text-foreground inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-40"
           >
             <FolderOpen className="w-3.5 h-3.5 text-amber-500" />
             <span>{scan ? 'Switch' : 'Connect'}</span>

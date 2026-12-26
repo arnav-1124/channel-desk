@@ -63,7 +63,7 @@ export function MediaTab({
                   key={v.path}
                   type="button"
                   onClick={() => setActiveVideoIdx(idx)}
-                  className={`h-6 px-2 rounded border text-[10.5px] cursor-pointer ${idx === activeVideoIdx ? 'bg-primary text-primary-foreground border-primary' : 'border-border text-muted-foreground hover:text-foreground'}`}
+                  className={`h-6 px-2 rounded-sm border text-[0.65625rem] cursor-pointer ${idx === activeVideoIdx ? 'bg-primary text-primary-foreground border-primary' : 'border-border text-muted-foreground hover:text-foreground'}`}
                 >
                   {v.name}
                 </button>
@@ -79,7 +79,7 @@ export function MediaTab({
                 <div className={`mx-auto rounded-lg overflow-hidden bg-black/95 border border-border ${isShort ? 'max-w-[290px] aspect-[9/16]' : 'w-full aspect-video'}`}>
                   <video ref={videoRef} key={currentVideo.path} src={tauriStorageAdapter.toMediaUrl(currentVideo.path)} controls className="w-full h-full object-contain" />
                 </div>
-                <div className="text-[11px] text-muted-foreground font-mono">
+                <div className="text-[0.6875rem] text-muted-foreground font-mono">
                   {currentVideo.name} · {formatBytes(currentVideo.sizeBytes)}
                 </div>
               </div>
@@ -91,11 +91,11 @@ export function MediaTab({
           </div>
 
           <aside className="rounded-lg border border-border bg-background p-3 space-y-2">
-            <div className="text-[10.5px] uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+            <div className="text-[0.65625rem] uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
               <MessageSquare className="w-3 h-3 text-amber-500" /> Timestamped Notes ({notes.length})
             </div>
             {notes.length === 0 ? (
-              <p className="text-[11px] text-muted-foreground">Add notes in the Review Notes tab to jump straight to timestamps.</p>
+              <p className="text-[0.6875rem] text-muted-foreground">Add notes in the Review Notes tab to jump straight to timestamps.</p>
             ) : (
               <div className="space-y-1.5 max-h-64 overflow-y-auto">
                 {notes.map((n) => (
@@ -105,8 +105,8 @@ export function MediaTab({
                     onClick={() => seekTo(n.timestamp)}
                     className="w-full text-left p-2 rounded-md border border-border bg-card hover:bg-accent/50 flex items-start gap-2 cursor-pointer"
                   >
-                    <span className="font-mono text-[10px] px-1.5 py-px rounded bg-sky-500/15 text-sky-700 dark:text-sky-300 shrink-0">{n.timestamp}</span>
-                    <span className={`text-[11px] leading-snug flex-1 ${n.resolved ? 'line-through text-muted-foreground' : 'text-foreground'}`}>{n.text}</span>
+                    <span className="font-mono text-[0.625rem] px-1.5 py-px rounded-sm bg-sky-500/15 text-sky-700 dark:text-sky-300 shrink-0">{n.timestamp}</span>
+                    <span className={`text-[0.6875rem] leading-snug flex-1 ${n.resolved ? 'line-through text-muted-foreground' : 'text-foreground'}`}>{n.text}</span>
                     {n.resolved && <Check className="w-3 h-3 text-emerald-500 shrink-0 mt-0.5" />}
                   </button>
                 ))}
@@ -128,7 +128,7 @@ export function MediaTab({
                   key={th.path}
                   type="button"
                   onClick={() => setActiveThumbIdx(idx)}
-                  className={`h-6 px-2.5 rounded border text-[10.5px] cursor-pointer ${idx === activeThumbIdx ? 'bg-primary text-primary-foreground border-primary font-medium' : 'border-border text-muted-foreground hover:text-foreground'}`}
+                  className={`h-6 px-2.5 rounded-sm border text-[0.65625rem] cursor-pointer ${idx === activeThumbIdx ? 'bg-primary text-primary-foreground border-primary font-medium' : 'border-border text-muted-foreground hover:text-foreground'}`}
                 >
                   {String.fromCharCode(65 + idx)}: {th.name}
                 </button>
@@ -146,13 +146,13 @@ export function MediaTab({
                   <img src={tauriStorageAdapter.toMediaUrl(thumbs[0].path)} alt="Variant A" className="w-full h-full object-cover" />
                 </div>
                 <div className="absolute top-0 bottom-0 w-0.5 bg-primary shadow-md" style={{ left: `${compareSplit}%` }} />
-                <span className="absolute top-2 left-2 px-1.5 py-0.5 rounded bg-popover/90 text-popover-foreground border border-border text-[10px] font-medium">A</span>
-                <span className="absolute top-2 right-2 px-1.5 py-0.5 rounded bg-popover/90 text-popover-foreground border border-border text-[10px] font-medium">B</span>
+                <span className="absolute top-2 left-2 px-1.5 py-0.5 rounded-sm bg-popover/90 text-popover-foreground border border-border text-[0.625rem] font-medium">A</span>
+                <span className="absolute top-2 right-2 px-1.5 py-0.5 rounded-sm bg-popover/90 text-popover-foreground border border-border text-[0.625rem] font-medium">B</span>
               </div>
               <Slider value={compareSplit} onChange={setCompareSplit} ariaLabel="Compare Thumbnail A and B" />
             </div>
           ) : (
-            <div className="rounded-xl border border-dashed border-border aspect-video flex items-center justify-center text-muted-foreground text-[11px] px-6 text-center">
+            <div className="rounded-xl border border-dashed border-border aspect-video flex items-center justify-center text-muted-foreground text-[0.6875rem] px-6 text-center">
               Add a second thumbnail (e.g. <code>thumb_b.png</code>) to unlock the A/B wipe slider.
             </div>
           )}
@@ -163,9 +163,9 @@ export function MediaTab({
               {currentThumb ? (
                 <img src={tauriStorageAdapter.toMediaUrl(currentThumb.path)} alt={currentThumb.name} className="w-full h-full object-cover" />
               ) : (
-                <span className="text-[11px] text-muted-foreground">No thumbnail found</span>
+                <span className="text-[0.6875rem] text-muted-foreground">No thumbnail found</span>
               )}
-              <span className="absolute bottom-2 right-2 px-1.5 py-0.5 rounded bg-popover/90 text-popover-foreground border border-border text-[10px] font-mono">
+              <span className="absolute bottom-2 right-2 px-1.5 py-0.5 rounded-sm bg-popover/90 text-popover-foreground border border-border text-[0.625rem] font-mono">
                 {isShort ? '0:45' : '03:12'}
               </span>
             </div>
@@ -173,13 +173,13 @@ export function MediaTab({
               {channel?.avatarPath ? (
                 <img src={tauriStorageAdapter.toMediaUrl(channel.avatarPath)} alt={channel.name} className="w-8 h-8 rounded-full object-cover shrink-0 border border-border" />
               ) : (
-                <div className="w-8 h-8 rounded-full bg-secondary text-foreground shrink-0 flex items-center justify-center text-[10px] font-bold">
+                <div className="w-8 h-8 rounded-full bg-secondary text-foreground shrink-0 flex items-center justify-center text-[0.625rem] font-bold">
                   {(channel?.name ?? item.channelSlug).slice(0, 2).toUpperCase()}
                 </div>
               )}
               <div className="min-w-0">
-                <div className="text-[13px] font-semibold text-foreground line-clamp-2 leading-snug">{item.meta.title || item.slug}</div>
-                <div className="text-[11px] text-muted-foreground mt-0.5">{channel?.name ?? item.channelSlug} · Feed Preview</div>
+                <div className="text-[0.8125rem] font-semibold text-foreground line-clamp-2 leading-snug">{item.meta.title || item.slug}</div>
+                <div className="text-[0.6875rem] text-muted-foreground mt-0.5">{channel?.name ?? item.channelSlug} · Feed Preview</div>
               </div>
             </div>
           </div>

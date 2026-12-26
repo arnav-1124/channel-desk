@@ -41,7 +41,7 @@ function CopyBtn({ value, label }: { value: string; label: string }) {
         onClick={(e) => void handleCopy(e)}
         disabled={!value.trim()}
         aria-label={`Copy ${label}`}
-        className="h-5 px-1.5 rounded bg-secondary hover:bg-accent text-[10px] text-muted-foreground hover:text-foreground inline-flex items-center gap-1 cursor-pointer disabled:opacity-35 transition-colors"
+        className="h-5 px-1.5 rounded-sm bg-secondary hover:bg-accent text-[0.625rem] text-muted-foreground hover:text-foreground inline-flex items-center gap-1 cursor-pointer disabled:opacity-35 transition-colors"
       >
         {copied ? <Check className="w-2.5 h-2.5 text-emerald-500" /> : <Copy className="w-2.5 h-2.5 text-sky-500" />}
         {copied ? 'Copied' : 'Copy'}
@@ -139,7 +139,7 @@ export function MetadataTab({
           </span>
           <div className="flex items-center gap-3">
             {channel?.defaultDescriptionFooter && (
-              <button type="button" onClick={() => setDraft({ ...draft, description: buildFullDescription(draft.description, channel) })} className="text-[11px] text-sky-600 dark:text-sky-400 hover:underline cursor-pointer">
+              <button type="button" onClick={() => setDraft({ ...draft, description: buildFullDescription(draft.description, channel) })} className="text-[0.6875rem] text-sky-600 dark:text-sky-400 hover:underline cursor-pointer">
                 + Append channel footer
               </button>
             )}
@@ -148,9 +148,9 @@ export function MetadataTab({
             </span>
           </div>
         </div>
-        <textarea rows={7} value={draft.description} onChange={(e) => setDraft({ ...draft, description: e.target.value })} className="w-full p-3 rounded-md bg-background border border-input text-foreground font-mono text-[11.5px] leading-relaxed focus:outline-none focus:border-ring" />
+        <textarea rows={7} value={draft.description} onChange={(e) => setDraft({ ...draft, description: e.target.value })} className="w-full p-3 rounded-md bg-background border border-input text-foreground font-mono text-[0.71875rem] leading-relaxed focus:outline-none focus:border-ring" />
         {chapterCheck.chapters.length > 0 && (
-          <div className="rounded-md bg-background border border-border p-2.5 text-[11px] space-y-1">
+          <div className="rounded-md bg-background border border-border p-2.5 text-[0.6875rem] space-y-1">
             <div className="flex items-center gap-1.5 font-medium text-foreground">
               {chapterCheck.issues.length === 0 ? (
                 <><CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" /> {chapterCheck.chapters.length} valid chapters detected</>
@@ -188,7 +188,7 @@ export function MetadataTab({
         </div>
         <div className="flex flex-wrap gap-1.5">
           {draft.tags.map((tag) => (
-            <span key={tag} className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-secondary border border-border text-foreground">
+            <span key={tag} className="inline-flex items-center gap-1 px-2 py-0.5 rounded-sm bg-secondary border border-border text-foreground">
               {tag}
               <button type="button" aria-label={`Remove ${tag}`} onClick={() => setDraft((d) => ({ ...d, tags: d.tags.filter((t) => t !== tag) }))} className="text-muted-foreground hover:text-foreground cursor-pointer">
                 <X className="w-3 h-3" />
@@ -211,7 +211,7 @@ export function MetadataTab({
         </div>
         <div className="flex flex-wrap gap-1.5">
           {draft.hashtags.map((h) => (
-            <span key={h} className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-sky-500/10 border border-sky-500/25 text-sky-700 dark:text-sky-300">
+            <span key={h} className="inline-flex items-center gap-1 px-2 py-0.5 rounded-sm bg-sky-500/10 border border-sky-500/25 text-sky-700 dark:text-sky-300">
               {h}
               <button type="button" onClick={() => setDraft((d) => ({ ...d, hashtags: d.hashtags.filter((x) => x !== h) }))} className="cursor-pointer">
                 <X className="w-3 h-3" />
@@ -264,7 +264,7 @@ export function MetadataTab({
             <Cloud className="w-3.5 h-3.5 text-sky-500" />
             <span>Cloud File Links (Optional)</span>
           </div>
-          <p className="text-[11px] text-muted-foreground">
+          <p className="text-[0.6875rem] text-muted-foreground">
             Keep heavy videos and audio in Google Drive, OneDrive, or Dropbox instead of your local disk — paste links here for 1-click access.
           </p>
         </div>
@@ -278,13 +278,13 @@ export function MetadataTab({
             const val = draft.cloudLinks?.[key] ?? '';
             return (
               <label key={key} className="block space-y-1">
-                <span className="flex items-center justify-between gap-2 text-[11px] text-muted-foreground">
+                <span className="flex items-center justify-between gap-2 text-[0.6875rem] text-muted-foreground">
                   <span>{label}</span>
                   <span className="inline-flex items-center gap-1">
                     <CopyBtn value={val} label={label} />
                     {val.trim().startsWith('http') && (
                       <Tooltip content={`Open ${label}`} side="top">
-                        <a href={val.trim()} target="_blank" rel="noreferrer" className="h-5 w-5 rounded bg-secondary hover:bg-accent text-sky-500 inline-flex items-center justify-center">
+                        <a href={val.trim()} target="_blank" rel="noreferrer" className="h-5 w-5 shrink-0 rounded-sm bg-secondary hover:bg-accent text-sky-500 inline-flex items-center justify-center">
                           <ExternalLink className="w-2.5 h-2.5" />
                         </a>
                       </Tooltip>
@@ -295,7 +295,7 @@ export function MetadataTab({
                   value={val}
                   onChange={(e) => setDraft({ ...draft, cloudLinks: { ...(draft.cloudLinks ?? {}), [key]: e.target.value || null } })}
                   placeholder="https://drive.google.com/..."
-                  className="w-full h-8 px-2.5 rounded-md bg-background border border-input text-foreground text-[11px]"
+                  className="w-full h-8 px-2.5 rounded-md bg-background border border-input text-foreground text-[0.6875rem]"
                 />
               </label>
             );

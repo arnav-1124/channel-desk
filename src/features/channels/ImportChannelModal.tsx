@@ -141,7 +141,7 @@ export function ImportChannelModal({
         </div>
 
         <label className="block space-y-1">
-          <span className="text-[11px] font-medium text-muted-foreground">Channel @handle or Link</span>
+          <span className="text-[0.6875rem] font-medium text-muted-foreground">Channel @handle or Link</span>
           <input
             autoFocus
             disabled={running}
@@ -150,7 +150,7 @@ export function ImportChannelModal({
             placeholder={role === 'watchlist' ? '@aquadroppov or https://www.youtube.com/@handle' : '@yourchannel or https://www.youtube.com/@handle'}
             className="w-full h-9 px-3 rounded-md bg-background border border-input text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-ring disabled:opacity-50"
           />
-          <span className="block text-[10.5px] text-muted-foreground">
+          <span className="block text-[0.65625rem] text-muted-foreground">
             {role === 'watchlist'
               ? 'Stored separately in your Watchlist folder so it never mixes with your own Dashboard stats.'
               : 'Safe for your own channel — reads public pages gently with no login or cookies.'}
@@ -159,7 +159,7 @@ export function ImportChannelModal({
 
         <div className="grid grid-cols-2 gap-3">
           <label className="block space-y-1">
-            <span className="text-[11px] font-medium text-muted-foreground">Recent Videos (max 200)</span>
+            <span className="text-[0.6875rem] font-medium text-muted-foreground">Recent Videos (max 200)</span>
             <input
               disabled={running}
               value={maxVideos}
@@ -169,7 +169,7 @@ export function ImportChannelModal({
             />
           </label>
           <label className="block space-y-1">
-            <span className="text-[11px] font-medium text-muted-foreground">Recent Shorts (max 200)</span>
+            <span className="text-[0.6875rem] font-medium text-muted-foreground">Recent Shorts (max 200)</span>
             <input
               disabled={running}
               value={maxShorts}
@@ -183,7 +183,7 @@ export function ImportChannelModal({
         <label className="flex items-center justify-between gap-3 rounded-lg border border-border bg-background px-3 py-2.5 cursor-pointer">
           <div>
             <div className="text-foreground font-medium">Download Cover Images</div>
-            <div className="text-[10.5px] text-muted-foreground">Saves each video and Short&apos;s thumbnail right into its folder</div>
+            <div className="text-[0.65625rem] text-muted-foreground">Saves each video and Short&apos;s thumbnail right into its folder</div>
           </div>
           <Switch
             checked={includeThumbs}
@@ -194,7 +194,7 @@ export function ImportChannelModal({
 
         {running && progress && (
           <div className="rounded-lg border border-border bg-background p-3 space-y-2">
-            <div className="flex items-center justify-between text-[11px]">
+            <div className="flex items-center justify-between text-[0.6875rem]">
               <span className="inline-flex items-center gap-1.5 text-foreground">
                 <Loader2 className="w-3.5 h-3.5 animate-spin text-sky-500" />
                 {progress.message}
@@ -218,7 +218,7 @@ export function ImportChannelModal({
             <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
             <div className="space-y-0.5">
               <div className="font-semibold text-emerald-100">{result.channelName} imported!</div>
-              <div className="text-[11px]">
+              <div className="text-[0.6875rem]">
                 {result.videosImported} videos · {result.shortsImported} Shorts · {result.thumbnailsDownloaded} cover images
                 {result.gotBanner ? ' · Banner' : ''}
                 {result.gotAvatar ? ' · Profile pic' : ''}

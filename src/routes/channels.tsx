@@ -192,7 +192,7 @@ function ChannelsPage() {
           }`}
         >
           <Tv className="w-3.5 h-3.5 text-rose-500" /> My Channels
-          <span className="text-[10px] px-1.5 py-px rounded bg-secondary text-foreground tabular-nums">{ownedChannels.length}</span>
+          <span className="text-[0.625rem] px-1.5 py-px rounded-sm bg-secondary text-foreground tabular-nums">{ownedChannels.length}</span>
         </button>
         <button
           type="button"
@@ -202,7 +202,7 @@ function ChannelsPage() {
           }`}
         >
           <Eye className="w-3.5 h-3.5 text-sky-500" /> Watchlist
-          <span className="text-[10px] px-1.5 py-px rounded bg-sky-500/15 text-sky-700 dark:text-sky-300 tabular-nums">{watchChannels.length}</span>
+          <span className="text-[0.625rem] px-1.5 py-px rounded-sm bg-sky-500/15 text-sky-700 dark:text-sky-300 tabular-nums">{watchChannels.length}</span>
         </button>
       </div>
 
@@ -245,7 +245,7 @@ function ChannelsPage() {
                 {ch.avatarPath ? (
                   <img src={tauriStorageAdapter.toMediaUrl(ch.avatarPath)} alt={ch.name} className="w-6 h-6 rounded-full object-cover shrink-0 border border-border" />
                 ) : (
-                  <span className="w-6 h-6 rounded-full bg-secondary text-foreground text-[9px] font-bold flex items-center justify-center shrink-0">
+                  <span className="w-6 h-6 rounded-full bg-secondary text-foreground text-[0.5625rem] font-bold flex items-center justify-center shrink-0">
                     {ch.name.slice(0, 2).toUpperCase()}
                   </span>
                 )}
@@ -265,7 +265,7 @@ function ChannelsPage() {
                       <button
                         type="button"
                         onClick={() => void handleUploadBranding('banner')}
-                        className="h-7 px-2.5 rounded-md bg-popover/90 border border-border text-[11px] text-popover-foreground inline-flex items-center gap-1 cursor-pointer hover:bg-popover"
+                        className="h-7 px-2.5 rounded-md bg-popover/90 border border-border text-[0.6875rem] text-popover-foreground inline-flex items-center gap-1 cursor-pointer hover:bg-popover"
                       >
                         <ImagePlus className="w-3 h-3 text-sky-500" /> Banner
                       </button>
@@ -274,7 +274,7 @@ function ChannelsPage() {
                       <button
                         type="button"
                         onClick={() => void handleUploadBranding('avatar')}
-                        className="h-7 px-2.5 rounded-md bg-popover/90 border border-border text-[11px] text-popover-foreground inline-flex items-center gap-1 cursor-pointer hover:bg-popover"
+                        className="h-7 px-2.5 rounded-md bg-popover/90 border border-border text-[0.6875rem] text-popover-foreground inline-flex items-center gap-1 cursor-pointer hover:bg-popover"
                       >
                         <ImagePlus className="w-3 h-3 text-rose-500" /> Photo
                       </button>
@@ -299,12 +299,12 @@ function ChannelsPage() {
                       <div className="flex items-center gap-2">
                         <div className="text-base font-semibold text-foreground truncate">{activeChannel.name}</div>
                         {roleTab === 'watchlist' && (
-                          <span className="px-1.5 py-px rounded bg-sky-500/15 border border-sky-500/30 text-[10px] text-sky-700 dark:text-sky-300 shrink-0">
+                          <span className="px-1.5 py-px rounded-sm bg-sky-500/15 border border-sky-500/30 text-[0.625rem] text-sky-700 dark:text-sky-300 shrink-0">
                             Watchlist
                           </span>
                         )}
                       </div>
-                      <div className="text-[11px] text-muted-foreground font-mono truncate">
+                      <div className="text-[0.6875rem] text-muted-foreground font-mono truncate">
                         {activeChannel.handle ?? `@${activeChannel.slug}`} · {channelItems.length} item(s)
                       </div>
                     </div>
@@ -318,7 +318,7 @@ function ChannelsPage() {
                             setImportHandle(activeChannel.handle ?? '');
                             setShowImport(true);
                           }}
-                          className="h-7 px-2.5 rounded-md border border-border bg-secondary hover:bg-accent text-[11px] text-foreground inline-flex items-center gap-1 cursor-pointer"
+                          className="h-7 px-2.5 rounded-md border border-border bg-secondary hover:bg-accent text-[0.6875rem] text-foreground inline-flex items-center gap-1 cursor-pointer"
                         >
                           <RefreshCw className="w-3 h-3 text-cyan-500" /> Refresh Stats
                         </button>
@@ -335,7 +335,7 @@ function ChannelsPage() {
                         type="button"
                         aria-label="Move channel to Recycle folder"
                         onClick={() => setConfirmTrash(true)}
-                        className="h-7 w-7 rounded-md border border-border bg-secondary hover:bg-rose-500/10 hover:border-rose-500/30 text-rose-500 flex items-center justify-center cursor-pointer"
+                        className="h-7 w-7 shrink-0 rounded-md border border-border bg-secondary hover:bg-rose-500/10 hover:border-rose-500/30 text-rose-500 flex items-center justify-center cursor-pointer"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
@@ -360,7 +360,7 @@ function ChannelsPage() {
                   <div className="font-medium text-muted-foreground">Tracked Snapshots ({activeChannel.statsHistory.length})</div>
                   <div className="flex flex-wrap gap-2">
                     {activeChannel.statsHistory.slice(-8).map((snap) => (
-                      <div key={snap.date} className="px-2.5 py-1.5 rounded-lg border border-border bg-background text-[11px]">
+                      <div key={snap.date} className="px-2.5 py-1.5 rounded-lg border border-border bg-background text-[0.6875rem]">
                         <span className="font-mono text-muted-foreground">{snap.date}</span>
                         <span className="mx-1.5 text-border">·</span>
                         <span className="text-foreground">{snap.subscriberText ?? `${snap.itemsCount} items`}</span>
@@ -398,7 +398,7 @@ function ChannelsPage() {
                   </label>
                   <label className="block space-y-1">
                     <span className="text-muted-foreground">Default Description Footer</span>
-                    <textarea rows={4} value={draft.defaultDescriptionFooter} onChange={(e) => setDraft({ ...draft, defaultDescriptionFooter: e.target.value })} className="w-full p-3 rounded-md bg-background border border-input text-foreground font-mono text-[11px]" />
+                    <textarea rows={4} value={draft.defaultDescriptionFooter} onChange={(e) => setDraft({ ...draft, defaultDescriptionFooter: e.target.value })} className="w-full p-3 rounded-md bg-background border border-input text-foreground font-mono text-[0.6875rem]" />
                   </label>
                   <div className="flex justify-end">
                     <button type="button" disabled={saving} onClick={() => void handleSave()} className="h-8 px-4 rounded-md bg-primary text-primary-foreground font-medium hover:opacity-90 inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-40">
@@ -416,7 +416,7 @@ function ChannelsPage() {
                     <Link
                       to="/content"
                       search={{ channel: activeChannel.slug, kind: undefined }}
-                      className="text-[11px] text-sky-600 dark:text-sky-400 hover:underline"
+                      className="text-[0.6875rem] text-sky-600 dark:text-sky-400 hover:underline"
                     >
                       Open on Content Board →
                     </Link>
@@ -427,7 +427,7 @@ function ChannelsPage() {
                 ) : roleTab === 'watchlist' ? (
                   <div className="overflow-x-auto">
                     <table className="w-full text-xs text-left">
-                      <thead className="border-b border-border text-[10px] uppercase tracking-wider text-muted-foreground">
+                      <thead className="border-b border-border text-[0.625rem] uppercase tracking-wider text-muted-foreground">
                         <tr>
                           <th className="py-2 pr-3">Title</th>
                           <th className="py-2 px-2">Type</th>
@@ -446,7 +446,7 @@ function ChannelsPage() {
                             <td className="py-2 px-2 text-right font-mono text-muted-foreground">{it.meta.viewCount?.toLocaleString() ?? '—'}</td>
                             <td className="py-2 px-2 text-right font-mono text-muted-foreground">{it.meta.likeCount?.toLocaleString() ?? '—'}</td>
                             <td className="py-2 px-2 text-right font-mono text-muted-foreground">{formatDuration(it.meta.durationSeconds)}</td>
-                            <td className="py-2 px-2 font-mono text-[10.5px] text-muted-foreground">{it.meta.scheduledFor ?? '—'}</td>
+                            <td className="py-2 px-2 font-mono text-[0.65625rem] text-muted-foreground">{it.meta.scheduledFor ?? '—'}</td>
                             <td className="py-2 pl-2">
                               {it.meta.publishedUrl ? (
                                 <a href={it.meta.publishedUrl} target="_blank" rel="noreferrer" className="text-sky-600 dark:text-sky-400 hover:underline inline-flex items-center">
@@ -472,7 +472,7 @@ function ChannelsPage() {
                           <KindBadge kind={it.kind} />
                           <span className="font-medium text-foreground truncate">{it.meta.title || it.slug}</span>
                         </span>
-                        <span className="uppercase text-[10px] text-muted-foreground shrink-0">{it.meta.status}</span>
+                        <span className="uppercase text-[0.625rem] text-muted-foreground shrink-0">{it.meta.status}</span>
                       </Link>
                     ))}
                   </div>
@@ -521,7 +521,7 @@ function ChannelsPage() {
 function StatTile({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-lg border border-border bg-card px-3.5 py-2.5">
-      <div className="text-[10px] text-muted-foreground uppercase tracking-wider">{label}</div>
+      <div className="text-[0.625rem] text-muted-foreground uppercase tracking-wider">{label}</div>
       <div className="text-sm font-semibold text-foreground mt-0.5 truncate">{value}</div>
     </div>
   );

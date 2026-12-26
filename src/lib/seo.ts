@@ -1,3 +1,5 @@
+import { findToolBySlug } from './toolCatalog';
+
 export interface RouteSeoEntry {
   path: string;
   title: string;
@@ -109,6 +111,20 @@ export const ROUTE_SEO: RouteSeoEntry[] = [
 
 export function matchRouteSeo(pathname: string): RouteSeoEntry {
   const clean = pathname.length > 1 && pathname.endsWith('/') ? pathname.slice(0, -1) : pathname;
+  if (clean.startsWith('/tools/')) {
+    const slug = clean.slice('/tools/'.length);
+    const tool = findToolBySlug(slug);
+    if (tool) {
+      return {
+        path: `/tools/${tool.slug}`,
+        title: tool.seoTitle,
+        description: tool.seoDescription,
+        keywords: tool.keywords,
+        changeFreq: 'weekly',
+        priority: 0.9,
+      };
+    }
+  }
   return ROUTE_SEO.find((r) => r.path === clean) ?? ROUTE_SEO[0];
 }
 
@@ -174,14 +190,35 @@ export function applyRouteSeo(pathname: string): void {
     url: canonical,
   });
 
+  if (entry.path.startsWith('/tools/')) {
+    const tool = findToolBySlug(entry.path.slice('/tools/'.length));
+    if (tool && tool.faq.length > 0) {
+      upsertJsonLd('faq', {
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        mainEntity: tool.faq.map((f) => ({
+          '@type': 'Question',
+          name: f.q,
+          acceptedAnswer: { '@type': 'Answer', text: f.a },
+        })),
+      });
+    }
+  }
+
   if (entry.path !== '/') {
     upsertJsonLd('breadcrumbs', {
       '@context': 'https://schema.org',
       '@type': 'BreadcrumbList',
-      itemListElement: [
-        { '@type': 'ListItem', position: 1, name: SITE_NAME, item: `${origin}/` },
-        { '@type': 'ListItem', position: 2, name: entry.title.split('—')[0].trim(), item: canonical },
-      ],
+      itemListElement: entry.path.startsWith('/tools/')
+        ? [
+            { '@type': 'ListItem', position: 1, name: SITE_NAME, item: `${origin}/` },
+            { '@type': 'ListItem', position: 2, name: 'Tools', item: `${origin}/tools` },
+            { '@type': 'ListItem', position: 3, name: entry.title.split('—')[0].trim(), item: canonical },
+          ]
+        : [
+            { '@type': 'ListItem', position: 1, name: SITE_NAME, item: `${origin}/` },
+            { '@type': 'ListItem', position: 2, name: entry.title.split('—')[0].trim(), item: canonical },
+          ],
     });
   }
 }

@@ -230,9 +230,9 @@ export function ItemEditDrawer({
             <div className="min-w-0 space-y-1">
               <div className="flex items-center gap-2 flex-wrap">
                 <KindBadge kind={item.kind} />
-                <span className="text-[11px] text-muted-foreground truncate">{channel?.name ?? item.channelSlug}</span>
+                <span className="text-[0.6875rem] text-muted-foreground truncate">{channel?.name ?? item.channelSlug}</span>
                 {item.meta.archived && (
-                  <span className="px-1.5 py-px rounded bg-amber-500/15 border border-amber-500/30 text-[10px] text-amber-700 dark:text-amber-300">
+                  <span className="px-1.5 py-px rounded-sm bg-amber-500/15 border border-amber-500/30 text-[0.625rem] text-amber-700 dark:text-amber-300">
                     Archived
                   </span>
                 )}
@@ -249,7 +249,7 @@ export function ItemEditDrawer({
                   disabled={busyFile}
                   onClick={() => void handleAttachFile()}
                   aria-label="Add file to item"
-                  className="h-7 px-2 rounded-md border border-border bg-secondary hover:bg-accent text-[11px] text-foreground inline-flex items-center gap-1 cursor-pointer disabled:opacity-40"
+                  className="h-7 px-2 rounded-md border border-border bg-secondary hover:bg-accent text-[0.6875rem] text-foreground inline-flex items-center gap-1 cursor-pointer disabled:opacity-40"
                 >
                   <Upload className="w-3 h-3 text-sky-500" /> Add File
                 </button>
@@ -260,7 +260,7 @@ export function ItemEditDrawer({
                   type="button"
                   aria-label="Open folder"
                   onClick={() => void tauriStorageAdapter.revealFolder(item.folderPath).catch(() => notify('Could not open folder'))}
-                  className="w-7 h-7 rounded-md text-muted-foreground hover:text-foreground hover:bg-accent flex items-center justify-center cursor-pointer"
+                  className="w-7 h-7 shrink-0 rounded-md text-muted-foreground hover:text-foreground hover:bg-accent flex items-center justify-center cursor-pointer"
                 >
                   <FolderOpen className="w-3.5 h-3.5 text-amber-500" />
                 </button>
@@ -271,7 +271,7 @@ export function ItemEditDrawer({
                   type="button"
                   aria-label={item.meta.archived ? 'Restore item' : 'Archive item'}
                   onClick={() => void handleToggleArchive()}
-                  className="w-7 h-7 rounded-md text-muted-foreground hover:text-foreground hover:bg-accent flex items-center justify-center cursor-pointer"
+                  className="w-7 h-7 shrink-0 rounded-md text-muted-foreground hover:text-foreground hover:bg-accent flex items-center justify-center cursor-pointer"
                 >
                   {item.meta.archived ? <ArchiveRestore className="w-3.5 h-3.5 text-emerald-500" /> : <Archive className="w-3.5 h-3.5 text-violet-500" />}
                 </button>
@@ -285,7 +285,7 @@ export function ItemEditDrawer({
                     setRenameTitle(item.meta.title || item.slug);
                     setShowRename(true);
                   }}
-                  className="w-7 h-7 rounded-md text-muted-foreground hover:text-foreground hover:bg-accent flex items-center justify-center cursor-pointer"
+                  className="w-7 h-7 shrink-0 rounded-md text-muted-foreground hover:text-foreground hover:bg-accent flex items-center justify-center cursor-pointer"
                 >
                   <Pencil className="w-3.5 h-3.5 text-sky-500" />
                 </button>
@@ -296,7 +296,7 @@ export function ItemEditDrawer({
                   type="button"
                   aria-label="Delete item"
                   onClick={() => setConfirmTrash(true)}
-                  className="w-7 h-7 rounded-md text-rose-500 hover:bg-rose-500/10 flex items-center justify-center cursor-pointer"
+                  className="w-7 h-7 shrink-0 rounded-md text-rose-500 hover:bg-rose-500/10 flex items-center justify-center cursor-pointer"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                 </button>
@@ -307,7 +307,7 @@ export function ItemEditDrawer({
                   to="/items/$channelSlug/$kind/$itemSlug"
                   params={{ channelSlug: item.channelSlug, kind: item.kind, itemSlug: item.slug }}
                   aria-label="Open full page"
-                  className="w-7 h-7 rounded-md text-muted-foreground hover:text-foreground hover:bg-accent flex items-center justify-center"
+                  className="w-7 h-7 shrink-0 rounded-md text-muted-foreground hover:text-foreground hover:bg-accent flex items-center justify-center"
                 >
                   <Maximize2 className="w-3.5 h-3.5 text-cyan-500" />
                 </Link>
@@ -318,7 +318,7 @@ export function ItemEditDrawer({
                   type="button"
                   onClick={onClose}
                   aria-label="Close edit panel"
-                  className="w-7 h-7 rounded-md text-muted-foreground hover:text-foreground hover:bg-accent flex items-center justify-center cursor-pointer ml-1"
+                  className="w-7 h-7 shrink-0 rounded-md text-muted-foreground hover:text-foreground hover:bg-accent flex items-center justify-center cursor-pointer ml-1"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -332,7 +332,7 @@ export function ItemEditDrawer({
                 key={t.id}
                 type="button"
                 onClick={() => setTab(t.id)}
-                className={`px-2.5 py-2 text-[11.5px] border-b-2 transition-colors cursor-pointer ${
+                className={`px-2.5 py-2 text-[0.71875rem] border-b-2 transition-colors cursor-pointer ${
                   tab === t.id
                     ? 'border-foreground text-foreground font-medium'
                     : 'border-transparent text-muted-foreground hover:text-foreground'
@@ -340,7 +340,7 @@ export function ItemEditDrawer({
               >
                 {t.label}
                 {t.id === 'review' && item.unresolvedNotes > 0 && (
-                  <span className="ml-1.5 px-1.5 py-px rounded-full bg-amber-500/20 text-amber-700 dark:text-amber-300 text-[9.5px]">
+                  <span className="ml-1.5 px-1.5 py-px rounded-full bg-amber-500/20 text-amber-700 dark:text-amber-300 text-[0.59375rem]">
                     {item.unresolvedNotes}
                   </span>
                 )}
@@ -392,7 +392,7 @@ export function ItemEditDrawer({
       >
         <form onSubmit={(e) => void handleRename(e)} className="space-y-4 text-xs">
           <label className="block space-y-1">
-            <span className="text-[11px] font-medium text-muted-foreground">New Title</span>
+            <span className="text-[0.6875rem] font-medium text-muted-foreground">New Title</span>
             <input
               autoFocus
               value={renameTitle}

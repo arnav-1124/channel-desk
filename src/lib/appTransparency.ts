@@ -63,6 +63,16 @@ export const NETWORK_ACTIVITIES: NetworkActivity[] = [
     desktopOnly: true,
   },
   {
+    id: 'public-lookup-helper',
+    feature: 'Tag Extractor, Video Data, Channel ID & Monetization Signal',
+    trigger: 'Only when you click Extract / Inspect / Find / Check',
+    hosts: ['www.youtube.com', 'i.ytimg.com', '/api/yt-lookup (Web only)'],
+    dataSent: 'The public video URL, 11-character video ID, or @handle you entered',
+    dataReceived: 'Real public tags, channel ID, stats, upload date, category, keywords & ad-slot clues',
+    loginRequired: 'No',
+    desktopOnly: false,
+  },
+  {
     id: 'search-ideas',
     feature: 'Search Topic Ideas',
     trigger: 'Only when you click "Find Ideas" inside Creator Tools',
@@ -70,7 +80,7 @@ export const NETWORK_ACTIVITIES: NetworkActivity[] = [
     dataSent: 'The keyword phrase you typed',
     dataReceived: 'Public YouTube search autocomplete phrases',
     loginRequired: 'No',
-    desktopOnly: true,
+    desktopOnly: false,
   },
   {
     id: 'dislike-viewer',
@@ -80,7 +90,7 @@ export const NETWORK_ACTIVITIES: NetworkActivity[] = [
     dataSent: 'The 11-character YouTube video ID',
     dataReceived: 'Community-estimated likes, dislikes & average rating',
     loginRequired: 'No',
-    desktopOnly: true,
+    desktopOnly: false,
   },
   {
     id: 'thumb-download',
@@ -113,6 +123,8 @@ export const CAPABILITY_MATRIX: CapabilityRow[] = [
   { feature: 'Offline Creator Tools & Studio Reports', web: true, desktop: true, note: 'Zero internet calls' },
   { feature: 'Automatic 2-Way Folder Sync', web: false, desktop: true, note: 'Watches Google Drive / local disk' },
   { feature: 'Import Channel by @handle & Refresh', web: false, desktop: true, note: 'Browsers block reading YouTube pages' },
-  { feature: 'Search Ideas, Dislike Ratio & Cover Fetch', web: false, desktop: true, note: 'Sent safely via Desktop app' },
+  { feature: 'Tag Extractor, Video Data & Channel ID Lookup', web: true, desktop: true, note: 'Desktop direct via Rust; Web via /api/yt-lookup helper' },
+{ feature: 'Search Ideas & Dislike Ratio', web: true, desktop: true, note: 'Zero login; optional Web helper caches 5 min' },
+{ feature: 'Direct Folder Edit (Chrome / Edge)', web: true, desktop: true, note: 'No server uploads — stays on your drive' },
   { feature: 'Attach Local Files & Recycle Bin Restore', web: false, desktop: true, note: 'Moves real folders on your PC' },
 ];
