@@ -75,6 +75,12 @@ async function webLookup<T>(mode: 'video' | 'channel' | 'monetize' | 'suggest' |
   return data as T;
 }
 
+export function formatLookupError(err: unknown): string {
+  if (err instanceof Error && err.message) return err.message;
+  if (typeof err === 'string' && err.trim()) return err;
+  return 'Lookup failed. Check your connection and try again.';
+}
+
 export async function lookupPublicVideo(urlOrId: string): Promise<PublicVideoData> {
   if (isTauriRuntime()) {
     return invoke<PublicVideoData>('lookup_public_video', { videoUrl: urlOrId });

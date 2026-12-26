@@ -187,6 +187,8 @@ async function runApiSmoke(apiBase) {
         typeof d.verdict === 'string' &&
         Array.isArray(d.strongSignals) &&
         Array.isArray(d.weakSignals) &&
+        Array.isArray(d.videosChecked) &&
+        d.videosChecked.length > 0 &&
         typeof d.honestWarning === 'string'
           ? null
           : `unexpected payload: ${JSON.stringify(d).slice(0, 220)}`,

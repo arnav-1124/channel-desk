@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Check, CheckCircle2, Copy, ExternalLink, Info, Loader2, Search, ShieldAlert } from 'lucide-react';
 import { useWorkspace } from '@/app/WorkspaceContext';
 import {
+  formatLookupError,
   lookupMonetizationSignal,
   lookupPublicChannel,
   lookupPublicVideo,
@@ -54,7 +55,7 @@ export function TagExtractorTool() {
       setData(res);
       setSelected(new Set(res.keywords));
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Lookup failed.');
+      setError(formatLookupError(err));
     } finally {
       setBusy(false);
     }
@@ -178,7 +179,7 @@ export function VideoDataViewerTool() {
     try {
       setData(await lookupPublicVideo(input));
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Lookup failed.');
+      setError(formatLookupError(err));
     } finally {
       setBusy(false);
     }
@@ -263,7 +264,7 @@ export function ChannelIdFinderTool() {
     try {
       setData(await lookupPublicChannel(input));
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Lookup failed.');
+      setError(formatLookupError(err));
     } finally {
       setBusy(false);
     }
@@ -361,14 +362,23 @@ export function MonetizationSignalTool() {
     try {
       setReport(await lookupMonetizationSignal(input));
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Lookup failed.');
+      setError(formatLookupError(err));
     } finally {
       setBusy(false);
     }
   };
 
-  const isStrong = report?.verdict.startsWith('Strong');
-  const isBelow = report?.verdict.startsWith('Below');
+  const isStrong = report?.verdict.startsWith('Likely Monetized') || report?.verdict.startsWith('Strong');
+  const isBelow = report?.verdict.startsWith('Not Monetized') || report?.verdict.startsWith('Below');
+  const verdictMeaning = report
+    ? isStrong
+      ? 'Join/Memberships or Super Thanks is active — YouTube requires Partner Program approval for these.'
+      : isBelow
+        ? 'Channels need at least 500 subscribers before YouTube lets them join the Partner Program.'
+        : report.verdict.includes('Ads Seen')
+          ? 'Ads appeared, but YouTube also runs ads on non-monetized & demonetized channels. No Join/Super Thanks buttons were found.'
+          : 'This channel meets the size requirement, but has no public Join or Super Thanks buttons (common for normal monetized channels and Made-for-Kids channels, where YouTube disables them).'
+    : '';
 
   return (
     <section className="rounded-xl border border-border bg-card p-5 space-y-4 text-xs">
@@ -410,7 +420,8 @@ export function MonetizationSignalTool() {
             {isStrong ? <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" /> : <ShieldAlert className="w-4 h-4 shrink-0 mt-0.5" />}
             <div className="space-y-1">
               <div className="font-semibold text-sm">{report.verdict}</div>
-              <div className="text-[0.6875rem] opacity-90">
+              <div className="text-[0.6875rem] opacity-90">{verdictMeaning}</div>
+              <div className="text-[0.6875rem] opacity-80">
                 {report.name}
                 {report.subscriberText ? ` · ${report.subscriberText}` : ''}
                 {report.targetType === 'channel' ? ` · Checked ${report.videosChecked.length} recent video(s)` : ''}

@@ -39,13 +39,45 @@ fn parse_rss_ids(xml: &str, limit: usize) -> Vec<String> {
     ids
 }
 
+fn parse_channel_html_video_ids(html: &str, limit: usize) -> Vec<String> {
+    let mut ids = Vec::new();
+    let tag = "\"videoId\":\"";
+    let mut rest = html;
+    while let Some(pos) = rest.find(tag) {
+        let after = &rest[pos + tag.len()..];
+        if after.len() >= 12 && after.as_bytes()[11] == b'"' {
+            let id = &after[..11];
+            if id.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-')
+                && !ids.iter().any(|x| x == id)
+            {
+                ids.push(id.to_string());
+                if ids.len() >= limit {
+                    break;
+                }
+            }
+        }
+        rest = &after[1..];
+    }
+    ids
+}
+
 fn parse_sub_approx(text: &Option<String>) -> Option<u64> {
     let s = text.as_ref()?;
-    let tok = s.split_whitespace().next()?;
-    let cleaned = tok.replace(',', "");
-    let last = cleaned.chars().last()?;
+    let mut parts = s.split_whitespace();
+    let tok = parts.next()?.replace(',', "");
+    let next_word = parts.next().unwrap_or("").to_lowercase();
+    if next_word.starts_with("thousand") {
+        return tok.parse::<f64>().ok().map(|n| (n * 1_000.0) as u64);
+    }
+    if next_word.starts_with("million") {
+        return tok.parse::<f64>().ok().map(|n| (n * 1_000_000.0) as u64);
+    }
+    if next_word.starts_with("billion") {
+        return tok.parse::<f64>().ok().map(|n| (n * 1_000_000_000.0) as u64);
+    }
+    let last = tok.chars().last()?;
     if last.is_ascii_alphabetic() {
-        let num: f64 = cleaned[..cleaned.len() - 1].parse().ok()?;
+        let num: f64 = tok[..tok.len() - 1].parse().ok()?;
         let mult = match last.to_ascii_uppercase() {
             'K' => 1_000.0,
             'M' => 1_000_000.0,
@@ -54,7 +86,7 @@ fn parse_sub_approx(text: &Option<String>) -> Option<u64> {
         };
         Some((num * mult) as u64)
     } else {
-        cleaned.parse::<u64>().ok()
+        tok.parse::<u64>().ok()
     }
 }
 
@@ -97,13 +129,13 @@ pub async fn lookup_monetization_signal(target: String) -> Result<MonetizationCh
             if has_ads { weak.push("Public ad slots present — weak clue only, because YouTube also runs ads on non-monetized & demonetized videos".to_string()); }
             let sub_approx = parse_sub_approx(&sub_text);
             let verdict = if !strong.is_empty() {
-                "Strong YPP Signal"
+                "Likely Monetized (Strong YPP Proof)"
             } else if sub_approx.map(|n| n < 500).unwrap_or(false) {
-                "Below YPP Threshold"
+                "Not Monetized (Below 500 Subscribers)"
             } else if has_ads {
-                "Weak Signal (Ads Only — Cannot Confirm)"
+                "Cannot Confirm — Ads Seen Only"
             } else {
-                "Unconfirmed (No Public YPP Clues)"
+                "Cannot Confirm — No Public YPP Features"
             }.to_string();
 
             Ok(MonetizationCheckReport {
@@ -142,39 +174,46 @@ pub async fn lookup_monetization_signal(target: String) -> Result<MonetizationCh
             strong.push("Channel Memberships (Join button) detected — requires YPP".to_string());
         }
         let mut rows = Vec::new();
+        let mut recent_ids = Vec::new();
         if !ch_id.is_empty() {
             if let Ok(rss_resp) = c.get(format!("https://www.youtube.com/feeds/videos.xml?channel_id={ch_id}")).send() {
                 if let Ok(xml) = rss_resp.text() {
-                    for rv in parse_rss_ids(&xml, 3) {
-                        if let Ok(vr) = c.get(format!("https://www.youtube.com/watch?v={rv}&hl=en")).send() {
-                            if let Ok(vh) = vr.text() {
-                                let v_title = extract_balanced_json(&vh, "ytInitialPlayerResponse = ")
-                                    .and_then(|p| p.get("videoDetails").and_then(|v| v.get("title")).and_then(Value::as_str).map(|s| s.to_string()))
-                                    .unwrap_or_else(|| rv.clone());
-                                let st = has_super_thanks_clue(&vh);
-                                let ads = vh.contains("\"adPlacements\"") || vh.contains("\"playerAds\"") || vh.contains("\"yt_ad\"");
-                                if st && !strong.iter().any(|s| s.contains("Super Thanks")) {
-                                    strong.push("Super Thanks / fan-funding detected on recent video (requires YPP)".to_string());
-                                }
-                                if ads && weak.is_empty() {
-                                    weak.push("Public ad slots detected on recent video(s) — weak clue only, because YouTube also runs ads on non-monetized & demonetized channels".to_string());
-                                }
-                                rows.push(MonetizationVideoRow { id: rv, title: v_title, has_super_thanks: st, has_ad_slots: ads });
-                            }
-                        }
+                    recent_ids = parse_rss_ids(&xml, 3);
+                }
+            }
+        }
+        if recent_ids.is_empty() {
+            recent_ids = parse_channel_html_video_ids(&ch_html, 3);
+        }
+        for rv in recent_ids {
+            if let Ok(vr) = c.get(format!("https://www.youtube.com/watch?v={rv}&hl=en")).send() {
+                if let Ok(vh) = vr.text() {
+                    let v_title = extract_balanced_json(&vh, "ytInitialPlayerResponse = ")
+                        .and_then(|p| p.get("videoDetails").and_then(|v| v.get("title")).and_then(Value::as_str).map(|s| s.to_string()))
+                        .unwrap_or_else(|| rv.clone());
+                    let st = has_super_thanks_clue(&vh);
+                    let ads = vh.contains("\"adPlacements\"") || vh.contains("\"playerAds\"") || vh.contains("\"yt_ad\"");
+                    if st && !strong.iter().any(|s| s.contains("Super Thanks")) {
+                        strong.push("Super Thanks / fan-funding detected on recent video (requires YPP)".to_string());
                     }
+                    if ads && weak.is_empty() {
+                        weak.push("Public ad slots detected on recent video(s) — weak clue only, because YouTube also runs ads on non-monetized & demonetized channels".to_string());
+                    }
+                    rows.push(MonetizationVideoRow { id: rv, title: v_title, has_super_thanks: st, has_ad_slots: ads });
                 }
             }
         }
         let sub_approx = parse_sub_approx(&sub_text);
         let verdict = if !strong.is_empty() {
-            "Strong YPP Signal"
+            "Likely Monetized (Strong YPP Proof)"
         } else if sub_approx.map(|n| n < 500).unwrap_or(false) {
-            "Below YPP Threshold"
+            "Not Monetized (Below 500 Subscribers)"
+        } else if rows.is_empty() {
+            "Could Not Load Recent Videos"
         } else if !weak.is_empty() {
-            "Weak Signal (Ads Only — Cannot Confirm)"
+            "Cannot Confirm — Ads Seen Only"
         } else {
-            "Unconfirmed (No Public YPP Clues)"
+            "Cannot Confirm — Eligible Size, No Public YPP Features"
         }.to_string();
 
         Ok(MonetizationCheckReport {

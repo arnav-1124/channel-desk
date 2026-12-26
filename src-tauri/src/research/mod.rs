@@ -262,22 +262,44 @@ pub struct MonetizationCheckReport {
 }
 
 fn parse_modern_or_legacy_count(html: &str, kind: &str) -> Option<String> {
-    let legacy_marker = if kind == "subscriber" {
-        "\"subscriberCountText\":{\"simpleText\":\""
-    } else {
-        "\"videosCountText\":{\"runs\":[{\"text\":\""
-    };
-    // Search newer pageHeaderViewModel / contentMetadataViewModel {"content":"... subscribers"}
+    let match_word = if kind == "subscriber" { "subscriber" } else { "video" };
+    // 1. Current YouTube format: "accessibilityLabel":"11.7 thousand subscribers, 62 videos"
+    let mut acc_rest = html;
+    let acc_needle = "\"accessibilityLabel\":\"";
+    while let Some(pos) = acc_rest.find(acc_needle) {
+        let after = &acc_rest[pos + acc_needle.len()..];
+        if let Some(end) = after.find('"') {
+            let val = &after[..end];
+            if val.len() <= 80 && val.to_lowercase().contains("subscriber") {
+                let mut parts = val.split(',').map(|p| p.trim());
+                let sub_part = parts.next();
+                let vid_part = parts.next();
+                if kind == "subscriber" {
+                    if let Some(s) = sub_part {
+                        if s.chars().next().map(|c| c.is_ascii_digit()).unwrap_or(false) {
+                            return Some(s.to_string());
+                        }
+                    }
+                } else if let Some(v) = vid_part {
+                    if v.to_lowercase().contains("video")
+                        && v.chars().next().map(|c| c.is_ascii_digit()).unwrap_or(false)
+                    {
+                        return Some(v.to_string());
+                    }
+                }
+            }
+        }
+        acc_rest = &after[1..];
+    }
+    // 2. Fallback: {"content":"12.3K subscribers"}
     let mut rest = html;
     let needle = "\"content\":\"";
-    let match_word = if kind == "subscriber" { "subscriber" } else { "video" };
     while let Some(pos) = rest.find(needle) {
         let after = &rest[pos + needle.len()..];
         if let Some(end) = after.find('"') {
             let val = &after[..end];
-            let lower = val.to_lowercase();
-            if val.len() <= 32
-                && lower.contains(match_word)
+            if val.len() <= 36
+                && val.to_lowercase().contains(match_word)
                 && val.chars().next().map(|c| c.is_ascii_digit()).unwrap_or(false)
             {
                 return Some(val.to_string());
@@ -285,6 +307,12 @@ fn parse_modern_or_legacy_count(html: &str, kind: &str) -> Option<String> {
         }
         rest = &after[1..];
     }
+    // 3. Legacy format
+    let legacy_marker = if kind == "subscriber" {
+        "\"subscriberCountText\":{\"simpleText\":\""
+    } else {
+        "\"videosCountText\":{\"runs\":[{\"text\":\""
+    };
     html.find(legacy_marker).and_then(|p| {
         let s = &html[p + legacy_marker.len()..];
         s.find('"').map(|e| s[..e].to_string())
@@ -438,5 +466,12 @@ mod tests {
         assert_eq!(extract_video_id("https://www.youtube.com/shorts/oFJPTsTPpXI").unwrap(), "oFJPTsTPpXI");
         assert_eq!(normalize_channel_url("@YouTube").unwrap(), "https://www.youtube.com/@YouTube");
         assert!(extract_video_id("not-a-valid-url").is_err());
+    }
+
+    #[test]
+    fn parses_current_youtube_accessibility_counts() {
+        let html = r#"{"accessibilityLabel":"11.7 thousand subscribers, 62 videos"}"#;
+        assert_eq!(parse_modern_or_legacy_count(html, "subscriber").as_deref(), Some("11.7 thousand subscribers"));
+        assert_eq!(parse_modern_or_legacy_count(html, "video").as_deref(), Some("62 videos"));
     }
 }

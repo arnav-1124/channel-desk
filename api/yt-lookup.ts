@@ -75,27 +75,49 @@ function asStr(v: unknown): string {
 }
 
 function parseChannelCounts(html: string): { subscriberText: string | null; videoCountText: string | null } {
+  // Current YouTube pageHeaderViewModel / contentMetadataViewModel format:
+  // "accessibilityLabel":"11.7 thousand subscribers, 62 videos"
+  // "accessibilityLabel":"46.9 million subscribers, 1.7K videos"
+  const accMatch = html.match(/"accessibilityLabel":"([\d.,]+\s*(?:thousand|million|billion|[KMB])?\s*subscribers?)(?:,\s*([\d.,]+\s*(?:thousand|million|billion|[KMB])?\s*videos?))?"/i);
+  const accSub = accMatch?.[1]?.trim() ?? null;
+  const accVid = accMatch?.[2]?.trim() ?? null;
+
+  const modernSub = html.match(/"content":"([\d.,]+\s*(?:thousand|million|billion|[KMB])?\s*subscribers?)"/i)?.[1] ?? null;
+  const modernVid = html.match(/"content":"([\d.,]+\s*(?:thousand|million|billion|[KMB])?\s*videos?)"/i)?.[1] ?? null;
   const legacySub = html.match(/"subscriberCountText":\{"simpleText":"([^"]+)"/)?.[1] ?? null;
   const legacyVid = html.match(/"videosCountText":\{"runs":\[\{"text":"([^"]+)"/)?.[1] ?? null;
-  // Newer YouTube pageHeaderViewModel / contentMetadataViewModel format: {"content":"12.3K subscribers"}
-  const modernSub = html.match(/"content":"([\d.,]+\s*[KMB]?\s*subscribers?)"/i)?.[1] ?? null;
-  const modernVid = html.match(/"content":"([\d.,]+\s*[KMB]?\s*videos?)"/i)?.[1] ?? null;
-  const subscriberText = modernSub || legacySub;
-  const videoCountText = modernVid || legacyVid;
-  return { subscriberText, videoCountText };
+
+  return {
+    subscriberText: accSub || modernSub || legacySub,
+    videoCountText: accVid || modernVid || legacyVid,
+  };
 }
 
 function parseSubCountApprox(text: string | null): number | null {
   if (!text) return null;
-  const m = text.match(/([\d.,]+)\s*([KMB])?/i);
+  const m = text.match(/([\d.,]+)\s*(thousand|million|billion|[KMB])?/i);
   if (!m) return null;
   const n = Number(m[1].replace(/,/g, ''));
   if (!Number.isFinite(n)) return null;
-  const unit = (m[2] ?? '').toUpperCase();
-  if (unit === 'K') return Math.round(n * 1_000);
-  if (unit === 'M') return Math.round(n * 1_000_000);
-  if (unit === 'B') return Math.round(n * 1_000_000_000);
+  const unit = (m[2] ?? '').toLowerCase();
+  if (unit === 'k' || unit === 'thousand') return Math.round(n * 1_000);
+  if (unit === 'm' || unit === 'million') return Math.round(n * 1_000_000);
+  if (unit === 'b' || unit === 'billion') return Math.round(n * 1_000_000_000);
   return Math.round(n);
+}
+
+function extractVideoIdsFromChannelHtml(html: string, limit = 3): string[] {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const m of html.matchAll(/"videoId":"([A-Za-z0-9_-]{11})"/g)) {
+    const id = m[1];
+    if (!seen.has(id)) {
+      seen.add(id);
+      out.push(id);
+      if (out.length >= limit) break;
+    }
+  }
+  return out;
 }
 
 function hasChannelMembershipClue(html: string): boolean {
@@ -167,6 +189,7 @@ async function fetchChannelPage(url: string) {
   const avatarUrl = Array.isArray(thumbs) && thumbs.length > 0 ? asStr(asObj(thumbs[thumbs.length - 1])?.url) : '';
   const { subscriberText, videoCountText } = parseChannelCounts(html);
   const hasMembership = hasChannelMembershipClue(html);
+  const recentVideoIds = extractVideoIdsFromChannelHtml(html, 5);
 
   return {
     channelId,
@@ -178,6 +201,7 @@ async function fetchChannelPage(url: string) {
     subscriberText,
     videoCountText,
     hasMembership,
+    recentVideoIds,
     rssUrl: `https://www.youtube.com/feeds/videos.xml?channel_id=${channelId}`,
   };
 }
@@ -311,12 +335,12 @@ export default async function handler(
         const subApprox = parseSubCountApprox(subscriberText);
         const verdict =
           strongSignals.length > 0
-            ? 'Strong YPP Signal'
+            ? 'Likely Monetized (Strong YPP Proof)'
             : subApprox !== null && subApprox < 500
-              ? 'Below YPP Threshold'
+              ? 'Not Monetized (Below 500 Subscribers)'
               : sig.hasAdSlots
-                ? 'Weak Signal (Ads Only — Cannot Confirm)'
-                : 'Unconfirmed (No Public YPP Clues)';
+                ? 'Cannot Confirm — Ads Seen Only'
+                : 'Cannot Confirm — No Public YPP Features';
         return sendJson(res, 200, {
           targetType: 'video',
           name: asStr(vd.title),
@@ -331,9 +355,10 @@ export default async function handler(
         }, true);
       }
 
-      // Channel input: check Memberships + up to 3 recent public videos from official RSS feed
+      // Channel input: check Memberships + up to 3 recent public videos (RSS with instant HTML fallback)
       const ch = await fetchChannelPage(channelUrl!);
-      const recentIds = await fetchRssVideoIds(ch.channelId, 3);
+      const rssIds = await fetchRssVideoIds(ch.channelId, 3);
+      const recentIds = rssIds.length > 0 ? rssIds : ch.recentVideoIds.slice(0, 3);
       const strongSignals: string[] = [];
       const weakSignals: string[] = [];
       if (ch.hasMembership) strongSignals.push('Channel Memberships (Join button) detected — requires YPP');
@@ -362,12 +387,14 @@ export default async function handler(
       const subApprox = parseSubCountApprox(ch.subscriberText);
       const verdict =
         strongSignals.length > 0
-          ? 'Strong YPP Signal'
+          ? 'Likely Monetized (Strong YPP Proof)'
           : subApprox !== null && subApprox < 500
-            ? 'Below YPP Threshold'
-            : weakSignals.length > 0
-              ? 'Weak Signal (Ads Only — Cannot Confirm)'
-              : 'Unconfirmed (No Public YPP Clues)';
+            ? 'Not Monetized (Below 500 Subscribers)'
+            : videosChecked.length === 0
+              ? 'Could Not Load Recent Videos'
+              : weakSignals.length > 0
+                ? 'Cannot Confirm — Ads Seen Only'
+                : 'Cannot Confirm — Eligible Size, No Public YPP Features';
 
       return sendJson(res, 200, {
         targetType: 'channel',
