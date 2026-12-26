@@ -242,6 +242,7 @@ pub async fn lookup_public_video(video_url: String) -> Result<PublicVideoData, S
 pub struct MonetizationVideoRow {
     pub id: String,
     pub title: String,
+    pub kind: String,
     pub has_super_thanks: bool,
     pub has_ad_slots: bool,
 }

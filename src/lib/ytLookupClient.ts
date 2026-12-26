@@ -48,6 +48,7 @@ export interface MonetizationCheckReport {
   videosChecked: Array<{
     id: string;
     title: string;
+    kind?: 'video' | 'short';
     hasSuperThanks: boolean;
     hasAdSlots: boolean;
   }>;

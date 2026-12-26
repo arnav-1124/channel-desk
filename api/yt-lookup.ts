@@ -11,176 +11,20 @@
  *   - ?mode=dislike&target=<url-or-11char-id>
  */
 
-const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
-const YT_HEADERS = {
-  'User-Agent': UA,
-  'Accept-Language': 'en-US,en;q=0.9',
-  'Cookie': 'SOCS=CAI',
-};
-
-function extractVideoId(input: string): string | null {
-  const s = input.trim();
-  if (/^[A-Za-z0-9_-]{11}$/.test(s)) return s;
-  const m = s.match(/(?:v=|youtu\.be\/|\/shorts\/|\/embed\/|\/live\/)([A-Za-z0-9_-]{11})/);
-  return m ? m[1] : null;
-}
-
-function normalizeChannelUrl(input: string): string | null {
-  const s = input.trim();
-  if (/^@[A-Za-z0-9._-]+$/.test(s)) return `https://www.youtube.com/${s}`;
-  if (/^UC[A-Za-z0-9_-]{20,}$/.test(s)) return `https://www.youtube.com/channel/${s}`;
-  try {
-    const u = new URL(s.startsWith('http') ? s : `https://${s}`);
-    if (!/(^|\.)youtube\.com$/i.test(u.hostname)) return null;
-    if (u.pathname === '/' || u.pathname === '/watch' || u.pathname.startsWith('/shorts/')) return null;
-    return `https://www.youtube.com${u.pathname}`;
-  } catch {
-    return null;
-  }
-}
-
-function extractBalancedJson(html: string, marker: string): Record<string, unknown> | null {
-  const idx = html.indexOf(marker);
-  if (idx === -1) return null;
-  const start = html.indexOf('{', idx + marker.length);
-  if (start === -1) return null;
-  let depth = 0;
-  let inStr = false;
-  let esc = false;
-  for (let i = start; i < html.length; i += 1) {
-    const c = html[i];
-    if (inStr) {
-      if (esc) esc = false;
-      else if (c === '\\') esc = true;
-      else if (c === '"') inStr = false;
-      continue;
-    }
-    if (c === '"') inStr = true;
-    else if (c === '{') depth += 1;
-    else if (c === '}') {
-      depth -= 1;
-      if (depth === 0) {
-        try {
-          return JSON.parse(html.slice(start, i + 1)) as Record<string, unknown>;
-        } catch {
-          return null;
-        }
-      }
-    }
-  }
-  return null;
-}
-
-function asObj(v: unknown): Record<string, unknown> | undefined {
-  return v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : undefined;
-}
-
-function asStr(v: unknown): string {
-  return typeof v === 'string' ? v : '';
-}
-
-function parseChannelCounts(html: string): { subscriberText: string | null; videoCountText: string | null } {
-  // Current YouTube pageHeaderViewModel / contentMetadataViewModel format:
-  // "accessibilityLabel":"11.7 thousand subscribers, 62 videos"
-  // "accessibilityLabel":"46.9 million subscribers, 1.7K videos"
-  const accMatch = html.match(/"accessibilityLabel":"([\d.,]+\s*(?:thousand|million|billion|[KMB])?\s*subscribers?)(?:,\s*([\d.,]+\s*(?:thousand|million|billion|[KMB])?\s*videos?))?"/i);
-  const accSub = accMatch?.[1]?.trim() ?? null;
-  const accVid = accMatch?.[2]?.trim() ?? null;
-
-  const modernSub = html.match(/"content":"([\d.,]+\s*(?:thousand|million|billion|[KMB])?\s*subscribers?)"/i)?.[1] ?? null;
-  const modernVid = html.match(/"content":"([\d.,]+\s*(?:thousand|million|billion|[KMB])?\s*videos?)"/i)?.[1] ?? null;
-  const legacySub = html.match(/"subscriberCountText":\{"simpleText":"([^"]+)"/)?.[1] ?? null;
-  const legacyVid = html.match(/"videosCountText":\{"runs":\[\{"text":"([^"]+)"/)?.[1] ?? null;
-
-  return {
-    subscriberText: accSub || modernSub || legacySub,
-    videoCountText: accVid || modernVid || legacyVid,
-  };
-}
-
-function parseSubCountApprox(text: string | null): number | null {
-  if (!text) return null;
-  const m = text.match(/([\d.,]+)\s*(thousand|million|billion|[KMB])?/i);
-  if (!m) return null;
-  const n = Number(m[1].replace(/,/g, ''));
-  if (!Number.isFinite(n)) return null;
-  const unit = (m[2] ?? '').toLowerCase();
-  if (unit === 'k' || unit === 'thousand') return Math.round(n * 1_000);
-  if (unit === 'm' || unit === 'million') return Math.round(n * 1_000_000);
-  if (unit === 'b' || unit === 'billion') return Math.round(n * 1_000_000_000);
-  return Math.round(n);
-}
-
-function extractVideoIdsFromChannelHtml(html: string, limit = 3): string[] {
-  const seen = new Set<string>();
-  const out: string[] = [];
-  // Prefer long-form grid videoRenderer IDs first (Shorts don't expose yt_ad=1 reliably)
-  for (const m of html.matchAll(/"videoRenderer":\{"videoId":"([A-Za-z0-9_-]{11})"/g)) {
-    const id = m[1];
-    if (!seen.has(id)) {
-      seen.add(id);
-      out.push(id);
-      if (out.length >= limit) return out;
-    }
-  }
-  for (const m of html.matchAll(/"videoId":"([A-Za-z0-9_-]{11})"/g)) {
-    const id = m[1];
-    if (!seen.has(id)) {
-      seen.add(id);
-      out.push(id);
-      if (out.length >= limit) break;
-    }
-  }
-  return out;
-}
-
-function hasRealJoinClue(data: Record<string, unknown> | null): boolean {
-  if (!data) return false;
-  const s = JSON.stringify(data);
-  // Search ONLY inside parsed ytInitialData JSON — never raw HTML, which always contains tracker strings like "eventLabel":"sponsorshipsoffer".
-  return /"sponsorButton"|"sponsorshipsOfferTeaserRenderer"|"Join this channel"|"url":"\/channel\/[^"]+\/join"/i.test(s);
-}
-
-function hasRealThanksClue(data: Record<string, unknown> | null): boolean {
-  if (!data) return false;
-  const s = JSON.stringify(data);
-  return /"MONEY_HEART"|"SUPER_THANKS"|"label":"Thanks"|"text":"Thanks"/i.test(s);
-}
-
-function analyzeVideoMonetization(
-  player: Record<string, unknown> | null,
-  watchData: Record<string, unknown> | null,
-) {
-  const rc = asObj(player?.responseContext);
-  const tracking = Array.isArray(rc?.serviceTrackingParams) ? rc.serviceTrackingParams : [];
-  const hasYtAdOne = tracking.some((entry) => {
-    const params = asObj(entry)?.params;
-    return Array.isArray(params) && params.some((p) => {
-      const po = asObj(p);
-      return po?.key === 'yt_ad' && po?.value === '1';
-    });
-  });
-  const adPlacementsCount = Array.isArray(player?.adPlacements) ? player.adPlacements.length : 0;
-  const adSlotsCount = Array.isArray(player?.adSlots) ? player.adSlots.length : 0;
-  const hasPlayerAds = Array.isArray(player?.playerAds) && player.playerAds.length > 0;
-  const hasPaidPromo = Boolean(player?.paidContentOverlay);
-
-  const hasJoin = hasRealJoinClue(watchData);
-  const hasSuperThanks = hasRealThanksClue(watchData);
-  const hasAdSlots = hasYtAdOne || adPlacementsCount > 0 || adSlotsCount > 0 || hasPlayerAds;
-
-  const strongSignals: string[] = [];
-  const weakSignals: string[] = [];
-  if (hasJoin) strongSignals.push('Channel Memberships (Join button) detected — requires active YPP');
-  if (hasSuperThanks) strongSignals.push('Super Thanks button detected — requires active YPP');
-  if (hasYtAdOne) weakSignals.push('yt_ad = "1" active ad flag found inside player tracking data');
-  if (adPlacementsCount > 0) weakSignals.push(`${adPlacementsCount} adPlacements slot(s) served in player response`);
-  if (adSlotsCount > 0) weakSignals.push(`${adSlotsCount} adSlots block(s) served in player response`);
-  if (hasPlayerAds) weakSignals.push('playerAds block present in player response');
-  if (hasPaidPromo) weakSignals.push('Paid promotion badge set by creator (brand deal, separate from AdSense YPP)');
-
-  return { hasJoin, hasSuperThanks, hasYtAdOne, hasAdSlots, strongSignals, weakSignals };
-}
+import {
+  UA,
+  YT_HEADERS,
+  analyzeVideoMonetization,
+  asObj,
+  asStr,
+  extractBalancedJson,
+  extractVideoId,
+  extractVideoIdsFromChannelHtml,
+  hasRealJoinClue,
+  normalizeChannelUrl,
+  parseChannelCounts,
+  parseSubCountApprox,
+} from './_ytHelpers.js';
 
 async function fetchRssVideoIds(channelId: string, limit = 3): Promise<string[]> {
   try {
@@ -239,15 +83,19 @@ async function fetchChannelPage(url: string) {
   const hasMembership = hasRealJoinClue(data);
 
   let recentVideoIds: string[] = [];
-  try {
-    const vr = await fetch(`${url.replace(/\/+$/, '')}/videos?hl=en`, { headers: YT_HEADERS });
-    if (vr.ok) {
-      const vhtml = await vr.text();
-      recentVideoIds = extractVideoIdsFromChannelHtml(vhtml, 5);
-    }
-  } catch { /* fallback to home page HTML below */ }
-  if (recentVideoIds.length === 0) {
-    recentVideoIds = extractVideoIdsFromChannelHtml(html, 5);
+  let recentShortIds: string[] = [];
+  const [vRes, sRes] = await Promise.allSettled([
+    fetch(`${url.replace(/\/+$/, '')}/videos?hl=en`, { headers: YT_HEADERS }),
+    fetch(`${url.replace(/\/+$/, '')}/shorts?hl=en`, { headers: YT_HEADERS }),
+  ]);
+  if (vRes.status === 'fulfilled' && vRes.value.ok) {
+    recentVideoIds = extractVideoIdsFromChannelHtml(await vRes.value.text(), 5, true);
+  }
+  if (sRes.status === 'fulfilled' && sRes.value.ok) {
+    recentShortIds = extractVideoIdsFromChannelHtml(await sRes.value.text(), 3, false);
+  }
+  if (recentVideoIds.length === 0 && recentShortIds.length === 0) {
+    recentVideoIds = extractVideoIdsFromChannelHtml(html, 5, false);
   }
 
   return {
@@ -261,6 +109,7 @@ async function fetchChannelPage(url: string) {
     videoCountText,
     hasMembership,
     recentVideoIds,
+    recentShortIds,
     rssUrl: `https://www.youtube.com/feeds/videos.xml?channel_id=${channelId}`,
   };
 }
@@ -416,42 +265,61 @@ export default async function handler(
         }, true);
       }
 
-      // Channel input: check Memberships + up to 3 recent long-form videos (/videos tab first, RSS fallback)
+      // Channel input: check Memberships + up to 5 recent long-form videos + up to 3 Shorts in parallel
       const ch = await fetchChannelPage(channelUrl!);
-      const recentIds = ch.recentVideoIds.length > 0
-        ? ch.recentVideoIds.slice(0, 3)
-        : await fetchRssVideoIds(ch.channelId, 3);
+      let longIds = ch.recentVideoIds.slice(0, 5);
+      const shortIds = ch.recentShortIds.filter((id) => !longIds.includes(id)).slice(0, 3);
+      if (longIds.length === 0 && shortIds.length === 0) {
+        longIds = await fetchRssVideoIds(ch.channelId, 5);
+      }
+      const targets: Array<{ id: string; kind: 'video' | 'short' }> = [
+        ...longIds.map((id) => ({ id, kind: 'video' as const })),
+        ...shortIds.map((id) => ({ id, kind: 'short' as const })),
+      ];
+
       const strongSignals: string[] = [];
       const weakSignals: string[] = [];
       if (ch.hasMembership) strongSignals.push('Channel Memberships (Join button) detected on channel page — requires active YPP');
 
-      const videosChecked: Array<{ id: string; title: string; hasSuperThanks: boolean; hasAdSlots: boolean }> = [];
-      let adVideoCount = 0;
-      let readableCount = 0;
-      for (const rv of recentIds) {
-        try {
-          const { player, watchData } = await fetchVideoPage(rv);
-          const vd = asObj(player?.videoDetails);
-          if (!vd) continue;
-          readableCount += 1;
-          const sig = analyzeVideoMonetization(player, watchData);
-          if (sig.hasAdSlots) adVideoCount += 1;
-          videosChecked.push({
-            id: rv,
-            title: asStr(vd.title) || rv,
-            hasSuperThanks: sig.hasSuperThanks || sig.hasJoin,
-            hasAdSlots: sig.hasAdSlots,
-          });
-          if (sig.hasJoin && !strongSignals.some((s) => s.includes('Memberships'))) {
-            strongSignals.push('Channel Memberships (Join button) detected on recent video — requires active YPP');
-          }
-          if (sig.hasSuperThanks && !strongSignals.some((s) => s.includes('Super Thanks'))) {
-            strongSignals.push('Super Thanks button detected on recent video — requires active YPP');
-          }
-        } catch { /* skip single unavailable video */ }
+      const settled = await Promise.allSettled(
+        targets.map(async (t) => ({ ...t, page: await fetchVideoPage(t.id) })),
+      );
+      const videosChecked: Array<{ id: string; title: string; kind: 'video' | 'short'; hasSuperThanks: boolean; hasAdSlots: boolean }> = [];
+      let longReadable = 0;
+      let longAdCount = 0;
+      let totalAdCount = 0;
+
+      for (const item of settled) {
+        if (item.status !== 'fulfilled') continue;
+        const { id, kind, page } = item.value;
+        const vd = asObj(page.player?.videoDetails);
+        if (!vd) continue;
+        const sig = analyzeVideoMonetization(page.player, page.watchData);
+        if (kind === 'video') {
+          longReadable += 1;
+          if (sig.hasAdSlots) longAdCount += 1;
+        }
+        if (sig.hasAdSlots) totalAdCount += 1;
+        videosChecked.push({
+          id,
+          title: asStr(vd.title) || id,
+          kind,
+          hasSuperThanks: sig.hasSuperThanks || sig.hasJoin,
+          hasAdSlots: sig.hasAdSlots,
+        });
+        if (sig.hasJoin && !strongSignals.some((s) => s.includes('Memberships'))) {
+          strongSignals.push(`Channel Memberships (Join button) detected on recent ${kind} — requires active YPP`);
+        }
+        if (sig.hasSuperThanks && !strongSignals.some((s) => s.includes('Super Thanks'))) {
+          strongSignals.push(`Super Thanks button detected on recent ${kind} — requires active YPP`);
+        }
       }
-      if (adVideoCount > 0) {
-        weakSignals.push(`Active ad markers (yt_ad=1 / adPlacements) found on ${adVideoCount}/${readableCount} recent video(s)`);
+
+      const readableCount = videosChecked.length;
+      if (totalAdCount > 0) {
+        weakSignals.push(
+          `Active ad markers (yt_ad=1 / adPlacements) found on ${totalAdCount}/${readableCount} checked item(s) (${longAdCount}/${longReadable} long-form)`,
+        );
       }
 
       const subApprox = parseSubCountApprox(ch.subscriberText);
@@ -462,9 +330,13 @@ export default async function handler(
             ? 'Not Monetized (Below 500 Subscribers)'
             : readableCount === 0
               ? 'Could Not Read Video Data (Use Desktop App)'
-              : adVideoCount > 0
+              : totalAdCount >= 2 || (longReadable > 0 && longAdCount / longReadable >= 0.5)
                 ? 'Likely Monetized (Active Ad Signals)'
-                : 'Likely Not Monetized (No Ad Signals)';
+                : totalAdCount === 1
+                  ? 'Mixed Signals (1 Item Has Ads)'
+                  : longReadable === 0
+                    ? 'Unclear (Shorts-Only Channel)'
+                    : 'Likely Not Monetized (No Ad Signals)';
 
       return sendJson(res, 200, {
         targetType: 'channel',
@@ -479,7 +351,9 @@ export default async function handler(
         honestWarning:
           readableCount === 0
             ? 'YouTube withheld video player data from this cloud server IP (so we refuse to guess Not Monetized). Open the ChannelDesk Desktop App to check directly from your own IP.'
-            : 'Note: Under YouTube’s Right to Monetize policy, YouTube can occasionally run ads on non-monetized or demonetized videos. Only YouTube Studio shows official Partner status.',
+            : longReadable === 0 && totalAdCount === 0
+              ? 'Shorts rarely expose public yt_ad=1 or adPlacements markers, so a Shorts-only channel with no Join/Super Thanks button cannot be ruled out publicly.'
+              : 'Note: Under YouTube’s Right to Monetize policy, YouTube can occasionally run ads on non-monetized or demonetized videos. Only YouTube Studio shows official Partner status.',
       }, true);
     }
 
