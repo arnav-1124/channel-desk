@@ -43,6 +43,7 @@ pub fn run() {
             research::download_video_thumbnail,
             research::lookup_public_video,
             research::lookup_public_channel,
+            research::monetize::lookup_monetization_signal,
         ])
         .run(tauri::generate_context!())
         .expect("error while running ChannelDesk");

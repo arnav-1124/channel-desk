@@ -5,7 +5,9 @@ import { Switch } from '@/components/ui/Switch';
 import { buildApaCitation, buildEmbedCode, buildRssUrl, buildTimestampUrl } from '@/lib/tools';
 import { useWorkspace } from '@/app/WorkspaceContext';
 
-export function UtilitiesTab() {
+export type UtilitiesFocus = 'links' | 'apa' | 'all';
+
+export function UtilitiesTab({ focus = 'all' }: { focus?: UtilitiesFocus }) {
   const { notify } = useWorkspace();
 
   const [tsUrl, setTsUrl] = useState('');
@@ -43,8 +45,14 @@ export function UtilitiesTab() {
     }
   };
 
+  const showAll = focus === 'all';
+  const showLinks = showAll || focus === 'links';
+  const showApa = showAll || focus === 'apa';
+
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 text-xs">
+    <div className={showApa && !showLinks ? 'max-w-2xl text-xs' : 'grid grid-cols-1 lg:grid-cols-2 gap-4 text-xs'}>
+      {showLinks && (
+      <>
       <section className="rounded-xl border border-border bg-card p-5 flex flex-col gap-3.5">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
@@ -136,7 +144,10 @@ export function UtilitiesTab() {
           <OutputBox value={embOut ?? 'Paste a YouTube video link above to create the website snippet'} disabled={!embOut} multiline onCopy={() => embOut && void copy(embOut, 'website player code')} />
         </div>
       </section>
+      </>
+      )}
 
+      {showApa && (
       <section className="rounded-xl border border-border bg-card p-5 flex flex-col gap-3.5">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
@@ -171,6 +182,7 @@ export function UtilitiesTab() {
           <OutputBox value={apaOut} onCopy={() => void copy(apaOut, 'video credit')} />
         </div>
       </section>
+      )}
     </div>
   );
 }

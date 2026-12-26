@@ -44,21 +44,26 @@ export function SearchIdeasTool() {
         </p>
       </div>
 
-      <form onSubmit={(e) => void findIdeas(e)} className="flex flex-wrap gap-2">
-        <input
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="Example: planet coaster 2 waterslide"
-          className="flex-1 min-w-[220px] h-10 px-3 rounded-md bg-background border border-input text-foreground focus:outline-none focus:border-ring"
-        />
-        <button
-          type="submit"
-          disabled={busy || query.trim().length < 2}
-          className="h-10 px-4 rounded-md bg-primary text-primary-foreground font-medium inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-40"
-        >
-          {busy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Search className="w-3.5 h-3.5" />}
-          Find Ideas
-        </button>
+      <form onSubmit={(e) => void findIdeas(e)} className="space-y-2">
+        <label className="block text-[0.6875rem] font-medium text-muted-foreground">
+          Topic or Keyword Phrase
+        </label>
+        <div className="flex flex-wrap gap-2">
+          <input
+            value={query}
+            onChange={(e) => { setQuery(e.target.value); if (err) setErr(null); }}
+            placeholder="Example: planet coaster 2 waterslide"
+            className="flex-1 min-w-[220px] h-10 px-3 rounded-md bg-background border border-input text-foreground focus:outline-none focus:border-ring"
+          />
+          <button
+            type="submit"
+            disabled={busy || query.trim().length < 2}
+            className="h-10 px-4 rounded-md bg-primary text-primary-foreground font-medium inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-40"
+          >
+            {busy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Search className="w-3.5 h-3.5" />}
+            Find Ideas
+          </button>
+        </div>
       </form>
 
       {err && <div className="text-destructive text-[0.6875rem]">{err}</div>}
@@ -117,21 +122,26 @@ export function DislikeRatioTool() {
         </p>
       </div>
 
-      <form onSubmit={(e) => void checkRatio(e)} className="flex flex-wrap gap-2">
-        <input
-          value={url}
-          onChange={(e) => setUrl(e.target.value)}
-          placeholder="Paste YouTube video or Short link..."
-          className="flex-1 min-w-[220px] h-10 px-3 rounded-md bg-background border border-input text-foreground focus:outline-none focus:border-ring"
-        />
-        <button
-          type="submit"
-          disabled={busy || !url.trim()}
-          className="h-10 px-4 rounded-md bg-primary text-primary-foreground font-medium inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-40"
-        >
-          {busy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : null}
-          Check Ratio
-        </button>
+      <form onSubmit={(e) => void checkRatio(e)} className="space-y-2">
+        <label className="block text-[0.6875rem] font-medium text-muted-foreground">
+          YouTube Video URL, Short Link, or 11-Character Video ID
+        </label>
+        <div className="flex flex-wrap gap-2">
+          <input
+            value={url}
+            onChange={(e) => { setUrl(e.target.value); if (err) setErr(null); }}
+            placeholder="https://www.youtube.com/watch?v=... or /shorts/..."
+            className="flex-1 min-w-[220px] h-10 px-3 rounded-md bg-background border border-input text-foreground focus:outline-none focus:border-ring"
+          />
+          <button
+            type="submit"
+            disabled={busy || !url.trim()}
+            className="h-10 px-4 rounded-md bg-primary text-primary-foreground font-medium inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-40"
+          >
+            {busy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : null}
+            Check Ratio
+          </button>
+        </div>
       </form>
 
       {err && <div className="text-destructive text-[0.6875rem]">{err}</div>}
@@ -200,22 +210,27 @@ export function ThumbnailDownloaderTool() {
         </p>
       </div>
 
-      <div className="flex flex-wrap gap-2">
-        <input
-          value={thumbUrl}
-          onChange={(e) => setThumbUrl(e.target.value)}
-          placeholder="https://www.youtube.com/watch?v=... or /shorts/..."
-          className="flex-1 min-w-[240px] h-10 px-3 rounded-md bg-background border border-input text-foreground focus:outline-none focus:border-ring"
-        />
-        <button
-          type="button"
-          disabled={busy || !thumbId}
-          onClick={() => void downloadBest()}
-          className="h-10 px-4 rounded-md bg-primary text-primary-foreground font-medium inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-40"
-        >
-          <Download className="w-3.5 h-3.5" />
-          {busy ? 'Saving...' : inTauri ? 'Save Highest Quality' : 'Open MaxRes JPG'}
-        </button>
+      <div className="space-y-2">
+        <label className="block text-[0.6875rem] font-medium text-muted-foreground">
+          YouTube Video URL, Short Link, or 11-Character Video ID
+        </label>
+        <div className="flex flex-wrap gap-2">
+          <input
+            value={thumbUrl}
+            onChange={(e) => { setThumbUrl(e.target.value); if (err) setErr(null); }}
+            placeholder="https://www.youtube.com/watch?v=... or /shorts/..."
+            className="flex-1 min-w-[240px] h-10 px-3 rounded-md bg-background border border-input text-foreground focus:outline-none focus:border-ring"
+          />
+          <button
+            type="button"
+            disabled={busy || !thumbId}
+            onClick={() => void downloadBest()}
+            className="h-10 px-4 rounded-md bg-primary text-primary-foreground font-medium inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-40"
+          >
+            <Download className="w-3.5 h-3.5" />
+            {busy ? 'Saving...' : inTauri ? 'Save Highest Quality' : 'Open MaxRes JPG'}
+          </button>
+        </div>
       </div>
 
       {err && <div className="text-destructive text-[0.6875rem]">{err}</div>}

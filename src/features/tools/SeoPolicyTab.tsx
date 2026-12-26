@@ -10,7 +10,9 @@ import {
   type StudioCsvSummary,
 } from '@/lib/tools';
 
-export function SeoPolicyTab() {
+export type SeoPolicyFocus = 'seo' | 'policy' | 'csv' | 'all';
+
+export function SeoPolicyTab({ focus = 'all' }: { focus?: SeoPolicyFocus }) {
   const { scan } = useWorkspace();
   const items = scan?.items ?? [];
   const [selectedKey, setSelectedKey] = useState<string>('custom');
@@ -56,9 +58,16 @@ export function SeoPolicyTab() {
     }
   };
 
+  const showAll = focus === 'all';
+  const showSeo = showAll || focus === 'seo';
+  const showPolicy = showAll || focus === 'policy';
+  const showCsv = showAll || focus === 'csv';
+
   return (
     <div className="space-y-4 text-xs">
-      <div className="grid grid-cols-1 lg:grid-cols-[1.2fr_1fr] gap-4">
+      {(showSeo || showPolicy) && (
+      <div className={showAll ? 'grid grid-cols-1 lg:grid-cols-[1.2fr_1fr] gap-4' : 'max-w-3xl space-y-4'}>
+        {showSeo && (
         <section className="rounded-xl border border-border bg-card p-5 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
@@ -125,7 +134,9 @@ export function SeoPolicyTab() {
             ))}
           </div>
         </section>
+        )}
 
+        {showPolicy && (
         <section className="rounded-xl border border-border bg-card p-5 space-y-3">
           <div className="flex items-center gap-2">
             <ShieldAlert className="w-4 h-4 text-amber-500" />
@@ -135,6 +146,41 @@ export function SeoPolicyTab() {
             Scans your title, description &amp; tags for common advertiser-unfriendly patterns before upload. This is a <strong className="text-foreground">local hint only</strong>, not official YouTube demonetization status.
           </p>
 
+          {!showSeo && (
+            <div className="space-y-2.5 pb-2 border-b border-border">
+              <div className="flex flex-col gap-1.5">
+                <span className="text-[0.6875rem] text-muted-foreground">Source</span>
+                <Select
+                  ariaLabel="Select item to check for policy risk"
+                  value={selectedKey}
+                  onValueChange={setSelectedKey}
+                  options={[
+                    { value: 'custom', label: 'Paste custom title / description / tags' },
+                    ...items.slice(0, 60).map((it) => ({
+                      value: `${it.channelSlug}|${it.kind}|${it.slug}`,
+                      label: `[${it.channelSlug}] ${it.meta.title || it.slug}`,
+                    })),
+                  ]}
+                />
+              </div>
+              {selectedKey === 'custom' && (
+                <>
+                  <label className="block space-y-1">
+                    <span className="text-[0.6875rem] text-muted-foreground">Video Title</span>
+                    <input value={customTitle} onChange={(e) => setCustomTitle(e.target.value)} placeholder="Paste your draft video title..." className="w-full h-9 px-3 rounded-md bg-background border border-input text-foreground focus:outline-none focus:border-ring" />
+                  </label>
+                  <label className="block space-y-1">
+                    <span className="text-[0.6875rem] text-muted-foreground">Description</span>
+                    <textarea rows={3} value={customDesc} onChange={(e) => setCustomDesc(e.target.value)} placeholder="Paste your draft description..." className="w-full p-3 rounded-md bg-background border border-input font-mono text-[0.6875rem] text-foreground focus:outline-none focus:border-ring" />
+                  </label>
+                  <label className="block space-y-1">
+                    <span className="text-[0.6875rem] text-muted-foreground">Tags (comma separated)</span>
+                    <input value={customTags} onChange={(e) => setCustomTags(e.target.value)} placeholder="tag one, tag two, tag three..." className="w-full h-9 px-3 rounded-md bg-background border border-input text-foreground focus:outline-none focus:border-ring" />
+                  </label>
+                </>
+              )}
+            </div>
+          )}
           {policyHits.length === 0 ? (
             <div className="rounded-lg border border-emerald-500/25 bg-emerald-500/10 p-3.5 text-emerald-700 dark:text-emerald-300 flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 shrink-0" />
@@ -161,9 +207,12 @@ export function SeoPolicyTab() {
             </div>
           )}
         </section>
+        )}
       </div>
+      )}
 
-      <section className="rounded-xl border border-border bg-card p-5 space-y-4">
+      {showCsv && (
+      <section className={`${showAll ? '' : 'max-w-4xl '}rounded-xl border border-border bg-card p-5 space-y-4`}>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <FileSpreadsheet className="w-4 h-4 text-emerald-500" />
@@ -234,6 +283,7 @@ export function SeoPolicyTab() {
           </div>
         )}
       </section>
+      )}
     </div>
   );
 }

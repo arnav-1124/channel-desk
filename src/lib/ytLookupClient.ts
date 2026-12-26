@@ -36,6 +36,24 @@ export interface PublicChannelData {
   rssUrl: string;
 }
 
+export interface MonetizationCheckReport {
+  targetType: 'video' | 'channel';
+  name: string;
+  channelName: string;
+  channelId: string;
+  subscriberText: string | null;
+  verdict: string;
+  strongSignals: string[];
+  weakSignals: string[];
+  videosChecked: Array<{
+    id: string;
+    title: string;
+    hasSuperThanks: boolean;
+    hasAdSlots: boolean;
+  }>;
+  honestWarning: string;
+}
+
 export interface DislikeEstimate {
   id: string;
   likes: number;
@@ -44,14 +62,14 @@ export interface DislikeEstimate {
   viewCount: number;
 }
 
-async function webLookup<T>(mode: 'video' | 'channel' | 'suggest' | 'dislike', target: string): Promise<T> {
+async function webLookup<T>(mode: 'video' | 'channel' | 'monetize' | 'suggest' | 'dislike', target: string): Promise<T> {
   const resp = await fetch(`/api/yt-lookup?mode=${encodeURIComponent(mode)}&target=${encodeURIComponent(target)}`);
   const data = (await resp.json().catch(() => ({}))) as Record<string, unknown>;
   if (!resp.ok) {
     throw new Error(
       typeof data.error === 'string'
         ? data.error
-        : 'Live lookup is unavailable in local Vite preview — deploy to Vercel or use the Desktop App.',
+        : 'Live lookup requires the deployed site (Vercel) or the Desktop App.',
     );
   }
   return data as T;
@@ -69,6 +87,13 @@ export async function lookupPublicChannel(handleOrUrl: string): Promise<PublicCh
     return invoke<PublicChannelData>('lookup_public_channel', { channelInput: handleOrUrl });
   }
   return webLookup<PublicChannelData>('channel', handleOrUrl);
+}
+
+export async function lookupMonetizationSignal(videoOrChannel: string): Promise<MonetizationCheckReport> {
+  if (isTauriRuntime()) {
+    return invoke<MonetizationCheckReport>('lookup_monetization_signal', { target: videoOrChannel });
+  }
+  return webLookup<MonetizationCheckReport>('monetize', videoOrChannel);
 }
 
 export async function lookupSearchIdeas(query: string): Promise<string[]> {

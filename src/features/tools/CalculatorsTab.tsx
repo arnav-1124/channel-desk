@@ -4,7 +4,9 @@ import { Select } from '@/components/ui/Select';
 import { Slider } from '@/components/ui/Slider';
 import { RPM_PRESETS, calcEngagementRate, calcRevenueEstimate, calcWatchTimeProgress } from '@/lib/tools';
 
-export function CalculatorsTab() {
+export type CalculatorFocus = 'revenue' | 'watch-time' | 'engagement' | 'all';
+
+export function CalculatorsTab({ focus = 'all' }: { focus?: CalculatorFocus }) {
   const [engViews, setEngViews] = useState(25000);
   const [engLikes, setEngLikes] = useState(1450);
   const [engComments, setEngComments] = useState(185);
@@ -27,8 +29,14 @@ export function CalculatorsTab() {
     : calcRevenueEstimate(revViews, preset.low, preset.mid, preset.high);
   const viewsNeeded4k = avgSec > 0 ? Math.ceil((4000 * 3600) / avgSec) : 0;
 
+  const showAll = focus === 'all';
+  const showEng = showAll || focus === 'engagement';
+  const showRev = showAll || focus === 'revenue';
+  const showWt = showAll || focus === 'watch-time';
+
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 text-xs">
+    <div className={showAll ? 'grid grid-cols-1 lg:grid-cols-2 gap-4 text-xs' : 'max-w-3xl text-xs space-y-4'}>
+      {showEng && (
       <section className="rounded-xl border border-border bg-card p-5 space-y-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
@@ -65,7 +73,9 @@ export function CalculatorsTab() {
           Formula: ({engLikes.toLocaleString()} + {engComments.toLocaleString()}) ÷ {Math.max(1, engViews).toLocaleString()} × 100 = {eng.rate.toFixed(2)}%
         </div>
       </section>
+      )}
 
+      {showRev && (
       <section className="rounded-xl border border-border bg-card p-5 space-y-4">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
@@ -125,8 +135,10 @@ export function CalculatorsTab() {
           Rough estimate only — real earnings vary by viewer country, ad type, and watch time. For your exact numbers, drop your downloaded YouTube Studio report in <strong className="text-foreground">SEO &amp; Reports</strong>.
         </p>
       </section>
+      )}
 
-      <section className="lg:col-span-2 rounded-xl border border-border bg-card p-5 space-y-4">
+      {showWt && (
+      <section className={`${showAll ? 'lg:col-span-2 ' : ''}rounded-xl border border-border bg-card p-5 space-y-4`}>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <Clock className="w-4 h-4 text-amber-500" />
@@ -155,6 +167,7 @@ export function CalculatorsTab() {
           <span>Views needed for 4,000 hrs at {avgSec}s avg: <strong className="text-foreground">{viewsNeeded4k > 0 ? viewsNeeded4k.toLocaleString() : '—'}</strong></span>
         </div>
       </section>
+      )}
     </div>
   );
 }

@@ -1,5 +1,7 @@
 use std::time::Duration;
 use reqwest::blocking::Client;
+pub mod monetize;
+
 use serde::Serialize;
 use serde_json::Value;
 
@@ -235,6 +237,60 @@ pub async fn lookup_public_video(video_url: String) -> Result<PublicVideoData, S
     .map_err(|e| format!("Task interrupted: {e}"))?
 }
 
+#[derive(Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct MonetizationVideoRow {
+    pub id: String,
+    pub title: String,
+    pub has_super_thanks: bool,
+    pub has_ad_slots: bool,
+}
+
+#[derive(Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct MonetizationCheckReport {
+    pub target_type: String,
+    pub name: String,
+    pub channel_name: String,
+    pub channel_id: String,
+    pub subscriber_text: Option<String>,
+    pub verdict: String,
+    pub strong_signals: Vec<String>,
+    pub weak_signals: Vec<String>,
+    pub videos_checked: Vec<MonetizationVideoRow>,
+    pub honest_warning: String,
+}
+
+fn parse_modern_or_legacy_count(html: &str, kind: &str) -> Option<String> {
+    let legacy_marker = if kind == "subscriber" {
+        "\"subscriberCountText\":{\"simpleText\":\""
+    } else {
+        "\"videosCountText\":{\"runs\":[{\"text\":\""
+    };
+    // Search newer pageHeaderViewModel / contentMetadataViewModel {"content":"... subscribers"}
+    let mut rest = html;
+    let needle = "\"content\":\"";
+    let match_word = if kind == "subscriber" { "subscriber" } else { "video" };
+    while let Some(pos) = rest.find(needle) {
+        let after = &rest[pos + needle.len()..];
+        if let Some(end) = after.find('"') {
+            let val = &after[..end];
+            let lower = val.to_lowercase();
+            if val.len() <= 32
+                && lower.contains(match_word)
+                && val.chars().next().map(|c| c.is_ascii_digit()).unwrap_or(false)
+            {
+                return Some(val.to_string());
+            }
+        }
+        rest = &after[1..];
+    }
+    html.find(legacy_marker).and_then(|p| {
+        let s = &html[p + legacy_marker.len()..];
+        s.find('"').map(|e| s[..e].to_string())
+    })
+}
+
 #[tauri::command]
 pub async fn lookup_public_channel(channel_input: String) -> Result<PublicChannelData, String> {
     let url = normalize_channel_url(&channel_input)?;
@@ -287,16 +343,8 @@ pub async fn lookup_public_channel(channel_input: String) -> Result<PublicChanne
             .unwrap_or("")
             .to_string();
 
-        let sub_text = html.find("\"subscriberCountText\":{\"simpleText\":\"")
-            .and_then(|p| {
-                let s = &html[p + 37..];
-                s.find('"').map(|e| s[..e].to_string())
-            });
-        let vid_text = html.find("\"videosCountText\":{\"runs\":[{\"text\":\"")
-            .and_then(|p| {
-                let s = &html[p + 36..];
-                s.find('"').map(|e| s[..e].to_string())
-            });
+    let sub_text = parse_modern_or_legacy_count(&html, "subscriber");
+    let vid_text = parse_modern_or_legacy_count(&html, "video");
 
         Ok(PublicChannelData {
             rss_url: format!("https://www.youtube.com/feeds/videos.xml?channel_id={channel_id}"),

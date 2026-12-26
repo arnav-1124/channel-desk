@@ -33,16 +33,21 @@ export function ToolRenderer({ slug }: { slug: string }) {
     case 'youtube-thumbnail-resizer':
       return <SafeZoneTab />;
     case 'youtube-revenue-calculator':
+      return <CalculatorsTab focus="revenue" />;
     case 'youtube-watch-time-calculator':
+      return <CalculatorsTab focus="watch-time" />;
     case 'youtube-engagement-calculator':
-      return <CalculatorsTab />;
+      return <CalculatorsTab focus="engagement" />;
     case 'youtube-seo-score-checker':
+      return <SeoPolicyTab focus="seo" />;
     case 'youtube-policy-risk-checker':
+      return <SeoPolicyTab focus="policy" />;
     case 'youtube-studio-csv-analyzer':
-      return <SeoPolicyTab />;
+      return <SeoPolicyTab focus="csv" />;
     case 'youtube-timestamp-link-generator':
+      return <UtilitiesTab focus="links" />;
     case 'youtube-apa-citation-generator':
-      return <UtilitiesTab />;
+      return <UtilitiesTab focus="apa" />;
     default:
       return <CalculatorsTab />;
   }

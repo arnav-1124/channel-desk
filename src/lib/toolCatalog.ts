@@ -133,10 +133,15 @@ export const TOOL_CATALOG: ToolDefinition[] = [
     seoTitle: 'YouTube Monetization Checker — Transparent Public Ad Signal | ChannelDesk',
     seoDescription: 'Check whether a public YouTube video shows ad-serving signals, with transparent evidence explained honestly rather than blind guesses.',
     keywords: ['youtube monetization checker', 'is this youtube channel monetized', 'check youtube video ads'],
-    howTo: ['Paste any public YouTube video link.', 'Run the check to inspect public ad-serving metadata markers.', 'Read the exact clue shown — never rely on a black-box Yes/No alone.'],
-    accuracyNote: 'YouTube keeps private Partner status hidden. This tool reports public page clues (like yt_ad / ad-slots markers) and honestly labels them as signals, not official Studio confirmation.',
+    howTo: [
+      'Paste any public YouTube video link, Short link, channel URL, or @channelname.',
+      'For channels, we check the Join/Memberships clue and up to 3 recent public videos from YouTube’s official RSS feed.',
+      'Read Strong YPP Clues (Memberships/Super Thanks) separately from Weak Ad Clues.',
+    ],
+    accuracyNote: 'Important: Since 2021, YouTube can run ads on non-monetized AND demonetized channels under its Right to Monetize policy (keeping 100% of revenue). That is why NO website can prove monetization from ads alone. We separate Strong YPP Clues (Memberships / Super Thanks) from Weak Ad Clues — only YouTube Studio shows official Partner status.',
     faq: [
-      { q: 'Is any public monetization checker 100% official?', a: 'No — only YouTube Studio shows official monetization status. We show the exact public ad clue found so you can judge accurately.' },
+      { q: 'Can YouTube show ads on a demonetized or non-monetized channel?', a: 'Yes — under YouTube’s Terms of Service, YouTube runs ads on non-YPP and demonetized videos while keeping the revenue. Seeing an ad does NOT prove the creator is earning money.' },
+      { q: 'What is the strongest public clue of real monetization?', a: 'Channel Memberships (Join button) and Super Thanks require active YouTube Partner Program enrollment — though many monetized creators leave them turned off.' },
     ],
   },
   {

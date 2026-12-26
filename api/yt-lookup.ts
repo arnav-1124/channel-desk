@@ -6,6 +6,7 @@
  * Supported query params:
  *   - ?mode=video&target=<url-or-11char-id>
  *   - ?mode=channel&target=<@handle-or-channel-url-or-UCid>
+ *   - ?mode=monetize&target=<video-url-OR-@handle-OR-channel-url>
  *   - ?mode=suggest&target=<query>
  *   - ?mode=dislike&target=<url-or-11char-id>
  */
@@ -26,6 +27,7 @@ function normalizeChannelUrl(input: string): string | null {
   try {
     const u = new URL(s.startsWith('http') ? s : `https://${s}`);
     if (!/(^|\.)youtube\.com$/i.test(u.hostname)) return null;
+    if (u.pathname === '/' || u.pathname === '/watch' || u.pathname.startsWith('/shorts/')) return null;
     return `https://www.youtube.com${u.pathname}`;
   } catch {
     return null;
@@ -40,7 +42,7 @@ function extractBalancedJson(html: string, marker: string): Record<string, unkno
   let depth = 0;
   let inStr = false;
   let esc = false;
-  for (let i = start; i < html.length && i < start + 1_800_000; i += 1) {
+  for (let i = start; i < html.length && i < start + 2_200_000; i += 1) {
     const c = html[i];
     if (inStr) {
       if (esc) esc = false;
@@ -72,7 +74,120 @@ function asStr(v: unknown): string {
   return typeof v === 'string' ? v : '';
 }
 
-function sendJson(res: { status(code: number): { setHeader(k: string, v: string): void; json(body: unknown): void }; setHeader(k: string, v: string): void }, code: number, body: unknown, cache = false) {
+function parseChannelCounts(html: string): { subscriberText: string | null; videoCountText: string | null } {
+  const legacySub = html.match(/"subscriberCountText":\{"simpleText":"([^"]+)"/)?.[1] ?? null;
+  const legacyVid = html.match(/"videosCountText":\{"runs":\[\{"text":"([^"]+)"/)?.[1] ?? null;
+  // Newer YouTube pageHeaderViewModel / contentMetadataViewModel format: {"content":"12.3K subscribers"}
+  const modernSub = html.match(/"content":"([\d.,]+\s*[KMB]?\s*subscribers?)"/i)?.[1] ?? null;
+  const modernVid = html.match(/"content":"([\d.,]+\s*[KMB]?\s*videos?)"/i)?.[1] ?? null;
+  const subscriberText = modernSub || legacySub;
+  const videoCountText = modernVid || legacyVid;
+  return { subscriberText, videoCountText };
+}
+
+function parseSubCountApprox(text: string | null): number | null {
+  if (!text) return null;
+  const m = text.match(/([\d.,]+)\s*([KMB])?/i);
+  if (!m) return null;
+  const n = Number(m[1].replace(/,/g, ''));
+  if (!Number.isFinite(n)) return null;
+  const unit = (m[2] ?? '').toUpperCase();
+  if (unit === 'K') return Math.round(n * 1_000);
+  if (unit === 'M') return Math.round(n * 1_000_000);
+  if (unit === 'B') return Math.round(n * 1_000_000_000);
+  return Math.round(n);
+}
+
+function hasChannelMembershipClue(html: string): boolean {
+  return (
+    /"title":"Join"/.test(html) ||
+    /sponsorshipsOfferTeaserRenderer/.test(html) ||
+    /channelMembership/.test(html) ||
+    /\/membership\b/.test(html)
+  );
+}
+
+function analyzeVideoMonetization(html: string, player: Record<string, unknown> | null) {
+  const hasSuperThanks =
+    /thanksButton|superThanks|showOfferEngagementPanel|paidDigitalGoodsRenderer/i.test(html);
+  const hasAdPlacements = html.includes('"adPlacements"');
+  const hasPlayerAds = html.includes('"playerAds"');
+  const hasYtAd = html.includes('"yt_ad"');
+  const hasPaidPromo = Boolean(player?.paidContentOverlay);
+
+  const strongSignals: string[] = [];
+  const weakSignals: string[] = [];
+  if (hasSuperThanks) strongSignals.push('Super Thanks / fan-funding button marker found (requires YPP)');
+  if (hasAdPlacements) weakSignals.push('Public adPlacements block present (YouTube also runs ads on non-monetized & demonetized videos)');
+  if (hasPlayerAds) weakSignals.push('Public playerAds slot present (weak clue — YouTube keeps ad revenue on non-YPP videos)');
+  if (hasYtAd) weakSignals.push('yt_ad parameter present (weak clue — does NOT prove creator earns revenue)');
+  if (hasPaidPromo) weakSignals.push('Paid promotion badge set by creator (brand deal, separate from AdSense YPP)');
+
+  return { hasSuperThanks, hasAdSlots: hasAdPlacements || hasPlayerAds || hasYtAd, strongSignals, weakSignals };
+}
+
+async function fetchRssVideoIds(channelId: string, limit = 3): Promise<string[]> {
+  try {
+    const r = await fetch(`https://www.youtube.com/feeds/videos.xml?channel_id=${channelId}`, {
+      headers: { 'User-Agent': UA },
+    });
+    if (!r.ok) return [];
+    const xml = await r.text();
+    return Array.from(xml.matchAll(/<yt:videoId>([A-Za-z0-9_-]{11})<\/yt:videoId>/g))
+      .map((m) => m[1])
+      .slice(0, limit);
+  } catch {
+    return [];
+  }
+}
+
+async function fetchVideoPage(vid: string) {
+  const r = await fetch(`https://www.youtube.com/watch?v=${vid}&hl=en`, {
+    headers: { 'User-Agent': UA, 'Accept-Language': 'en-US,en;q=0.9' },
+  });
+  if (!r.ok) throw new Error('Could not read YouTube watch page.');
+  const html = await r.text();
+  const player = extractBalancedJson(html, 'ytInitialPlayerResponse = ');
+  return { html, player };
+}
+
+async function fetchChannelPage(url: string) {
+  const r = await fetch(`${url}?hl=en`, {
+    headers: { 'User-Agent': UA, 'Accept-Language': 'en-US,en;q=0.9' },
+  });
+  if (!r.ok) throw new Error('Could not read YouTube channel page.');
+  const html = await r.text();
+  const data = extractBalancedJson(html, 'ytInitialData = ');
+  const meta = asObj(asObj(data?.metadata)?.channelMetadataRenderer);
+  const channelId = asStr(meta?.externalId);
+  if (!channelId) throw new Error('Public channel metadata not found.');
+  const kwRaw = asStr(meta?.keywords);
+  const keywords = kwRaw.match(/"[^"]+"|\S+/g)?.map((k) => k.replace(/^"|"$/g, '')) ?? [];
+  const thumbs = asObj(meta?.avatar)?.thumbnails;
+  const avatarUrl = Array.isArray(thumbs) && thumbs.length > 0 ? asStr(asObj(thumbs[thumbs.length - 1])?.url) : '';
+  const { subscriberText, videoCountText } = parseChannelCounts(html);
+  const hasMembership = hasChannelMembershipClue(html);
+
+  return {
+    channelId,
+    name: asStr(meta?.title),
+    vanityUrl: asStr(meta?.vanityChannelUrl || meta?.channelUrl),
+    description: asStr(meta?.description),
+    keywords,
+    avatarUrl,
+    subscriberText,
+    videoCountText,
+    hasMembership,
+    rssUrl: `https://www.youtube.com/feeds/videos.xml?channel_id=${channelId}`,
+  };
+}
+
+function sendJson(
+  res: { status(code: number): { setHeader(k: string, v: string): void; json(body: unknown): void }; setHeader(k: string, v: string): void },
+  code: number,
+  body: unknown,
+  cache = false,
+) {
   if (cache) res.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=600');
   res.status(code).json(body);
 }
@@ -90,7 +205,7 @@ export default async function handler(
   const target = (rawTarget ?? '').trim();
 
   if (!target) {
-    return sendJson(res, 400, { error: 'Missing target parameter.' });
+    return sendJson(res, 400, { error: 'Paste a YouTube video link, @handle, or channel link first.' });
   }
 
   try {
@@ -107,7 +222,7 @@ export default async function handler(
 
     if (mode === 'dislike') {
       const vid = extractVideoId(target);
-      if (!vid) return sendJson(res, 400, { error: 'Enter a valid YouTube video URL or 11-character ID.' });
+      if (!vid) return sendJson(res, 400, { error: 'Enter a valid YouTube video URL, Short link, or 11-character ID.' });
       const r = await fetch(`https://returnyoutubedislikeapi.com/votes?videoId=${vid}`, { headers: { 'User-Agent': UA } });
       if (!r.ok) return sendJson(res, 502, { error: 'Dislike estimator service returned an error.' });
       const d = (await r.json()) as Record<string, unknown>;
@@ -122,25 +237,13 @@ export default async function handler(
 
     if (mode === 'video') {
       const vid = extractVideoId(target);
-      if (!vid) return sendJson(res, 400, { error: 'Enter a valid YouTube video URL or 11-character ID.' });
-      const r = await fetch(`https://www.youtube.com/watch?v=${vid}&hl=en`, {
-        headers: { 'User-Agent': UA, 'Accept-Language': 'en-US,en;q=0.9' },
-      });
-      if (!r.ok) return sendJson(res, 502, { error: 'Could not read YouTube watch page.' });
-      const html = await r.text();
-      const player = extractBalancedJson(html, 'ytInitialPlayerResponse = ');
+      if (!vid) return sendJson(res, 400, { error: 'Enter a valid YouTube video URL, Short link, or 11-character ID.' });
+      const { html, player } = await fetchVideoPage(vid);
       const vd = asObj(player?.videoDetails);
       const mf = asObj(asObj(player?.microformat)?.playerMicroformatRenderer);
       if (!vd) return sendJson(res, 404, { error: 'Public video data not found (video may be private or removed).' });
 
-      const hasYtAd = html.includes('"yt_ad"') || html.includes('"adPlacements"') || html.includes('"playerAds"');
-      const hasPaidPromo = Boolean(player?.paidContentOverlay);
-      const evidence: string[] = [];
-      if (html.includes('"adPlacements"')) evidence.push('Found public adPlacements block');
-      if (html.includes('"playerAds"')) evidence.push('Found public playerAds marker');
-      if (html.includes('"yt_ad"')) evidence.push('Found yt_ad parameter in watch payload');
-      if (hasPaidPromo) evidence.push('Creator marked video as containing paid promotion');
-
+      const sig = analyzeVideoMonetization(html, player);
       const desc = asStr(vd.shortDescription);
       const hashtags = Array.from(new Set((desc.match(/#[\p{L}\p{N}_]+/gu) ?? []).slice(0, 20)));
       const channelId = asStr(vd.channelId);
@@ -160,9 +263,9 @@ export default async function handler(
         description: desc,
         hashtags,
         monetizationSignal: {
-          detected: hasYtAd,
-          confidence: hasYtAd ? 'Likely (public ad signal found)' : 'Unclear (no public ad slot returned)',
-          evidence,
+          detected: sig.strongSignals.length > 0 || sig.hasAdSlots,
+          confidence: sig.strongSignals.length > 0 ? 'Strong YPP Signal' : sig.hasAdSlots ? 'Weak Ad-Only Signal' : 'Unclear',
+          evidence: [...sig.strongSignals, ...sig.weakSignals],
         },
         thumbnails: [
           { label: 'MaxRes (1280×720)', url: `https://i.ytimg.com/vi/${vid}/maxresdefault.jpg` },
@@ -176,33 +279,107 @@ export default async function handler(
 
     if (mode === 'channel') {
       const url = normalizeChannelUrl(target);
-      if (!url) return sendJson(res, 400, { error: 'Enter a valid YouTube @handle, UC... ID, or channel URL.' });
-      const r = await fetch(`${url}?hl=en`, {
-        headers: { 'User-Agent': UA, 'Accept-Language': 'en-US,en;q=0.9' },
-      });
-      if (!r.ok) return sendJson(res, 502, { error: 'Could not read YouTube channel page.' });
-      const html = await r.text();
-      const data = extractBalancedJson(html, 'ytInitialData = ');
-      const meta = asObj(asObj(data?.metadata)?.channelMetadataRenderer);
-      const id = asStr(meta?.externalId);
-      if (!id) return sendJson(res, 404, { error: 'Public channel metadata not found.' });
-      const kwRaw = asStr(meta?.keywords);
-      const keywords = kwRaw.match(/"[^"]+"|\S+/g)?.map((k) => k.replace(/^"|"$/g, '')) ?? [];
-      const thumbs = asObj(meta?.avatar)?.thumbnails;
-      const avatarUrl = Array.isArray(thumbs) && thumbs.length > 0 ? asStr(asObj(thumbs[thumbs.length - 1])?.url) : '';
-      const subMatch = html.match(/"subscriberCountText":\{"simpleText":"([^"]+)"/);
-      const vidMatch = html.match(/"videosCountText":\{"runs":\[\{"text":"([^"]+)"/);
+      if (!url) return sendJson(res, 400, { error: 'Enter a valid @handle, UC... Channel ID, or channel URL.' });
+      const ch = await fetchChannelPage(url);
+      return sendJson(res, 200, ch, true);
+    }
+
+    if (mode === 'monetize') {
+      const vid = extractVideoId(target);
+      const channelUrl = !vid ? normalizeChannelUrl(target) : null;
+      if (!vid && !channelUrl) {
+        return sendJson(res, 400, { error: 'Paste a YouTube video link, Short link, @handle, or channel link.' });
+      }
+
+      if (vid) {
+        const { html, player } = await fetchVideoPage(vid);
+        const vd = asObj(player?.videoDetails);
+        if (!vd) return sendJson(res, 404, { error: 'Public video data not found.' });
+        const sig = analyzeVideoMonetization(html, player);
+        const channelId = asStr(vd.channelId);
+        let hasMembership = false;
+        let subscriberText: string | null = null;
+        if (channelId) {
+          try {
+            const ch = await fetchChannelPage(`https://www.youtube.com/channel/${channelId}`);
+            hasMembership = ch.hasMembership;
+            subscriberText = ch.subscriberText;
+          } catch { /* optional enrichment */ }
+        }
+        const strongSignals = [...sig.strongSignals];
+        if (hasMembership) strongSignals.unshift('Channel Memberships (Join button) detected — requires YPP');
+        const subApprox = parseSubCountApprox(subscriberText);
+        const verdict =
+          strongSignals.length > 0
+            ? 'Strong YPP Signal'
+            : subApprox !== null && subApprox < 500
+              ? 'Below YPP Threshold'
+              : sig.hasAdSlots
+                ? 'Weak Signal (Ads Only — Cannot Confirm)'
+                : 'Unconfirmed (No Public YPP Clues)';
+        return sendJson(res, 200, {
+          targetType: 'video',
+          name: asStr(vd.title),
+          channelName: asStr(vd.author),
+          channelId,
+          subscriberText,
+          verdict,
+          strongSignals,
+          weakSignals: sig.weakSignals,
+          videosChecked: [{ id: vid, title: asStr(vd.title), hasSuperThanks: sig.hasSuperThanks, hasAdSlots: sig.hasAdSlots }],
+          honestWarning: 'YouTube can run ads on non-monetized and demonetized videos under its Right to Monetize policy. Only YouTube Studio shows official monetization status.',
+        }, true);
+      }
+
+      // Channel input: check Memberships + up to 3 recent public videos from official RSS feed
+      const ch = await fetchChannelPage(channelUrl!);
+      const recentIds = await fetchRssVideoIds(ch.channelId, 3);
+      const strongSignals: string[] = [];
+      const weakSignals: string[] = [];
+      if (ch.hasMembership) strongSignals.push('Channel Memberships (Join button) detected — requires YPP');
+
+      const videosChecked: Array<{ id: string; title: string; hasSuperThanks: boolean; hasAdSlots: boolean }> = [];
+      for (const rv of recentIds) {
+        try {
+          const { html, player } = await fetchVideoPage(rv);
+          const vd = asObj(player?.videoDetails);
+          const sig = analyzeVideoMonetization(html, player);
+          videosChecked.push({
+            id: rv,
+            title: asStr(vd?.title) || rv,
+            hasSuperThanks: sig.hasSuperThanks,
+            hasAdSlots: sig.hasAdSlots,
+          });
+          if (sig.hasSuperThanks && !strongSignals.some((s) => s.includes('Super Thanks'))) {
+            strongSignals.push('Super Thanks / fan-funding detected on recent video (requires YPP)');
+          }
+          if (sig.hasAdSlots && weakSignals.length === 0) {
+            weakSignals.push('Public ad slots detected on recent video(s) — weak clue only, because YouTube also runs ads on non-monetized & demonetized channels');
+          }
+        } catch { /* skip single unavailable video */ }
+      }
+
+      const subApprox = parseSubCountApprox(ch.subscriberText);
+      const verdict =
+        strongSignals.length > 0
+          ? 'Strong YPP Signal'
+          : subApprox !== null && subApprox < 500
+            ? 'Below YPP Threshold'
+            : weakSignals.length > 0
+              ? 'Weak Signal (Ads Only — Cannot Confirm)'
+              : 'Unconfirmed (No Public YPP Clues)';
 
       return sendJson(res, 200, {
-        channelId: id,
-        name: asStr(meta?.title),
-        vanityUrl: asStr(meta?.vanityChannelUrl || meta?.channelUrl),
-        description: asStr(meta?.description),
-        keywords,
-        avatarUrl,
-        subscriberText: subMatch?.[1] ?? null,
-        videoCountText: vidMatch?.[1] ?? null,
-        rssUrl: `https://www.youtube.com/feeds/videos.xml?channel_id=${id}`,
+        targetType: 'channel',
+        name: ch.name,
+        channelName: ch.name,
+        channelId: ch.channelId,
+        subscriberText: ch.subscriberText,
+        verdict,
+        strongSignals,
+        weakSignals,
+        videosChecked,
+        honestWarning: 'YouTube can run ads on non-monetized and demonetized channels and keep 100% of the revenue. Only Memberships/Super Thanks are strong public YPP clues — and only YouTube Studio shows official monetization status.',
       }, true);
     }
 
