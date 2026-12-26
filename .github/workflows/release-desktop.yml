@@ -36,6 +36,6 @@ jobs:
           tagName: v__VERSION__
           releaseName: 'ChannelDesk v__VERSION__'
           releaseBody: 'Download the Windows installer (.exe / .msi) below. SmartScreen may warn once because indie builds are unsigned.'
-          releaseDraft: true
+          releaseDraft: false
           prerelease: false
           args: ${{ matrix.args }}
