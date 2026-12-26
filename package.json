@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "node scripts/check-theme-tokens.mjs && tsc --noEmit && vite build && node scripts/generate-seo-pages.mjs",
+    "build": "node scripts/check-theme-tokens.mjs && vite build && tsc --noEmit && node scripts/generate-seo-pages.mjs",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "test": "node scripts/check-theme-tokens.mjs && vitest run",
