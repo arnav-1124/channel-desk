@@ -10,9 +10,14 @@ import {
   Image as ImageIcon,
   Info,
   Link2,
+  ListOrdered,
+  MessageSquare,
+  MonitorPlay,
+  QrCode,
   Quote,
   Search,
   ShieldCheck,
+  Sparkles,
   Tag,
   ThumbsUp,
 } from 'lucide-react';
@@ -51,6 +56,11 @@ const ICONS: Record<ToolDefinition['iconKey'], typeof Tag> = {
   image: ImageIcon,
   link: Link2,
   quote: Quote,
+  chapters: ListOrdered,
+  clean: Sparkles,
+  qr: QrCode,
+  feed: MonitorPlay,
+  comment: MessageSquare,
 };
 
 export function ToolIcon({ tool, className = 'w-4 h-4' }: { tool: ToolDefinition; className?: string }) {

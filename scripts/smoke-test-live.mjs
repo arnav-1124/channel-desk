@@ -27,6 +27,11 @@ const TOOL_SLUGS = [
   'youtube-thumbnail-resizer',
   'youtube-timestamp-link-generator',
   'youtube-apa-citation-generator',
+  'youtube-chapters-formatter',
+  'youtube-tag-cleaner',
+  'youtube-qr-code-generator',
+  'youtube-feed-mockup',
+  'youtube-comment-generator',
 ];
 
 const MIME = {

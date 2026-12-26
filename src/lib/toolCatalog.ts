@@ -40,7 +40,12 @@ export interface ToolDefinition {
     | 'download'
     | 'image'
     | 'link'
-    | 'quote';
+    | 'quote'
+    | 'chapters'
+    | 'clean'
+    | 'qr'
+    | 'feed'
+    | 'comment';
   iconColor: string;
   featured?: boolean;
   requiresLookup?: boolean;
@@ -352,6 +357,83 @@ export const TOOL_CATALOG: ToolDefinition[] = [
     faq: [
       { q: 'Does it work offline?', a: 'Yes — instant local formatting with zero network calls.' },
     ],
+  },
+  {
+    slug: 'youtube-chapters-formatter',
+    name: 'Chapters Formatter & Validator',
+    shortDesc: 'Sort, dedupe, and validate YouTube video chapters (00:00 start, 3+ chapters, 10s gap).',
+    categories: ['seo', 'links'],
+    sourceBadge: 'Exact Formula',
+    iconKey: 'chapters',
+    iconColor: 'text-sky-500',
+    featured: true,
+    seoTitle: 'YouTube Chapters Generator & Validator — Clean Timestamps Free | ChannelDesk',
+    seoDescription: 'Paste rough timestamps to auto-sort, remove duplicates, and validate YouTube chapter rules (00:00 start, 3+ sections, 10-second spacing) offline.',
+    keywords: ['youtube chapters generator', 'youtube timestamp formatter', 'youtube chapters validator'],
+    howTo: ['Paste one rough timestamp per line.', 'Fix any flagged 00:00 or 10-second spacing warnings.', 'Click Copy Chapters and paste into your description.'],
+    accuracyNote: 'Checks YouTube’s official documented chapter rules locally — zero uploads, instant sorting.',
+    faq: [{ q: 'Why aren’t my chapters showing on YouTube?', a: 'YouTube requires starting at 00:00, at least 3 chapters, ascending order, and at least 10 seconds between each.' }],
+  },
+  {
+    slug: 'youtube-tag-cleaner',
+    name: 'Tag Cleaner & 500-Char Counter',
+    shortDesc: 'Clean messy tag lists, strip #, remove duplicates, and fit YouTube’s exact 500-char limit.',
+    categories: ['seo', 'extractors'],
+    sourceBadge: 'Exact Formula',
+    iconKey: 'clean',
+    iconColor: 'text-violet-500',
+    seoTitle: 'YouTube Tag Cleaner & 500-Character Counter — Dedupe Free | ChannelDesk',
+    seoDescription: 'Remove duplicate YouTube tags, strip # symbols, trim spaces, and see exactly which tags fit inside YouTube’s 500-character limit.',
+    keywords: ['youtube tag cleaner', 'youtube tag counter', 'youtube 500 char tag limit'],
+    howTo: ['Paste comma- or newline-separated tags.', 'Toggle Strip # symbols or Lowercase as needed.', 'Click Copy All to grab only tags that fit in 500 chars.'],
+    accuracyNote: 'Runs 100% locally with exact character counting so YouTube Studio accepts your tag list cleanly.',
+    faq: [{ q: 'Does capitalization matter for YouTube tags?', a: 'No — YouTube treats tags case-insensitively, so duplicates with different casing just waste characters.' }],
+  },
+  {
+    slug: 'youtube-qr-code-generator',
+    name: 'YouTube QR Code Generator',
+    shortDesc: 'Create scannable PNG & SVG QR codes for any channel, video, Short, or subscribe link.',
+    categories: ['links', 'media'],
+    sourceBadge: 'Exact Formula',
+    iconKey: 'qr',
+    iconColor: 'text-cyan-500',
+    featured: true,
+    seoTitle: 'YouTube QR Code Generator — Free PNG & SVG Download | ChannelDesk',
+    seoDescription: 'Generate crisp, watermark-free PNG and SVG QR codes for any YouTube channel, video, or Short link instantly in your browser with custom colors.',
+    keywords: ['youtube qr code generator', 'qr code for youtube channel', 'free youtube qr svg'],
+    howTo: ['Paste any YouTube channel, video, or Short URL.', 'Adjust export size, border, and colors.', 'Download high-res PNG or lossless SVG.'],
+    accuracyNote: 'Generated locally with ISO-standard QR encoding (Error Correction M) — scans cleanly on any phone.',
+    faq: [{ q: 'Do these QR codes expire?', a: 'Never — they encode your YouTube URL directly with zero redirect trackers.' }],
+  },
+  {
+    slug: 'youtube-feed-mockup',
+    name: 'Title & Thumbnail Feed Preview',
+    shortDesc: 'Preview how your title and thumbnail look on Desktop and Mobile before publishing.',
+    categories: ['media', 'seo'],
+    sourceBadge: 'Exact Formula',
+    iconKey: 'feed',
+    iconColor: 'text-rose-500',
+    seoTitle: 'YouTube Thumbnail & Title Preview Tool — Desktop & Mobile Mockup | ChannelDesk',
+    seoDescription: 'Upload your thumbnail and test title truncation in a realistic YouTube Desktop or Mobile feed card locally before you publish.',
+    keywords: ['youtube thumbnail preview', 'youtube title tester', 'youtube feed mockup'],
+    howTo: ['Upload a draft 16:9 thumbnail image.', 'Type your video title, channel name, and duration.', 'Toggle Desktop and Mobile to check truncation.'],
+    accuracyNote: 'Runs 100% locally in your browser — draft thumbnails are never uploaded anywhere.',
+    faq: [{ q: 'What title length avoids cutting off on mobile?', a: 'Keep your main hook inside the first 55–60 characters so mobile feeds display it cleanly.' }],
+  },
+  {
+    slug: 'youtube-comment-generator',
+    name: 'YouTube Comment Mockup Maker',
+    shortDesc: 'Build clean PNG comment cards for tutorials, edits, and thumbnail mockups locally.',
+    categories: ['media'],
+    sourceBadge: 'Exact Formula',
+    iconKey: 'comment',
+    iconColor: 'text-sky-500',
+    seoTitle: 'YouTube Comment Generator — Free PNG Mockup Creator | ChannelDesk',
+    seoDescription: 'Design crisp YouTube-style comment mockup PNGs with custom avatar, handle, likes, verified badge, and creator heart — zero watermarks.',
+    keywords: ['youtube comment generator', 'fake youtube comment mockup', 'youtube comment png maker'],
+    howTo: ['Enter the handle, text, likes, and optional avatar image.', 'Toggle verified badge or creator heart.', 'Click Export PNG for a clean watermark-free image.'],
+    accuracyNote: 'Mockup tool for tutorials, thumbnails, and video edits only — clearly never a real YouTube screenshot.',
+    faq: [{ q: 'Does it add a watermark?', a: 'No — exported PNGs are completely clean and stay 100% private on your device.' }],
   },
 ];
 

@@ -1,10 +1,14 @@
 import { CalculatorsTab } from './CalculatorsTab';
+import { ChaptersFormatterTool } from './ChaptersFormatterTool';
+import { CommentGeneratorTool } from './CommentGeneratorTool';
+import { FeedMockupTool } from './FeedMockupTool';
 import {
   ChannelIdFinderTool,
   MonetizationSignalTool,
   TagExtractorTool,
   VideoDataViewerTool,
 } from './LiveLookupTools';
+import { QrCodeTool } from './QrCodeTool';
 import {
   DislikeRatioTool,
   SearchIdeasTool,
@@ -12,6 +16,7 @@ import {
 } from './ResearchTab';
 import { SafeZoneTab } from './SafeZoneTab';
 import { SeoPolicyTab } from './SeoPolicyTab';
+import { TagCleanerTool } from './TagCleanerTool';
 import { UtilitiesTab } from './UtilitiesTab';
 
 export function ToolRenderer({ slug }: { slug: string }) {
@@ -48,6 +53,16 @@ export function ToolRenderer({ slug }: { slug: string }) {
       return <UtilitiesTab focus="links" />;
     case 'youtube-apa-citation-generator':
       return <UtilitiesTab focus="apa" />;
+    case 'youtube-chapters-formatter':
+      return <ChaptersFormatterTool />;
+    case 'youtube-tag-cleaner':
+      return <TagCleanerTool />;
+    case 'youtube-qr-code-generator':
+      return <QrCodeTool />;
+    case 'youtube-feed-mockup':
+      return <FeedMockupTool />;
+    case 'youtube-comment-generator':
+      return <CommentGeneratorTool />;
     default:
       return <CalculatorsTab />;
   }
