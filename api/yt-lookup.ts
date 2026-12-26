@@ -322,19 +322,20 @@ export default async function handler(
         );
       }
 
+      const hadLongForm = longIds.length > 0;
       const subApprox = parseSubCountApprox(ch.subscriberText);
       const verdict =
         strongSignals.length > 0
           ? 'Monetized (Confirmed YPP Features)'
           : subApprox !== null && subApprox < 500
             ? 'Not Monetized (Below 500 Subscribers)'
-            : readableCount === 0
+            : readableCount === 0 || (hadLongForm && longReadable === 0 && totalAdCount === 0)
               ? 'Could Not Read Video Data (Use Desktop App)'
               : totalAdCount >= 2 || (longReadable > 0 && longAdCount / longReadable >= 0.5)
                 ? 'Likely Monetized (Active Ad Signals)'
                 : totalAdCount === 1
                   ? 'Mixed Signals (1 Item Has Ads)'
-                  : longReadable === 0
+                  : !hadLongForm && longReadable === 0
                     ? 'Unclear (Shorts-Only Channel)'
                     : 'Likely Not Monetized (No Ad Signals)';
 
@@ -349,9 +350,9 @@ export default async function handler(
         weakSignals,
         videosChecked,
         honestWarning:
-          readableCount === 0
-            ? 'YouTube withheld video player data from this cloud server IP (so we refuse to guess Not Monetized). Open the ChannelDesk Desktop App to check directly from your own IP.'
-            : longReadable === 0 && totalAdCount === 0
+          readableCount === 0 || (hadLongForm && longReadable === 0 && totalAdCount === 0)
+            ? 'YouTube withheld long-form player data from this cloud server IP (so we refuse to guess Not Monetized). Open the ChannelDesk Desktop App to check directly from your own IP.'
+            : !hadLongForm && longReadable === 0 && totalAdCount === 0
               ? 'Shorts rarely expose public yt_ad=1 or adPlacements markers, so a Shorts-only channel with no Join/Super Thanks button cannot be ruled out publicly.'
               : 'Note: Under YouTube’s Right to Monetize policy, YouTube can occasionally run ads on non-monetized or demonetized videos. Only YouTube Studio shows official Partner status.',
       }, true);

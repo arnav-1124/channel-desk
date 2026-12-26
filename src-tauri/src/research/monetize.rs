@@ -241,6 +241,7 @@ pub async fn lookup_monetization_signal(target: String) -> Result<MonetizationCh
                 if let Ok(xml) = rss_resp.text() { long_ids = parse_rss_ids(&xml, 5); }
             }
         }
+        let had_long_form = !long_ids.is_empty();
         let mut targets: Vec<(String, &str)> = long_ids.into_iter().map(|id| (id, "video")).collect();
         for sid in short_ids {
             if !targets.iter().any(|(x, _)| x == &sid) { targets.push((sid, "short")); }
@@ -279,19 +280,19 @@ pub async fn lookup_monetization_signal(target: String) -> Result<MonetizationCh
             "Monetized (Confirmed YPP Features)"
         } else if sub_approx.map(|n| n < 500).unwrap_or(false) {
             "Not Monetized (Below 500 Subscribers)"
-        } else if readable == 0 {
+        } else if readable == 0 || (had_long_form && long_readable == 0 && total_ad_count == 0) {
             "Could Not Read Video Data"
         } else if total_ad_count >= 2 || (long_readable > 0 && long_ad_count * 2 >= long_readable) {
             "Likely Monetized (Active Ad Signals)"
         } else if total_ad_count == 1 {
             "Mixed Signals (1 Item Has Ads)"
-        } else if long_readable == 0 {
+        } else if !had_long_form && long_readable == 0 {
             "Unclear (Shorts-Only Channel)"
         } else {
             "Likely Not Monetized (No Ad Signals)"
         }.to_string();
 
-        let warning = if long_readable == 0 && total_ad_count == 0 && readable > 0 {
+        let warning = if !had_long_form && long_readable == 0 && total_ad_count == 0 && readable > 0 {
             "Shorts rarely expose public yt_ad=1 or adPlacements markers, so a Shorts-only channel without Join/Super Thanks cannot be ruled out publicly."
         } else {
             HONEST_WARNING
