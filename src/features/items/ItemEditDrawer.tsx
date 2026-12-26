@@ -7,6 +7,7 @@ import {
   ArchiveRestore,
   FolderOpen,
   Maximize2,
+  Pencil,
   Trash2,
   Upload,
   X,
@@ -65,6 +66,8 @@ export function ItemEditDrawer({
   const [width, setWidth] = useState<number>(readWidth);
   const [resizing, setResizing] = useState(false);
   const [confirmTrash, setConfirmTrash] = useState(false);
+  const [showRename, setShowRename] = useState(false);
+  const [renameTitle, setRenameTitle] = useState('');
   const [busyFile, setBusyFile] = useState(false);
   const startXRef = useRef(0);
   const startWRef = useRef(width);
@@ -167,11 +170,35 @@ export function ItemEditDrawer({
     }
   };
 
+  const handleRename = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!renameTitle.trim()) return;
+    if (!isTauriRuntime()) {
+      notify('Renaming folders requires the Desktop App.');
+      return;
+    }
+    try {
+      await invoke('rename_item_folder', {
+        rootPath: scan.rootPath,
+        channelSlug: item.channelSlug,
+        kind: item.kind,
+        oldSlug: item.slug,
+        newTitle: renameTitle.trim(),
+      });
+      setShowRename(false);
+      onClose();
+      await rescan(true);
+      notify(`Renamed to "${renameTitle.trim()}"`);
+    } catch (err) {
+      notify(typeof err === 'string' ? err : err instanceof Error ? err.message : 'Could not rename item');
+    }
+  };
+
   return (
-    <div className="fixed inset-0 z-[60] flex justify-end">
+    <div className="fixed inset-0 z-40 flex justify-end">
       {/* Backdrop */}
       <div
-        className="absolute inset-0 bg-black/55 backdrop-blur-[1px]"
+        className="absolute inset-0 bg-black/50"
         onClick={onClose}
         aria-hidden="true"
       />
@@ -181,34 +208,36 @@ export function ItemEditDrawer({
         role="dialog"
         aria-label={`Edit ${item.meta.title || item.slug}`}
         style={{ width: Math.min(width, typeof window !== 'undefined' ? window.innerWidth - 36 : width) }}
-        className="relative h-full bg-[#0d0d10] border-l border-white/[0.12] shadow-[-24px_0_60px_rgba(0,0,0,0.8)] flex flex-col max-w-full"
+        className="relative h-full bg-card border-l border-border shadow-2xl flex flex-col max-w-full"
       >
         {/* Left Drag-to-Resize Handle */}
-        <div
-          role="separator"
-          aria-orientation="vertical"
-          aria-label="Resize edit panel"
-          onPointerDown={startResize}
-          onDoubleClick={() => setWidth(DEFAULT_WIDTH)}
-          className="absolute top-0 -left-[4px] w-[8px] h-full cursor-col-resize z-30 group"
-        >
-          <div className={`mx-auto w-[2px] h-full transition-colors ${resizing ? 'bg-sky-400/80' : 'bg-transparent group-hover:bg-white/30'}`} />
-        </div>
+        <Tooltip content="Drag to resize · Double-click to reset" side="left">
+          <div
+            role="separator"
+            aria-orientation="vertical"
+            aria-label="Resize edit panel"
+            onPointerDown={startResize}
+            onDoubleClick={() => setWidth(DEFAULT_WIDTH)}
+            className="absolute top-0 -left-[4px] w-[8px] h-full cursor-col-resize z-30 group"
+          >
+            <div className={`mx-auto w-[2px] h-full transition-colors ${resizing ? 'bg-foreground/60' : 'bg-transparent group-hover:bg-foreground/30'}`} />
+          </div>
+        </Tooltip>
 
         {/* Sticky Header */}
-        <header className="shrink-0 px-5 pt-4 pb-0 border-b border-white/[0.08] bg-[#0d0d10] space-y-3">
+        <header className="shrink-0 px-5 pt-4 pb-0 border-b border-border bg-card space-y-3">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0 space-y-1">
               <div className="flex items-center gap-2 flex-wrap">
                 <KindBadge kind={item.kind} />
                 <span className="text-[11px] text-ink-muted truncate">{channel?.name ?? item.channelSlug}</span>
                 {item.meta.archived && (
-                  <span className="px-1.5 py-px rounded bg-amber-500/15 border border-amber-500/30 text-[10px] text-amber-200">
+                  <span className="px-1.5 py-px rounded bg-amber-500/15 border border-amber-500/30 text-[10px] text-amber-700 dark:text-amber-300">
                     Archived
                   </span>
                 )}
               </div>
-              <h2 className="text-base font-semibold text-white truncate">
+              <h2 className="text-base font-semibold text-foreground truncate">
                 {item.meta.title || item.slug}
               </h2>
             </div>
@@ -220,9 +249,9 @@ export function ItemEditDrawer({
                   disabled={busyFile}
                   onClick={() => void handleAttachFile()}
                   aria-label="Add file to item"
-                  className="h-7 px-2 rounded-md border border-white/[0.1] bg-elevated hover:bg-white/[0.08] text-[11px] text-ink-primary inline-flex items-center gap-1 cursor-pointer disabled:opacity-40"
+                  className="h-7 px-2 rounded-md border border-border bg-secondary hover:bg-accent text-[11px] text-foreground inline-flex items-center gap-1 cursor-pointer disabled:opacity-40"
                 >
-                  <Upload className="w-3 h-3" /> Add File
+                  <Upload className="w-3 h-3 text-sky-500" /> Add File
                 </button>
               </Tooltip>
 
@@ -231,9 +260,9 @@ export function ItemEditDrawer({
                   type="button"
                   aria-label="Open folder"
                   onClick={() => void tauriStorageAdapter.revealFolder(item.folderPath).catch(() => notify('Could not open folder'))}
-                  className="w-7 h-7 rounded-md text-ink-secondary hover:text-white hover:bg-white/[0.07] flex items-center justify-center cursor-pointer"
+                  className="w-7 h-7 rounded-md text-muted-foreground hover:text-foreground hover:bg-accent flex items-center justify-center cursor-pointer"
                 >
-                  <FolderOpen className="w-3.5 h-3.5" />
+                  <FolderOpen className="w-3.5 h-3.5 text-amber-500" />
                 </button>
               </Tooltip>
 
@@ -242,9 +271,23 @@ export function ItemEditDrawer({
                   type="button"
                   aria-label={item.meta.archived ? 'Restore item' : 'Archive item'}
                   onClick={() => void handleToggleArchive()}
-                  className="w-7 h-7 rounded-md text-ink-secondary hover:text-white hover:bg-white/[0.07] flex items-center justify-center cursor-pointer"
+                  className="w-7 h-7 rounded-md text-muted-foreground hover:text-foreground hover:bg-accent flex items-center justify-center cursor-pointer"
                 >
-                  {item.meta.archived ? <ArchiveRestore className="w-3.5 h-3.5" /> : <Archive className="w-3.5 h-3.5" />}
+                  {item.meta.archived ? <ArchiveRestore className="w-3.5 h-3.5 text-emerald-500" /> : <Archive className="w-3.5 h-3.5 text-violet-500" />}
+                </button>
+              </Tooltip>
+
+              <Tooltip content="Rename item & folder" side="bottom">
+                <button
+                  type="button"
+                  aria-label="Rename item"
+                  onClick={() => {
+                    setRenameTitle(item.meta.title || item.slug);
+                    setShowRename(true);
+                  }}
+                  className="w-7 h-7 rounded-md text-muted-foreground hover:text-foreground hover:bg-accent flex items-center justify-center cursor-pointer"
+                >
+                  <Pencil className="w-3.5 h-3.5 text-sky-500" />
                 </button>
               </Tooltip>
 
@@ -253,7 +296,7 @@ export function ItemEditDrawer({
                   type="button"
                   aria-label="Delete item"
                   onClick={() => setConfirmTrash(true)}
-                  className="w-7 h-7 rounded-md text-ink-secondary hover:text-red-300 hover:bg-red-500/10 flex items-center justify-center cursor-pointer"
+                  className="w-7 h-7 rounded-md text-rose-500 hover:bg-rose-500/10 flex items-center justify-center cursor-pointer"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                 </button>
@@ -264,9 +307,9 @@ export function ItemEditDrawer({
                   to="/items/$channelSlug/$kind/$itemSlug"
                   params={{ channelSlug: item.channelSlug, kind: item.kind, itemSlug: item.slug }}
                   aria-label="Open full page"
-                  className="w-7 h-7 rounded-md text-ink-secondary hover:text-white hover:bg-white/[0.07] flex items-center justify-center"
+                  className="w-7 h-7 rounded-md text-muted-foreground hover:text-foreground hover:bg-accent flex items-center justify-center"
                 >
-                  <Maximize2 className="w-3.5 h-3.5" />
+                  <Maximize2 className="w-3.5 h-3.5 text-cyan-500" />
                 </Link>
               </Tooltip>
 
@@ -275,7 +318,7 @@ export function ItemEditDrawer({
                   type="button"
                   onClick={onClose}
                   aria-label="Close edit panel"
-                  className="w-7 h-7 rounded-md text-ink-secondary hover:text-white hover:bg-white/[0.1] flex items-center justify-center cursor-pointer ml-1"
+                  className="w-7 h-7 rounded-md text-muted-foreground hover:text-foreground hover:bg-accent flex items-center justify-center cursor-pointer ml-1"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -291,13 +334,13 @@ export function ItemEditDrawer({
                 onClick={() => setTab(t.id)}
                 className={`px-2.5 py-2 text-[11.5px] border-b-2 transition-colors cursor-pointer ${
                   tab === t.id
-                    ? 'border-white text-white font-medium'
-                    : 'border-transparent text-ink-muted hover:text-ink-primary'
+                    ? 'border-foreground text-foreground font-medium'
+                    : 'border-transparent text-muted-foreground hover:text-foreground'
                 }`}
               >
                 {t.label}
                 {t.id === 'review' && item.unresolvedNotes > 0 && (
-                  <span className="ml-1.5 px-1.5 py-px rounded-full bg-amber-500/20 text-amber-200 text-[9.5px]">
+                  <span className="ml-1.5 px-1.5 py-px rounded-full bg-amber-500/20 text-amber-700 dark:text-amber-300 text-[9.5px]">
                     {item.unresolvedNotes}
                   </span>
                 )}
@@ -327,18 +370,53 @@ export function ItemEditDrawer({
           <button
             type="button"
             onClick={() => setConfirmTrash(false)}
-            className="h-8 px-3 rounded-md border border-white/[0.12] bg-elevated hover:bg-white/[0.08] cursor-pointer"
+            className="h-8 px-3 rounded-md border border-border bg-secondary hover:bg-accent cursor-pointer"
           >
             Cancel
           </button>
           <button
             type="button"
             onClick={() => void handleConfirmTrash()}
-            className="h-8 px-3.5 rounded-md bg-red-500/90 hover:bg-red-500 text-white font-medium cursor-pointer"
+            className="h-8 px-3.5 rounded-md bg-destructive hover:opacity-90 text-destructive-foreground font-medium cursor-pointer"
           >
             Move to Recycle
           </button>
         </div>
+      </Dialog>
+
+      <Dialog
+        open={showRename}
+        onOpenChange={setShowRename}
+        title="Rename Item & Folder"
+        description="Updates both the display title and its folder name cleanly on disk."
+      >
+        <form onSubmit={(e) => void handleRename(e)} className="space-y-4 text-xs">
+          <label className="block space-y-1">
+            <span className="text-[11px] font-medium text-muted-foreground">New Title</span>
+            <input
+              autoFocus
+              value={renameTitle}
+              onChange={(e) => setRenameTitle(e.target.value)}
+              className="w-full h-9 px-3 rounded-md bg-background border border-input text-foreground"
+            />
+          </label>
+          <div className="flex justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => setShowRename(false)}
+              className="h-8 px-3 rounded-md border border-border bg-secondary hover:bg-accent cursor-pointer"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={!renameTitle.trim()}
+              className="h-8 px-3.5 rounded-md bg-primary text-primary-foreground font-medium hover:opacity-90 cursor-pointer disabled:opacity-40"
+            >
+              Rename
+            </button>
+          </div>
+        </form>
       </Dialog>
     </div>
   );

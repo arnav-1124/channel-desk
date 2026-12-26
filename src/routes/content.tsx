@@ -135,16 +135,16 @@ function ContentPipelinePage() {
         <div className="flex flex-wrap items-center gap-2">
           {scan && (
             <>
-              <button type="button" disabled={busy} onClick={() => setShowNewChannel(true)} className="h-8 px-3 rounded-md border border-white/[0.1] bg-elevated text-xs hover:bg-white/[0.08] inline-flex items-center gap-1.5 cursor-pointer">
-                <Plus className="w-3.5 h-3.5" /> Channel
+              <button type="button" disabled={busy} onClick={() => setShowNewChannel(true)} className="h-8 px-3 rounded-md border border-border bg-card text-xs text-foreground hover:bg-accent inline-flex items-center gap-1.5 cursor-pointer">
+                <Plus className="w-3.5 h-3.5 text-rose-500" /> Channel
               </button>
               {scan.channels.length > 0 && (
-                <button type="button" disabled={busy} onClick={() => setShowNewItem(true)} className="h-8 px-3.5 rounded-md bg-white text-black text-xs font-medium hover:bg-white/90 inline-flex items-center gap-1.5 cursor-pointer">
+                <button type="button" disabled={busy} onClick={() => setShowNewItem(true)} className="h-8 px-3.5 rounded-md bg-primary text-primary-foreground text-xs font-medium hover:opacity-90 inline-flex items-center gap-1.5 cursor-pointer">
                   <Plus className="w-3.5 h-3.5" /> New Content
                 </button>
               )}
-              <button type="button" disabled={busy} onClick={() => void rescan()} className="h-8 px-3 rounded-md border border-white/[0.1] bg-elevated text-xs hover:bg-white/[0.08] inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-40">
-                <RefreshCw className={`w-3.5 h-3.5 ${busy ? 'animate-spin' : ''}`} /> Refresh
+              <button type="button" disabled={busy} onClick={() => void rescan()} className="h-8 px-3 rounded-md border border-border bg-card text-xs text-foreground hover:bg-accent inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-40">
+                <RefreshCw className={`w-3.5 h-3.5 text-cyan-500 ${busy ? 'animate-spin' : ''}`} /> Refresh
               </button>
             </>
           )}
@@ -159,15 +159,15 @@ function ContentPipelinePage() {
       )}
 
       {!scan || scan.channels.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-white/[0.1] bg-surface p-10 text-center text-xs text-ink-muted">
+        <div className="rounded-xl border border-dashed border-border bg-card p-10 text-center text-xs text-muted-foreground">
           Connect a folder and create or import a channel first.
         </div>
       ) : (
         <>
           {filtered.length > 0 && (
-            <div className="rounded-lg border border-white/[0.08] bg-surface px-4 py-2.5 flex items-center gap-3 text-[11px]">
-              <span className="text-ink-muted shrink-0">Progress</span>
-              <div className="flex-1 h-2 rounded-full bg-canvas overflow-hidden flex gap-px">
+            <div className="rounded-lg border border-border bg-card px-4 py-2.5 flex items-center gap-3 text-[11px]">
+              <span className="text-muted-foreground shrink-0">Progress</span>
+              <div className="flex-1 h-2 rounded-full bg-secondary overflow-hidden flex gap-px">
                 {STATUS_ORDER.map((s) => {
                   const n = filtered.filter((i) => i.meta.status === s).length;
                   if (n === 0) return null;
@@ -184,26 +184,26 @@ function ContentPipelinePage() {
 
           <div className="flex flex-wrap items-center gap-2">
             <div className="relative flex-1 min-w-[200px] max-w-xs">
-              <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-ink-muted" />
-              <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search title, folder, or tag..." className="w-full h-8 pl-8 pr-3 rounded-md bg-surface border border-white/[0.1] text-xs focus:outline-none focus:border-white/30" />
+              <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-sky-500" />
+              <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search title, folder, or tag..." className="w-full h-8 pl-8 pr-3 rounded-md bg-card border border-input text-foreground text-xs focus:outline-none focus:border-ring" />
             </div>
             <Select ariaLabel="Filter by channel" value={channelFilter} onValueChange={setChannelFilter} options={[{ value: 'all', label: 'All My Channels' }, ...scan.channels.map((c) => ({ value: c.slug, label: c.name }))]} />
             <Select ariaLabel="Filter by format" value={kindFilter} onValueChange={(v) => setKindFilter(v as 'all' | ContentKind)} options={[{ value: 'all', label: 'All Formats' }, { value: 'video', label: 'Videos' }, { value: 'short', label: 'Shorts' }, { value: 'post', label: 'Posts' }]} />
             <Tooltip content="Include items you previously archived" side="bottom">
-              <label className="inline-flex items-center gap-2 px-2 text-xs text-ink-secondary cursor-pointer">
+              <label className="inline-flex items-center gap-2 px-2 text-xs text-muted-foreground cursor-pointer">
                 <Switch checked={showArchived} onCheckedChange={setShowArchived} ariaLabel="Show archived items" />
                 <span>Show Archived</span>
               </label>
             </Tooltip>
-            <div className="ml-auto inline-flex rounded-md border border-white/[0.1] bg-surface p-0.5">
+            <div className="ml-auto inline-flex rounded-md border border-border bg-card p-0.5">
               {([
-                ['kanban', Columns3, 'Board', 'Kanban view', 'Drag cards between stages or reorder inside a column'],
-                ['list', List, 'List', 'List view', 'Compact table with checkboxes for bulk stage updates'],
-                ['calendar', CalendarDays, 'Calendar', 'Calendar view', 'Monthly view of uploaded and scheduled dates'],
-              ] as const).map(([id, Icon, label, aria, tip]) => (
+                ['kanban', Columns3, 'Board', 'Kanban view', 'Drag cards between stages or reorder inside a column', 'text-violet-500'],
+                ['list', List, 'List', 'List view', 'Compact table with checkboxes for bulk stage updates', 'text-sky-500'],
+                ['calendar', CalendarDays, 'Calendar', 'Calendar view', 'Monthly view of uploaded and scheduled dates', 'text-amber-500'],
+              ] as const).map(([id, Icon, label, aria, tip, color]) => (
                 <Tooltip key={id} content={tip} side="bottom">
-                  <button type="button" aria-label={aria} onClick={() => setViewMode(id)} className={`h-7 px-2.5 rounded text-xs inline-flex items-center gap-1 cursor-pointer ${viewMode === id ? 'bg-white/[0.12] text-white' : 'text-ink-muted hover:text-white'}`}>
-                    <Icon className="w-3.5 h-3.5" /> {label}
+                  <button type="button" aria-label={aria} onClick={() => setViewMode(id)} className={`h-7 px-2.5 rounded text-xs inline-flex items-center gap-1 cursor-pointer ${viewMode === id ? 'bg-accent text-accent-foreground font-medium' : 'text-muted-foreground hover:text-foreground'}`}>
+                    <Icon className={`w-3.5 h-3.5 ${color}`} /> {label}
                   </button>
                 </Tooltip>
               ))}
@@ -248,7 +248,7 @@ function ContentPipelinePage() {
                     key={status}
                     data-status-col={status}
                     className={`rounded-xl border p-2.5 space-y-2.5 flex flex-col max-h-[420px] transition-colors ${
-                      showHighlight ? 'border-emerald-400/70 bg-emerald-500/8' : 'border-white/[0.08] bg-surface'
+                      showHighlight ? 'border-emerald-500/70 bg-emerald-500/10' : 'border-border bg-secondary/50'
                     }`}
                   >
                     <div className="px-1 flex items-center justify-between text-[11px] shrink-0">
@@ -268,18 +268,18 @@ function ContentPipelinePage() {
           {viewMode === 'list' && (
             <div className="space-y-2.5">
               {selectedItems.length > 0 && (
-                <div className="rounded-lg border border-white/[0.14] bg-elevated px-3.5 py-2 flex flex-wrap items-center gap-3 text-xs">
-                  <span className="font-medium text-white">{selectedItems.length} selected</span>
+                <div className="rounded-lg border border-border bg-secondary px-3.5 py-2 flex flex-wrap items-center gap-3 text-xs">
+                  <span className="font-medium text-foreground">{selectedItems.length} selected</span>
                   <Select compact ariaLabel="Bulk status" value={bulkStatus} onValueChange={(v) => setBulkStatus(v as ContentStatus)} options={STATUS_ORDER.map((s) => ({ value: s, label: STATUS_LABELS[s] }))} />
-                  <button type="button" disabled={busy} onClick={() => void bulkSetStatus(selectedItems, bulkStatus).then(() => setSelectedKeys([]))} className="h-6 px-2.5 rounded bg-white text-black font-medium text-[11px] cursor-pointer">
+                  <button type="button" disabled={busy} onClick={() => void bulkSetStatus(selectedItems, bulkStatus).then(() => setSelectedKeys([]))} className="h-6 px-2.5 rounded bg-primary text-primary-foreground font-medium text-[11px] cursor-pointer">
                     Apply Stage
                   </button>
-                  <button type="button" onClick={() => setSelectedKeys([])} className="ml-auto text-ink-muted hover:text-white cursor-pointer">Clear</button>
+                  <button type="button" onClick={() => setSelectedKeys([])} className="ml-auto text-muted-foreground hover:text-foreground cursor-pointer">Clear</button>
                 </div>
               )}
-              <div className="rounded-xl border border-white/[0.08] bg-surface overflow-x-auto">
+              <div className="rounded-xl border border-border bg-card overflow-x-auto">
                 <table className="w-full text-xs text-left">
-                  <thead className="border-b border-white/[0.08] text-[10.5px] uppercase tracking-wider text-ink-muted">
+                  <thead className="border-b border-border text-[10.5px] uppercase tracking-wider text-muted-foreground bg-muted/40">
                     <tr>
                       <th className="py-2.5 px-3 w-9">
                         <Checkbox checked={allSelected} indeterminate={someSelected} ariaLabel="Select all items" onCheckedChange={(checked) => setSelectedKeys(checked ? filtered.map(itemKey) : [])} />
@@ -292,17 +292,17 @@ function ContentPipelinePage() {
                       <th className="py-2.5 px-3">Checks</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-white/[0.06]">
+                  <tbody className="divide-y divide-border">
                     {filtered.map((it) => {
                       const k = itemKey(it);
                       const checked = selectedKeys.includes(k);
                       return (
-                        <tr key={k} className={`transition-colors ${checked ? 'bg-white/[0.04]' : 'hover:bg-white/[0.025]'}`}>
+                        <tr key={k} className={`transition-colors ${checked ? 'bg-accent/60' : 'hover:bg-accent/35'}`}>
                           <td className="py-2.5 px-3">
                             <Checkbox checked={checked} ariaLabel={`Select ${it.meta.title || it.slug}`} onCheckedChange={(c) => setSelectedKeys((prev) => c ? [...prev, k] : prev.filter((x) => x !== k))} />
                           </td>
                           <td className="py-2.5 px-3 font-medium">
-                            <button type="button" onClick={() => handleOpenItem(it)} className="text-left hover:underline text-white cursor-pointer">
+                            <button type="button" onClick={() => handleOpenItem(it)} className="text-left hover:underline text-foreground cursor-pointer">
                               {it.meta.title || it.slug}
                             </button>
                           </td>

@@ -1,13 +1,124 @@
 @import "tailwindcss";
 
-@theme {
-  --color-canvas: #0a0a0b;
-  --color-surface: #111113;
-  --color-elevated: #17171a;
-  --color-border-subtle: rgb(255 255 255 / 0.08);
-  --color-ink-primary: #ededef;
-  --color-ink-secondary: #a1a1aa;
-  --color-ink-muted: #71717a;
+/*
+ * tweakcn / shadcn-compatible Tailwind v4 theme contract.
+ * Zero gradients by design (flat crisp desktop hierarchy).
+ * Runtime Theme Studio (`/theme`) updates these CSS variables directly on `:root`.
+ */
+
+:root {
+  --background: oklch(0.985 0 0);
+  --foreground: oklch(0.145 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+  --primary: oklch(0.205 0 0);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.955 0 0);
+  --secondary-foreground: oklch(0.205 0 0);
+  --muted: oklch(0.955 0 0);
+  --muted-foreground: oklch(0.46 0 0);
+  --accent: oklch(0.945 0 0);
+  --accent-foreground: oklch(0.205 0 0);
+  --destructive: oklch(0.577 0.215 27.3);
+  --destructive-foreground: oklch(0.985 0 0);
+  --border: oklch(0.89 0 0);
+  --input: oklch(0.89 0 0);
+  --ring: oklch(0.55 0 0);
+  --chart-1: oklch(0.24 0 0);
+  --chart-2: oklch(0.42 0 0);
+  --chart-3: oklch(0.56 0 0);
+  --chart-4: oklch(0.68 0 0);
+  --chart-5: oklch(0.80 0 0);
+  --sidebar: oklch(0.968 0 0);
+  --sidebar-foreground: oklch(0.205 0 0);
+  --sidebar-border: oklch(0.89 0 0);
+  --radius: 0.5rem;
+  --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Code", ui-monospace, monospace;
+  --font-size: 16px;
+  --line-height: 1.5;
+  --letter-spacing: 0em;
+  --spacing: 0.25rem;
+  color-scheme: light;
+}
+
+.dark {
+  --background: oklch(0.13 0 0);
+  --foreground: oklch(0.94 0 0);
+  --card: oklch(0.165 0 0);
+  --card-foreground: oklch(0.94 0 0);
+  --popover: oklch(0.175 0 0);
+  --popover-foreground: oklch(0.94 0 0);
+  --primary: oklch(0.935 0 0);
+  --primary-foreground: oklch(0.145 0 0);
+  --secondary: oklch(0.215 0 0);
+  --secondary-foreground: oklch(0.935 0 0);
+  --muted: oklch(0.205 0 0);
+  --muted-foreground: oklch(0.635 0 0);
+  --accent: oklch(0.24 0 0);
+  --accent-foreground: oklch(0.955 0 0);
+  --destructive: oklch(0.62 0.2 25);
+  --destructive-foreground: oklch(0.985 0 0);
+  --border: oklch(0.255 0 0);
+  --input: oklch(0.255 0 0);
+  --ring: oklch(0.55 0 0);
+  --chart-1: oklch(0.92 0 0);
+  --chart-2: oklch(0.72 0 0);
+  --chart-3: oklch(0.56 0 0);
+  --chart-4: oklch(0.42 0 0);
+  --chart-5: oklch(0.32 0 0);
+  --sidebar: oklch(0.142 0 0);
+  --sidebar-foreground: oklch(0.90 0 0);
+  --sidebar-border: oklch(0.235 0 0);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+
+  /* Backward-compatible semantic aliases */
+  --color-canvas: var(--background);
+  --color-surface: var(--card);
+  --color-elevated: var(--secondary);
+  --color-border-subtle: var(--border);
+  --color-ink-primary: var(--foreground);
+  --color-ink-secondary: var(--muted-foreground);
+  --color-ink-muted: color-mix(in oklch, var(--muted-foreground) 78%, var(--background));
+
+  --radius-sm: calc(var(--radius) - 2px);
+  --radius-md: var(--radius);
+  --radius-lg: calc(var(--radius) + 2px);
+  --radius-xl: calc(var(--radius) + 6px);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
 }
 
 * {
@@ -19,10 +130,14 @@ body,
 #root {
   height: 100%;
   margin: 0;
-  color-scheme: dark;
+  font-family: var(--font-sans);
+  line-height: var(--line-height);
+  letter-spacing: var(--letter-spacing);
+  background-color: var(--background);
+  color: var(--foreground);
 }
 
-/* Custom subtle dark scrollbar */
+/* Custom subtle themed scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
@@ -31,9 +146,9 @@ body,
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgb(255 255 255 / 0.14);
+  background: color-mix(in oklch, var(--muted-foreground) 32%, transparent);
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgb(255 255 255 / 0.24);
+  background: color-mix(in oklch, var(--muted-foreground) 52%, transparent);
 }

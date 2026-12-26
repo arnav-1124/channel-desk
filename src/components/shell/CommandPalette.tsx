@@ -7,8 +7,10 @@ import {
   FolderOpen,
   LayoutDashboard,
   MessageSquare,
+  Palette,
   RefreshCw,
   Search,
+  ShieldCheck,
   Smartphone,
   Tv,
   Wrench,
@@ -55,24 +57,24 @@ export function CommandPalette({
 
   return (
     <div
-      className="fixed inset-0 z-[70] bg-black/70 backdrop-blur-xs flex items-start justify-center pt-[14vh] px-4"
+      className="fixed inset-0 z-50 bg-black/65 backdrop-blur-[1px] flex items-start justify-center pt-[14vh] px-4"
       onClick={() => onOpenChange(false)}
     >
       <div
-        className="w-full max-w-lg rounded-xl border border-white/[0.14] bg-[#121215] shadow-[0_24px_80px_rgba(0,0,0,0.85)] overflow-hidden"
+        className="w-full max-w-lg rounded-xl border border-border bg-popover text-popover-foreground shadow-2xl overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         <Command label="Command Menu" className="text-xs">
-          <div className="px-3.5 h-11 border-b border-white/[0.08] flex items-center gap-2.5">
-            <Search className="w-4 h-4 text-ink-muted shrink-0" />
+          <div className="px-3.5 h-11 border-b border-border flex items-center gap-2.5">
+            <Search className="w-4 h-4 text-sky-500 shrink-0" />
             <Command.Input
               autoFocus
               value={search}
               onValueChange={setSearch}
               placeholder="Jump to channel, video, short, or run command..."
-              className="flex-1 bg-transparent text-[13px] text-white placeholder:text-ink-muted focus:outline-none"
+              className="flex-1 bg-transparent text-[13px] text-foreground placeholder:text-muted-foreground focus:outline-none"
             />
-            <kbd className="px-1.5 py-0.5 rounded bg-white/[0.07] border border-white/[0.1] text-[9.5px] font-mono text-ink-muted">
+            <kbd className="px-1.5 py-0.5 rounded bg-secondary border border-border text-[9.5px] font-mono text-muted-foreground">
               ESC
             </kbd>
           </div>
@@ -82,18 +84,20 @@ export function CommandPalette({
               No matching channels, items, or commands.
             </Command.Empty>
 
-            <Command.Group heading="Navigation" className="[&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-[10px] [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-wider [&_[cmdk-group-heading]]:text-ink-muted">
-              <PaletteItem icon={LayoutDashboard} label="Dashboard (Stats & Graphs)" onSelect={() => run(() => void navigate({ to: '/' }))} />
-              <PaletteItem icon={Film} label="Content Board (Kanban, List, Calendar)" onSelect={() => run(() => void navigate({ to: '/content' }))} />
-              <PaletteItem icon={Tv} label="Channels & Watchlist" onSelect={() => run(() => void navigate({ to: '/channels' }))} />
-              <PaletteItem icon={Wrench} label="Creator Tools (Offline)" keywords={['calculator', 'rpm', 'seo', 'csv', 'rss', 'embed', 'resize', 'banner', 'safe zone']} onSelect={() => run(() => void navigate({ to: '/tools' }))} />
-              <PaletteItem icon={FolderCog} label="Folders & Data Contract" onSelect={() => run(() => void navigate({ to: '/settings' }))} />
+            <Command.Group heading="Navigation" className="[&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-[10px] [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-wider [&_[cmdk-group-heading]]:text-muted-foreground">
+              <PaletteItem icon={LayoutDashboard} iconColor="text-sky-500" label="Dashboard (Stats & Graphs)" onSelect={() => run(() => void navigate({ to: '/' }))} />
+              <PaletteItem icon={Film} iconColor="text-violet-500" label="Content Board (Kanban, List, Calendar)" onSelect={() => run(() => void navigate({ to: '/content' }))} />
+              <PaletteItem icon={Tv} iconColor="text-rose-500" label="Channels & Watchlist" onSelect={() => run(() => void navigate({ to: '/channels' }))} />
+              <PaletteItem icon={Wrench} iconColor="text-amber-500" label="Creator Tools (Offline)" keywords={['calculator', 'rpm', 'seo', 'csv', 'rss', 'embed', 'resize', 'banner', 'safe zone']} onSelect={() => run(() => void navigate({ to: '/tools' }))} />
+              <PaletteItem icon={FolderCog} iconColor="text-emerald-500" label="Folders & Storage" onSelect={() => run(() => void navigate({ to: '/settings' }))} />
+              <PaletteItem icon={Palette} iconColor="text-fuchsia-500" label="Appearance & Theme Studio" keywords={['theme', 'tweakcn', 'colors', 'dark', 'light', 'font']} onSelect={() => run(() => void navigate({ to: '/theme' }))} />
+              <PaletteItem icon={ShieldCheck} iconColor="text-cyan-500" label="How It Works & Privacy" keywords={['network', 'api', 'privacy', 'offline', 'web', 'desktop']} onSelect={() => run(() => void navigate({ to: '/transparency' }))} />
             </Command.Group>
 
-            <Command.Group heading="Actions" className="[&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-[10px] [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-wider [&_[cmdk-group-heading]]:text-ink-muted">
-              <PaletteItem icon={FolderOpen} label="Connect / Switch Root Folder" onSelect={() => run(() => void connectFolder())} />
-              {scan && <PaletteItem icon={RefreshCw} label="Rescan Folder Now" onSelect={() => run(() => void rescan())} />}
-              <PaletteItem icon={LayoutDashboard} label="Toggle Sidebar" shortcut="Ctrl+B" onSelect={() => run(onToggleSidebar)} />
+            <Command.Group heading="Actions" className="[&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-[10px] [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-wider [&_[cmdk-group-heading]]:text-muted-foreground">
+              <PaletteItem icon={FolderOpen} iconColor="text-amber-500" label="Connect / Switch Root Folder" onSelect={() => run(() => void connectFolder())} />
+              {scan && <PaletteItem icon={RefreshCw} iconColor="text-cyan-500" label="Rescan Folder Now" onSelect={() => run(() => void rescan())} />}
+              <PaletteItem icon={LayoutDashboard} iconColor="text-sky-500" label="Toggle Sidebar" shortcut="Ctrl+B" onSelect={() => run(onToggleSidebar)} />
             </Command.Group>
 
             {scan && scan.channels.length > 0 && (
@@ -143,6 +147,7 @@ export function CommandPalette({
 
 function PaletteItem({
   icon: Icon,
+  iconColor = 'text-muted-foreground',
   label,
   hint,
   shortcut,
@@ -150,6 +155,7 @@ function PaletteItem({
   onSelect,
 }: {
   icon: typeof Tv;
+  iconColor?: string;
   label: string;
   hint?: string;
   shortcut?: string;
@@ -160,16 +166,16 @@ function PaletteItem({
     <Command.Item
       keywords={keywords}
       onSelect={onSelect}
-      className="flex items-center justify-between gap-2 px-2.5 py-2 rounded-md text-xs text-ink-secondary cursor-pointer data-[selected=true]:bg-white/[0.08] data-[selected=true]:text-white"
+      className="flex items-center justify-between gap-2 px-2.5 py-2 rounded-md text-xs text-muted-foreground cursor-pointer data-[selected=true]:bg-accent data-[selected=true]:text-accent-foreground"
     >
       <span className="flex items-center gap-2.5 min-w-0">
-        <Icon className="w-3.5 h-3.5 shrink-0 text-ink-muted" />
+        <Icon className={`w-3.5 h-3.5 shrink-0 ${iconColor}`} />
         <span className="truncate">{label}</span>
       </span>
       <span className="flex items-center gap-2 shrink-0">
-        {hint && <span className="text-[10px] text-ink-muted truncate max-w-[140px]">{hint}</span>}
+        {hint && <span className="text-[10px] text-muted-foreground truncate max-w-[140px]">{hint}</span>}
         {shortcut && (
-          <kbd className="px-1 py-px rounded bg-white/[0.07] border border-white/[0.1] text-[9.5px] font-mono text-ink-muted">
+          <kbd className="px-1 py-px rounded bg-secondary border border-border text-[9.5px] font-mono text-muted-foreground">
             {shortcut}
           </kbd>
         )}

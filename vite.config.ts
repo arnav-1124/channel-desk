@@ -31,5 +31,16 @@ export default defineConfig({
     // Vite 8 uses native Oxc minifier by default (`esbuild` is deprecated and not bundled)
     minify: process.env.TAURI_ENV_DEBUG ? false : true,
     sourcemap: Boolean(process.env.TAURI_ENV_DEBUG),
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [
+            { name: 'vendor-recharts', test: /node_modules[\\/]recharts/ },
+            { name: 'vendor-radix', test: /node_modules[\\/]@radix-ui/ },
+            { name: 'vendor-react', test: /node_modules[\\/](react|react-dom|@tanstack)[\\/]/ },
+          ],
+        },
+      },
+    },
   },
 });

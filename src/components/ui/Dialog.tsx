@@ -2,7 +2,7 @@ import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { X } from 'lucide-react';
 import type { ReactNode } from 'react';
 
-/** Accessible Radix Dialog with focus trap, Esc close & crisp dark backdrop */
+/** Accessible Radix Dialog — always stacked above drawers & command palette (`z-[65]`). */
 export function Dialog({
   open,
   onOpenChange,
@@ -19,22 +19,22 @@ export function Dialog({
   return (
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
       <DialogPrimitive.Portal>
-        <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs" />
-        <DialogPrimitive.Content className="fixed left-1/2 top-1/2 z-50 w-[92vw] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-xl border border-white/[0.12] bg-[#121215] shadow-[0_24px_70px_rgba(0,0,0,0.8)] overflow-hidden focus:outline-none">
-          <div className="px-4 py-3 border-b border-white/[0.08] flex items-start justify-between gap-3">
+        <DialogPrimitive.Overlay className="fixed inset-0 z-[65] bg-black/65 backdrop-blur-[1px]" />
+        <DialogPrimitive.Content className="fixed left-1/2 top-1/2 z-[66] w-[92vw] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-xl border border-border bg-popover text-popover-foreground shadow-2xl overflow-hidden focus:outline-none">
+          <div className="px-4 py-3 border-b border-border flex items-start justify-between gap-3">
             <div>
-              <DialogPrimitive.Title className="text-sm font-semibold text-white">
+              <DialogPrimitive.Title className="text-sm font-semibold text-foreground">
                 {title}
               </DialogPrimitive.Title>
               {description && (
-                <DialogPrimitive.Description className="text-[11px] text-ink-muted mt-0.5">
+                <DialogPrimitive.Description className="text-[11px] text-muted-foreground mt-0.5 leading-relaxed">
                   {description}
                 </DialogPrimitive.Description>
               )}
             </div>
             <DialogPrimitive.Close
               aria-label="Close"
-              className="w-6 h-6 rounded text-ink-muted hover:text-white hover:bg-white/[0.08] flex items-center justify-center cursor-pointer"
+              className="w-6 h-6 rounded text-muted-foreground hover:text-foreground hover:bg-accent flex items-center justify-center cursor-pointer"
             >
               <X className="w-4 h-4" />
             </DialogPrimitive.Close>

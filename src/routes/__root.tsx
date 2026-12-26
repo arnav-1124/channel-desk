@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { createRootRoute, Outlet } from '@tanstack/react-router';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
+import { ThemeProvider } from '@/app/ThemeContext';
 import { WorkspaceProvider, useWorkspace } from '@/app/WorkspaceContext';
 import { AppSidebar } from '@/components/shell/AppSidebar';
 import { TopBar } from '@/components/shell/TopBar';
@@ -9,11 +10,13 @@ import { TooltipProvider } from '@/components/ui/Tooltip';
 
 export const Route = createRootRoute({
   component: () => (
-    <TooltipProvider>
-      <WorkspaceProvider>
-        <RootLayout />
-      </WorkspaceProvider>
-    </TooltipProvider>
+    <ThemeProvider>
+      <TooltipProvider>
+        <WorkspaceProvider>
+          <RootLayout />
+        </WorkspaceProvider>
+      </TooltipProvider>
+    </ThemeProvider>
   ),
 });
 
@@ -26,7 +29,7 @@ function RootLayout() {
   };
 
   return (
-    <div className="h-full w-full flex bg-canvas text-ink-primary overflow-hidden">
+    <div className="h-full w-full flex bg-background text-foreground overflow-hidden">
       <AppSidebar />
 
       <div className="flex-1 min-w-0 h-full flex flex-col overflow-hidden">
@@ -43,7 +46,7 @@ function RootLayout() {
       {toast && (
         <div
           role="status"
-          className="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 px-3.5 py-2 rounded-lg bg-white text-black text-xs font-medium shadow-xl pointer-events-none"
+          className="fixed bottom-4 left-1/2 -translate-x-1/2 z-[95] px-3.5 py-2 rounded-lg bg-primary text-primary-foreground text-xs font-medium shadow-xl pointer-events-none"
         >
           {toast}
         </div>

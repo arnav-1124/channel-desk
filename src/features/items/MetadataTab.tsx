@@ -43,9 +43,9 @@ function CopyBtn({ value, label }: { value: string; label: string }) {
         onClick={(e) => void handleCopy(e)}
         disabled={!value.trim()}
         aria-label={`Copy ${label}`}
-        className="h-5 px-1.5 rounded bg-white/[0.06] hover:bg-white/[0.12] text-[10px] text-ink-secondary hover:text-white inline-flex items-center gap-1 cursor-pointer disabled:opacity-35 transition-colors"
+        className="h-5 px-1.5 rounded bg-secondary hover:bg-accent text-[10px] text-muted-foreground hover:text-foreground inline-flex items-center gap-1 cursor-pointer disabled:opacity-35 transition-colors"
       >
-        {copied ? <Check className="w-2.5 h-2.5 text-emerald-400" /> : <Copy className="w-2.5 h-2.5" />}
+        {copied ? <Check className="w-2.5 h-2.5 text-emerald-500" /> : <Copy className="w-2.5 h-2.5 text-sky-500" />}
         {copied ? 'Copied' : 'Copy'}
       </button>
     </Tooltip>
@@ -211,7 +211,7 @@ export function MetadataTab({
             <button
               type="button"
               onClick={() => setDraft((d) => ({ ...d, tags: Array.from(new Set([...d.tags, ...channel.defaultTags])) }))}
-              className="h-8 px-3 rounded-md border border-border-subtle text-sky-300 hover:bg-white/[0.04] cursor-pointer"
+              className="h-8 px-3 rounded-md border border-border text-sky-600 dark:text-sky-400 hover:bg-accent cursor-pointer"
             >
               + Channel defaults
             </button>
@@ -221,7 +221,7 @@ export function MetadataTab({
           {draft.tags.map((tag) => (
             <span key={tag} className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-elevated border border-border-subtle">
               {tag}
-              <button type="button" aria-label={`Remove ${tag}`} onClick={() => setDraft((d) => ({ ...d, tags: d.tags.filter((t) => t !== tag) }))} className="text-ink-muted hover:text-white cursor-pointer">
+              <button type="button" aria-label={`Remove ${tag}`} onClick={() => setDraft((d) => ({ ...d, tags: d.tags.filter((t) => t !== tag) }))} className="text-muted-foreground hover:text-foreground cursor-pointer">
                 <X className="w-3 h-3" />
               </button>
             </span>
@@ -248,7 +248,7 @@ export function MetadataTab({
         </div>
         <div className="flex flex-wrap gap-1.5">
           {draft.hashtags.map((h) => (
-            <span key={h} className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-sky-500/10 border border-sky-500/20 text-sky-200">
+            <span key={h} className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-sky-500/10 border border-sky-500/25 text-sky-700 dark:text-sky-300">
               {h}
               <button type="button" onClick={() => setDraft((d) => ({ ...d, hashtags: d.hashtags.filter((x) => x !== h) }))} className="cursor-pointer">
                 <X className="w-3 h-3" />
@@ -310,10 +310,10 @@ export function MetadataTab({
       </label>
 
       {/* Lightweight Cloud Links for heavy files kept on Google Drive / OneDrive / Dropbox */}
-      <div className="rounded-lg border border-white/[0.08] bg-canvas/60 p-4 space-y-3">
+      <div className="rounded-lg border border-border bg-background/60 p-4 space-y-3">
         <div className="space-y-0.5">
-          <div className="flex items-center gap-2 text-ink-primary font-medium">
-            <Cloud className="w-3.5 h-3.5 text-sky-300" />
+          <div className="flex items-center gap-2 text-foreground font-medium">
+            <Cloud className="w-3.5 h-3.5 text-sky-500" />
             <span>Cloud File Links (Optional)</span>
           </div>
           <p className="text-[11px] text-ink-muted">
@@ -340,7 +340,7 @@ export function MetadataTab({
                           href={val.trim()}
                           target="_blank"
                           rel="noreferrer"
-                          className="h-5 w-5 rounded bg-white/[0.06] hover:bg-white/[0.12] text-sky-300 inline-flex items-center justify-center"
+                          className="h-5 w-5 rounded bg-secondary hover:bg-accent text-sky-500 inline-flex items-center justify-center"
                         >
                           <ExternalLink className="w-2.5 h-2.5" />
                         </a>
@@ -370,7 +370,7 @@ export function MetadataTab({
           type="button"
           disabled={saving}
           onClick={() => void handleSave()}
-          className="h-9 px-5 rounded-md bg-white text-black font-medium hover:bg-white/90 inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-40"
+          className="h-9 px-5 rounded-md bg-primary text-primary-foreground font-medium hover:opacity-90 inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-40"
         >
           <Save className="w-3.5 h-3.5" />
           {saving ? 'Saving...' : 'Save Details'}

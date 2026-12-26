@@ -61,7 +61,7 @@ export function ExportBar({
           type="button"
           disabled={busy}
           onClick={() => void handleExport()}
-          className="h-7 px-3 rounded-md border border-white/[0.14] bg-elevated hover:bg-white/[0.1] text-[11px] font-medium text-white inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-40"
+          className="h-7 px-3 rounded-md bg-primary text-primary-foreground hover:opacity-90 text-[11px] font-medium inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-40"
         >
           <Download className="w-3 h-3" />
           {busy ? 'Exporting...' : label}

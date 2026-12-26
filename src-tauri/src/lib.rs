@@ -1,6 +1,7 @@
 mod commands;
 mod importer;
 mod models;
+mod research;
 mod scanner;
 mod security;
 mod watcher;
@@ -34,7 +35,12 @@ pub fn run() {
             commands::trash_item,
             commands::trash_channel,
             commands::rename_item_folder,
+            commands::list_trash,
+            commands::restore_trash_entry,
             importer::import_channel_by_handle,
+            research::fetch_search_suggestions,
+            research::fetch_dislike_estimate,
+            research::download_video_thumbnail,
         ])
         .run(tauri::generate_context!())
         .expect("error while running ChannelDesk");

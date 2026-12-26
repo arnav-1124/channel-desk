@@ -487,6 +487,92 @@ pub fn rename_item_folder(
     Ok(meta)
 }
 
+#[derive(Debug, Clone, serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct TrashEntry {
+    pub name: String,
+    pub path: String,
+    pub target_hint: String,
+}
+
+#[tauri::command]
+pub fn list_trash(root_path: String) -> Result<Vec<TrashEntry>, String> {
+    let root = canonical_root(&root_path)?;
+    let trash_dir = root.join(".trash");
+    if !trash_dir.is_dir() {
+        return Ok(Vec::new());
+    }
+    let mut entries = Vec::new();
+    if let Ok(rd) = fs::read_dir(&trash_dir) {
+        for e in rd.flatten() {
+            let p = e.path();
+            if !p.is_dir() {
+                continue;
+            }
+            let name = e.file_name().to_string_lossy().to_string();
+            let hint = if name.contains("-watchlist-") {
+                "Watchlist channel"
+            } else if name.contains("-channels-") {
+                "Channel"
+            } else {
+                "Content item"
+            };
+            entries.push(TrashEntry {
+                name,
+                path: p.to_string_lossy().to_string(),
+                target_hint: hint.to_string(),
+            });
+        }
+    }
+    entries.sort_by(|a, b| b.name.cmp(&a.name));
+    Ok(entries)
+}
+
+#[tauri::command]
+pub fn restore_trash_entry(root_path: String, entry_name: String) -> Result<String, String> {
+    let root = canonical_root(&root_path)?;
+    let safe = validate_existing_segment(&entry_name)?;
+    let src = ensure_inside_root(&root, &root.join(".trash").join(&safe))?;
+    if !src.is_dir() {
+        return Err("Recycle entry no longer exists.".to_string());
+    }
+    // Strip YYYYMMDD-HHMMSS- prefix (16 chars)
+    let rest = if safe.len() > 16 && safe.chars().nth(8) == Some('-') && safe.chars().nth(15) == Some('-') {
+        &safe[16..]
+    } else {
+        safe.as_str()
+    };
+
+    let dest = if let Some(slug) = rest.strip_prefix("watchlist-") {
+        root.join("watchlist").join(slug)
+    } else if let Some(slug) = rest.strip_prefix("channels-") {
+        root.join("channels").join(slug)
+    } else {
+        // Format: <channel>-<bucket>-<item>
+        let mut restored = None;
+        for bucket in ["-videos-", "-shorts-", "-posts-"] {
+            if let Some(pos) = rest.find(bucket) {
+                let ch = &rest[..pos];
+                let bname = bucket.trim_matches('-');
+                let item = &rest[pos + bucket.len()..];
+                restored = Some(root.join("channels").join(ch).join(bname).join(item));
+                break;
+            }
+        }
+        restored.ok_or_else(|| "Could not determine original folder path — open Recycle folder manually.".to_string())?
+    };
+
+    let jailed_dest = ensure_inside_root(&root, &dest)?;
+    if jailed_dest.exists() {
+        return Err("A folder with that name already exists. Rename or move it first.".to_string());
+    }
+    if let Some(parent) = jailed_dest.parent() {
+        fs::create_dir_all(parent).map_err(|e| e.to_string())?;
+    }
+    fs::rename(&src, &jailed_dest).map_err(|e| format!("Could not restore folder: {e}"))?;
+    Ok(jailed_dest.to_string_lossy().to_string())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

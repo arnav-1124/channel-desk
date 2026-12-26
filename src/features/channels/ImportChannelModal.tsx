@@ -121,7 +121,7 @@ export function ImportChannelModal({
       description="Copies a public channel's banner, profile picture, recent videos, Shorts, tags, and cover images into your folder — no login needed."
     >
       <form onSubmit={(e) => void handleSubmit(e)} className="space-y-4 text-xs">
-        <div className="grid grid-cols-2 gap-1 rounded-lg border border-white/[0.08] bg-canvas p-1">
+        <div className="grid grid-cols-2 gap-1 rounded-lg border border-border bg-background p-1">
           {([
             ['owned', 'My Channel'],
             ['watchlist', 'Watchlist (Study)'],
@@ -132,7 +132,7 @@ export function ImportChannelModal({
               disabled={running}
               onClick={() => setRole(val)}
               className={`h-8 rounded-md text-xs font-medium cursor-pointer transition-colors ${
-                role === val ? 'bg-white/[0.12] text-white' : 'text-ink-muted hover:text-white'
+                role === val ? 'bg-accent text-accent-foreground' : 'text-muted-foreground hover:text-foreground'
               }`}
             >
               {label}
@@ -141,14 +141,14 @@ export function ImportChannelModal({
         </div>
 
         <label className="block space-y-1">
-          <span className="text-[11px] font-medium text-ink-secondary">Channel @handle or Link</span>
+          <span className="text-[11px] font-medium text-muted-foreground">Channel @handle or Link</span>
           <input
             autoFocus
             disabled={running}
             value={handle}
             onChange={(e) => setHandle(e.target.value)}
             placeholder={role === 'watchlist' ? '@aquadroppov or https://www.youtube.com/@handle' : '@yourchannel or https://www.youtube.com/@handle'}
-            className="w-full h-9 px-3 rounded-md bg-canvas border border-white/[0.12] text-white placeholder:text-ink-muted focus:outline-none focus:border-white/30 disabled:opacity-50"
+            className="w-full h-9 px-3 rounded-md bg-background border border-input text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-ring disabled:opacity-50"
           />
           <span className="block text-[10.5px] text-ink-muted">
             {role === 'watchlist'
@@ -159,31 +159,31 @@ export function ImportChannelModal({
 
         <div className="grid grid-cols-2 gap-3">
           <label className="block space-y-1">
-            <span className="text-[11px] font-medium text-ink-secondary">Recent Videos (max 200)</span>
+            <span className="text-[11px] font-medium text-muted-foreground">Recent Videos (max 200)</span>
             <input
               disabled={running}
               value={maxVideos}
               onChange={(e) => setMaxVideos(e.target.value.replace(/[^\d]/g, ''))}
               placeholder="30"
-              className="w-full h-9 px-3 rounded-md bg-canvas border border-white/[0.12] font-mono text-white disabled:opacity-50"
+              className="w-full h-9 px-3 rounded-md bg-background border border-input font-mono text-foreground disabled:opacity-50"
             />
           </label>
           <label className="block space-y-1">
-            <span className="text-[11px] font-medium text-ink-secondary">Recent Shorts (max 200)</span>
+            <span className="text-[11px] font-medium text-muted-foreground">Recent Shorts (max 200)</span>
             <input
               disabled={running}
               value={maxShorts}
               onChange={(e) => setMaxShorts(e.target.value.replace(/[^\d]/g, ''))}
               placeholder="30"
-              className="w-full h-9 px-3 rounded-md bg-canvas border border-white/[0.12] font-mono text-white disabled:opacity-50"
+              className="w-full h-9 px-3 rounded-md bg-background border border-input font-mono text-foreground disabled:opacity-50"
             />
           </label>
         </div>
 
-        <label className="flex items-center justify-between gap-3 rounded-lg border border-white/[0.08] bg-canvas px-3 py-2.5 cursor-pointer">
+        <label className="flex items-center justify-between gap-3 rounded-lg border border-border bg-background px-3 py-2.5 cursor-pointer">
           <div>
-            <div className="text-ink-primary font-medium">Download Cover Images</div>
-            <div className="text-[10.5px] text-ink-muted">Saves each video and Short&apos;s thumbnail right into its folder</div>
+            <div className="text-foreground font-medium">Download Cover Images</div>
+            <div className="text-[10.5px] text-muted-foreground">Saves each video and Short&apos;s thumbnail right into its folder</div>
           </div>
           <Switch
             checked={includeThumbs}
@@ -193,16 +193,16 @@ export function ImportChannelModal({
         </label>
 
         {running && progress && (
-          <div className="rounded-lg border border-white/[0.1] bg-canvas p-3 space-y-2">
+          <div className="rounded-lg border border-border bg-background p-3 space-y-2">
             <div className="flex items-center justify-between text-[11px]">
-              <span className="inline-flex items-center gap-1.5 text-white">
-                <Loader2 className="w-3.5 h-3.5 animate-spin text-sky-300" />
+              <span className="inline-flex items-center gap-1.5 text-foreground">
+                <Loader2 className="w-3.5 h-3.5 animate-spin text-sky-500" />
                 {progress.message}
               </span>
-              <span className="font-mono text-ink-muted">{pct}%</span>
+              <span className="font-mono text-muted-foreground">{pct}%</span>
             </div>
-            <div className="h-1.5 rounded-full bg-white/[0.08] overflow-hidden">
-              <div className="h-full bg-sky-400 transition-all" style={{ width: `${pct}%` }} />
+            <div className="h-1.5 rounded-full bg-secondary overflow-hidden">
+              <div className="h-full bg-sky-500 transition-all" style={{ width: `${pct}%` }} />
             </div>
           </div>
         )}
@@ -232,7 +232,7 @@ export function ImportChannelModal({
             type="button"
             disabled={running}
             onClick={() => handleClose(false)}
-            className="h-8 px-3 rounded-md border border-white/[0.12] bg-elevated hover:bg-white/[0.08] text-xs cursor-pointer disabled:opacity-40"
+            className="h-8 px-3 rounded-md border border-border bg-secondary hover:bg-accent text-foreground text-xs cursor-pointer disabled:opacity-40"
           >
             {result ? 'Done' : 'Cancel'}
           </button>
@@ -240,7 +240,7 @@ export function ImportChannelModal({
             <button
               type="submit"
               disabled={running || !handle.trim()}
-              className="h-8 px-3.5 rounded-md bg-white text-black font-medium hover:bg-white/90 inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-40"
+              className="h-8 px-3.5 rounded-md bg-primary text-primary-foreground font-medium hover:opacity-90 inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-40"
             >
               <CloudDownload className="w-3.5 h-3.5" />
               {running ? 'Importing...' : 'Start Import'}

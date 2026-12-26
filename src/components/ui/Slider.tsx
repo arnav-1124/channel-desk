@@ -17,15 +17,20 @@ export function Slider({
   ariaLabel?: string;
 }) {
   const trackRef = useRef<HTMLDivElement>(null);
-  const pct = Math.max(0, Math.min(100, ((value - min) / Math.max(1, max - min)) * 100));
+  const span = max - min;
+  const pct = span > 0 ? Math.max(0, Math.min(100, ((value - min) / span) * 100)) : 0;
+  const decimals = (String(step).split('.')[1] ?? '').length;
+
+  const snap = (raw: number) => {
+    const stepped = Math.round((raw - min) / step) * step + min;
+    return Number(Math.max(min, Math.min(max, stepped)).toFixed(decimals));
+  };
 
   const updateFromClientX = (clientX: number) => {
     const rect = trackRef.current?.getBoundingClientRect();
     if (!rect || rect.width <= 0) return;
     const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
-    const raw = min + ratio * (max - min);
-    const snapped = step > 1 ? Math.round((raw - min) / step) * step + min : Math.round(raw);
-    onChange(Math.max(min, Math.min(max, snapped)));
+    onChange(snap(min + ratio * (max - min)));
   };
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -51,16 +56,16 @@ export function Slider({
       aria-valuenow={value}
       onPointerDown={handlePointerDown}
       onKeyDown={(e) => {
-        if (e.key === 'ArrowLeft') onChange(Math.max(min, value - 5));
-        else if (e.key === 'ArrowRight') onChange(Math.min(max, value + 5));
+        if (e.key === 'ArrowLeft') onChange(snap(value - step));
+        else if (e.key === 'ArrowRight') onChange(snap(value + step));
       }}
       className="relative h-5 flex items-center select-none touch-none cursor-pointer group focus:outline-none"
     >
-      <div className="w-full h-1.5 rounded-full bg-white/[0.12] overflow-hidden">
-        <div className="h-full bg-white transition-none" style={{ width: `${pct}%` }} />
+      <div className="w-full h-1.5 rounded-full bg-secondary border border-border overflow-hidden">
+        <div className="h-full bg-primary transition-none" style={{ width: `${pct}%` }} />
       </div>
       <div
-        className="absolute w-3.5 h-3.5 -translate-x-1/2 rounded-full bg-white border border-black/40 shadow-[0_2px_8px_rgba(0,0,0,0.6)] group-focus-visible:ring-2 group-focus-visible:ring-white/40"
+        className="absolute w-3.5 h-3.5 -translate-x-1/2 rounded-full bg-primary border border-background shadow-md group-focus-visible:ring-2 group-focus-visible:ring-ring"
         style={{ left: `${pct}%` }}
       />
     </div>

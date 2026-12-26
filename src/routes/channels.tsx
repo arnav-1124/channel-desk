@@ -162,19 +162,21 @@ function ChannelsPage() {
                   setImportHandle('');
                   setShowImport(true);
                 }}
-                className="h-8 px-3 rounded-md border border-white/[0.12] bg-elevated hover:bg-white/[0.08] text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer"
+                className="h-8 px-3.5 rounded-md bg-primary text-primary-foreground hover:opacity-90 text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer"
               >
                 <CloudDownload className="w-3.5 h-3.5" /> Import from YouTube
               </button>
             </Tooltip>
             {roleTab === 'owned' && (
-              <button
-                type="button"
-                onClick={() => setShowCreate(true)}
-                className="h-8 px-3.5 rounded-md bg-white text-black text-xs font-medium hover:bg-white/90 inline-flex items-center gap-1.5 cursor-pointer"
-              >
-                <Plus className="w-3.5 h-3.5" /> New Channel
-              </button>
+              <Tooltip content="Create a brand-new empty channel folder" side="bottom">
+                <button
+                  type="button"
+                  onClick={() => setShowCreate(true)}
+                  className="h-8 px-3 rounded-md border border-border bg-card hover:bg-accent text-xs font-medium text-foreground inline-flex items-center gap-1.5 cursor-pointer"
+                >
+                  <Plus className="w-3.5 h-3.5" /> New Channel
+                </button>
+              </Tooltip>
             )}
           </div>
         )}

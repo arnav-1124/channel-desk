@@ -21,3 +21,8 @@ export function normalizeHashtag(raw: string): string {
   if (!clean) return '';
   return clean.startsWith('#') ? clean : `#${clean}`;
 }
+
+/** Strips Windows verbatim `\\?\` prefix returned by Rust canonicalize() for clean UI display. */
+export function formatDisplayPath(raw: string): string {
+  return raw.replace(/^\\\\\?\\/, '');
+}

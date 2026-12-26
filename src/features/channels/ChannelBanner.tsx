@@ -87,7 +87,7 @@ export function ChannelBanner({ bannerPath, name }: { bannerPath?: string | null
     : undefined;
 
   return (
-    <div className="w-full h-40 bg-[#0d0d10] relative overflow-hidden border-b border-white/[0.06]">
+    <div className="w-full h-40 bg-secondary relative overflow-hidden border-b border-border">
       {src && (
         <>
           {/* Soft ambient blurred backdrop fills side areas seamlessly when margins are trimmed */}

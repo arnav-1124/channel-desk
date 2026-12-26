@@ -5,9 +5,9 @@ import { Select } from '@/components/ui/Select';
 import { STATUS_LABELS, STATUS_ORDER, type ContentKind, type ContentStatus, type DiscoveredItem } from '@/lib/schemas';
 
 const KIND_META: Record<ContentKind, { label: string; icon: typeof Film; cls: string }> = {
-  video: { label: 'Video', icon: Film, cls: 'text-sky-300 bg-sky-500/10 border-sky-500/20' },
-  short: { label: 'Short', icon: Smartphone, cls: 'text-fuchsia-300 bg-fuchsia-500/10 border-fuchsia-500/20' },
-  post: { label: 'Post', icon: MessageSquare, cls: 'text-amber-300 bg-amber-500/10 border-amber-500/20' },
+  video: { label: 'Video', icon: Film, cls: 'text-sky-600 dark:text-sky-300 bg-sky-500/10 border-sky-500/25' },
+  short: { label: 'Short', icon: Smartphone, cls: 'text-fuchsia-600 dark:text-fuchsia-300 bg-fuchsia-500/10 border-fuchsia-500/25' },
+  post: { label: 'Post', icon: MessageSquare, cls: 'text-amber-600 dark:text-amber-300 bg-amber-500/10 border-amber-500/25' },
 };
 
 export function KindBadge({ kind }: { kind: ContentKind }) {
@@ -51,13 +51,13 @@ export const ItemCard = memo(function ItemCard({
         if (target.closest('button, [role="combobox"], input, textarea, select')) return;
         onPointerDragStart?.(item, e);
       }}
-      className={`rounded-lg border bg-[#16161a] p-3 space-y-2.5 transition-all select-none touch-none cursor-grab active:cursor-grabbing ${
-        isDragging ? 'opacity-30 border-white/30' : 'border-white/[0.08] hover:border-white/20'
+      className={`rounded-lg border bg-card p-3 space-y-2.5 transition-all select-none touch-none cursor-grab active:cursor-grabbing ${
+        isDragging ? 'opacity-30 border-ring' : 'border-border hover:border-foreground/25'
       }`}
     >
       <div className="flex items-center justify-between gap-1.5">
         <div className="flex items-center gap-1">
-          <GripVertical className="w-3 h-3 text-white/25 shrink-0" />
+          <GripVertical className="w-3 h-3 text-muted-foreground/50 shrink-0" />
           <KindBadge kind={item.kind} />
         </div>
         <Select
@@ -82,13 +82,13 @@ export const ItemCard = memo(function ItemCard({
           }}
           className="block group cursor-grab active:cursor-grabbing focus:outline-none"
         >
-          <div className="text-xs font-medium text-ink-primary group-hover:text-white line-clamp-2 leading-snug">
+          <div className="text-xs font-medium text-foreground group-hover:underline line-clamp-2 leading-snug">
             {item.meta.title || item.slug}
           </div>
-          <div className="text-[10.5px] text-ink-muted mt-0.5 flex items-center justify-between gap-2">
+          <div className="text-[10.5px] text-muted-foreground mt-0.5 flex items-center justify-between gap-2">
             <span className="truncate">{item.channelSlug}</span>
             {item.meta.scheduledFor && (
-              <span className={`inline-flex items-center gap-1 shrink-0 font-mono text-[9.5px] ${isOverdue ? 'text-red-400' : 'text-ink-muted'}`}>
+              <span className={`inline-flex items-center gap-1 shrink-0 font-mono text-[9.5px] ${isOverdue ? 'text-rose-500' : 'text-muted-foreground'}`}>
                 <CalendarDays className="w-2.5 h-2.5" />
                 {item.meta.scheduledFor.slice(5)}
               </span>
@@ -103,13 +103,13 @@ export const ItemCard = memo(function ItemCard({
           onDragStart={(e) => e.preventDefault()}
           className="block group cursor-grab active:cursor-grabbing"
         >
-          <div className="text-xs font-medium text-ink-primary group-hover:text-white line-clamp-2 leading-snug">
+          <div className="text-xs font-medium text-foreground group-hover:underline line-clamp-2 leading-snug">
             {item.meta.title || item.slug}
           </div>
-          <div className="text-[10.5px] text-ink-muted mt-0.5 flex items-center justify-between gap-2">
+          <div className="text-[10.5px] text-muted-foreground mt-0.5 flex items-center justify-between gap-2">
             <span className="truncate">{item.channelSlug}</span>
             {item.meta.scheduledFor && (
-              <span className={`inline-flex items-center gap-1 shrink-0 font-mono text-[9.5px] ${isOverdue ? 'text-red-400' : 'text-ink-muted'}`}>
+              <span className={`inline-flex items-center gap-1 shrink-0 font-mono text-[9.5px] ${isOverdue ? 'text-rose-500' : 'text-muted-foreground'}`}>
                 <CalendarDays className="w-2.5 h-2.5" />
                 {item.meta.scheduledFor.slice(5)}
               </span>
@@ -121,16 +121,16 @@ export const ItemCard = memo(function ItemCard({
       {item.warnings.length > 0 ? (
         <div className="flex flex-wrap gap-1">
           {shownWarnings.map((w) => (
-            <span key={w} className="px-1.5 py-0.5 rounded bg-amber-500/10 border border-amber-500/20 text-[9.5px] text-amber-200">
+            <span key={w} className="px-1.5 py-0.5 rounded bg-amber-500/10 border border-amber-500/25 text-[9.5px] text-amber-700 dark:text-amber-300">
               {w}
             </span>
           ))}
           {extraCount > 0 && (
-            <span className="px-1.5 py-0.5 rounded bg-white/[0.05] text-[9.5px] text-ink-muted">+{extraCount}</span>
+            <span className="px-1.5 py-0.5 rounded bg-secondary text-[9.5px] text-muted-foreground">+{extraCount}</span>
           )}
         </div>
       ) : (
-        <div className="text-[10px] text-emerald-400 font-medium">All checks clear</div>
+        <div className="text-[10px] text-emerald-600 dark:text-emerald-400 font-medium">All checks clear</div>
       )}
     </div>
   );

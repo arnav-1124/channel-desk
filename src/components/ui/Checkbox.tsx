@@ -22,10 +22,10 @@ export function Checkbox({
       aria-checked={indeterminate ? 'mixed' : checked}
       aria-label={ariaLabel}
       onClick={() => onCheckedChange(!checked)}
-      className={`w-4 h-4 rounded-[4px] border flex items-center justify-center transition-colors shrink-0 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-white/30 ${
+      className={`w-4 h-4 rounded-[4px] border flex items-center justify-center transition-colors shrink-0 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
         isActive
-          ? 'bg-white border-white text-black'
-          : 'bg-canvas border-white/[0.2] hover:border-white/[0.4] text-transparent'
+          ? 'bg-primary border-primary text-primary-foreground'
+          : 'bg-background border-input hover:border-foreground/40 text-transparent'
       } ${className}`}
     >
       {indeterminate ? (

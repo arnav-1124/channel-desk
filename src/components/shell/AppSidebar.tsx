@@ -5,13 +5,16 @@ import {
   FolderOpen,
   KanbanSquare,
   LayoutDashboard,
+  Palette,
   PanelLeftClose,
   PanelLeftOpen,
+  ShieldCheck,
   Tv,
   Wrench,
 } from 'lucide-react';
 import { useWorkspace } from '@/app/WorkspaceContext';
 import { Tooltip } from '@/components/ui/Tooltip';
+import { formatDisplayPath } from '@/lib/utils';
 
 const STORAGE_WIDTH = 'channeldesk.sidebar.width';
 const STORAGE_COLLAPSED = 'channeldesk.sidebar.collapsed';
@@ -21,20 +24,23 @@ const MAX_WIDTH = 360;
 const COLLAPSED_WIDTH = 56;
 
 const NAV_ITEMS = [
-  { to: '/', label: 'Dashboard', icon: LayoutDashboard },
-  { to: '/content', label: 'Content Board', icon: KanbanSquare },
-  { to: '/channels', label: 'Channels', icon: Tv },
-  { to: '/tools', label: 'Tools', icon: Wrench },
-  { to: '/settings', label: 'Folders', icon: FolderCog },
+  { to: '/', label: 'Dashboard', icon: LayoutDashboard, iconColor: 'text-sky-500' },
+  { to: '/content', label: 'Content Board', icon: KanbanSquare, iconColor: 'text-violet-500' },
+  { to: '/channels', label: 'Channels', icon: Tv, iconColor: 'text-rose-500' },
+  { to: '/tools', label: 'Tools', icon: Wrench, iconColor: 'text-amber-500' },
+  { to: '/settings', label: 'Folders', icon: FolderCog, iconColor: 'text-emerald-500' },
+] as const;
+
+const SYSTEM_ITEMS = [
+  { to: '/theme', label: 'Appearance', tip: 'Theme Studio — colors, fonts, radius & tweakcn import', icon: Palette, iconColor: 'text-fuchsia-500' },
+  { to: '/transparency', label: 'How It Works', tip: 'Privacy, offline features & internet lookups', icon: ShieldCheck, iconColor: 'text-cyan-500' },
 ] as const;
 
 function readSavedWidth(): number {
   try {
     const val = Number(window.localStorage.getItem(STORAGE_WIDTH));
     if (Number.isFinite(val) && val >= MIN_WIDTH && val <= MAX_WIDTH) return val;
-  } catch {
-    // ignore storage access issues
-  }
+  } catch { /* noop */ }
   return DEFAULT_WIDTH;
 }
 
@@ -46,12 +52,6 @@ function readSavedCollapsed(): boolean {
   }
 }
 
-/**
- * Vercel/Supabase-grade desktop sidebar:
- * - Smooth drag-to-resize (188px–360px) with double-click reset
- * - Collapse/expand icon rail (56px) + Ctrl/Cmd+B shortcut
- * - Radix dark tooltips when collapsed + live channel quick-list
- */
 export function AppSidebar() {
   const { scan, connectFolder } = useWorkspace();
   const [width, setWidth] = useState<number>(readSavedWidth);
@@ -68,7 +68,6 @@ export function AppSidebar() {
     });
   }, []);
 
-  // Global Ctrl+B / Cmd+B shortcut to toggle sidebar
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'b') {
@@ -87,17 +86,14 @@ export function AppSidebar() {
     setDragging(true);
 
     const onMove = (ev: PointerEvent) => {
-      const delta = ev.clientX - startXRef.current;
-      const raw = startWidthRef.current + delta;
-      // Snap collapsed when dragged very narrow (< 130px)
+      const raw = startWidthRef.current + (ev.clientX - startXRef.current);
       if (raw < 130) {
         setCollapsed(true);
         try { window.localStorage.setItem(STORAGE_COLLAPSED, '1'); } catch { /* noop */ }
         return;
       }
-      const clamped = Math.max(MIN_WIDTH, Math.min(MAX_WIDTH, raw));
       setCollapsed(false);
-      setWidth(clamped);
+      setWidth(Math.max(MIN_WIDTH, Math.min(MAX_WIDTH, raw)));
     };
 
     const onUp = () => {
@@ -110,7 +106,6 @@ export function AppSidebar() {
     window.addEventListener('pointerup', onUp);
   };
 
-  // Persist final width whenever drag finishes
   useEffect(() => {
     if (dragging) return;
     try {
@@ -119,30 +114,26 @@ export function AppSidebar() {
     } catch { /* noop */ }
   }, [dragging, width, collapsed]);
 
-  const resetWidth = () => {
-    setCollapsed(false);
-    setWidth(DEFAULT_WIDTH);
-  };
-
   const effectiveWidth = collapsed ? COLLAPSED_WIDTH : width;
+  const displayRoot = scan ? formatDisplayPath(scan.rootPath) : '';
 
   return (
     <aside
       aria-label="Primary Sidebar"
       data-collapsed={collapsed ? 'true' : 'false'}
       style={{ width: effectiveWidth }}
-      className={`relative shrink-0 h-full bg-[#0d0d0f] border-r border-white/[0.08] flex flex-col select-none ${
+      className={`relative shrink-0 h-full bg-sidebar border-r border-sidebar-border flex flex-col select-none ${
         dragging ? '' : 'transition-[width] duration-150 ease-out'
       }`}
     >
       {/* Brand + Collapse Toggle */}
-      <div className={`h-12 border-b border-white/[0.08] flex items-center ${collapsed ? 'justify-center px-1.5' : 'justify-between px-3'}`}>
+      <div className={`h-12 border-b border-sidebar-border flex items-center ${collapsed ? 'justify-center px-1.5' : 'justify-between px-3'}`}>
         {!collapsed && (
           <Link to="/" className="flex items-center gap-2 min-w-0">
-            <div className="w-6 h-6 rounded-md bg-white text-black font-bold text-[10px] flex items-center justify-center shrink-0">
+            <div className="w-6 h-6 rounded-md bg-primary text-primary-foreground font-bold text-[10px] flex items-center justify-center shrink-0">
               CD
             </div>
-            <span className="text-[13px] font-semibold tracking-tight text-white truncate">ChannelDesk</span>
+            <span className="text-[13px] font-semibold tracking-tight text-foreground truncate">ChannelDesk</span>
           </Link>
         )}
 
@@ -151,37 +142,37 @@ export function AppSidebar() {
             type="button"
             onClick={toggleCollapsed}
             aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            className="w-7 h-7 rounded-md text-ink-muted hover:text-white hover:bg-white/[0.07] flex items-center justify-center cursor-pointer transition-colors"
+            className="w-7 h-7 rounded-md text-muted-foreground hover:text-foreground hover:bg-accent flex items-center justify-center cursor-pointer transition-colors"
           >
             {collapsed ? <PanelLeftOpen className="w-4 h-4" /> : <PanelLeftClose className="w-4 h-4" />}
           </button>
         </Tooltip>
       </div>
 
-      {/* Primary Navigation */}
+      {/* Primary Workspace Nav */}
       <nav className="p-2 flex flex-col gap-0.5">
         {!collapsed && (
-          <div className="px-2.5 pt-1 pb-1.5 text-[10px] font-medium uppercase tracking-wider text-ink-muted">
+          <div className="px-2.5 pt-1 pb-1.5 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
             Workspace
           </div>
         )}
-        {NAV_ITEMS.map(({ to, label, icon: Icon }) => {
+        {NAV_ITEMS.map(({ to, label, icon: Icon, iconColor }) => {
           const badge = to === '/channels' && scan ? scan.channels.length : null;
           return (
             <Tooltip key={to} content={badge !== null ? `${label} (${badge})` : label} side="right" disabled={!collapsed}>
               <Link
                 to={to}
                 activeOptions={{ exact: to === '/' }}
-                className={`group flex items-center rounded-md text-xs text-ink-secondary hover:bg-white/[0.05] hover:text-white transition-colors [&.active]:bg-white/[0.08] [&.active]:text-white [&.active]:font-medium ${
+                className={`group flex items-center rounded-md text-xs text-sidebar-foreground/85 hover:bg-accent hover:text-accent-foreground transition-colors [&.active]:bg-accent [&.active]:text-accent-foreground [&.active]:font-medium ${
                   collapsed ? 'h-9 justify-center px-0' : 'h-8 justify-between px-2.5'
                 }`}
               >
                 <span className="flex items-center gap-2.5 min-w-0">
-                  <Icon className="w-4 h-4 shrink-0" />
+                  <Icon className={`w-4 h-4 shrink-0 ${iconColor}`} />
                   {!collapsed && <span className="truncate">{label}</span>}
                 </span>
                 {!collapsed && badge !== null && (
-                  <span className="text-[10px] px-1.5 py-px rounded bg-white/[0.06] text-ink-muted tabular-nums">
+                  <span className="text-[10px] px-1.5 py-px rounded bg-secondary text-muted-foreground tabular-nums">
                     {badge}
                   </span>
                 )}
@@ -191,37 +182,36 @@ export function AppSidebar() {
         })}
       </nav>
 
-      {/* Live Channels Quick List (Supabase/Vercel project list feel) */}
-      <div className="flex-1 min-h-0 overflow-y-auto px-2 py-2 border-t border-white/[0.06]">
+      {/* Live Channels Quick List */}
+      <div className="flex-1 min-h-0 overflow-y-auto px-2 py-2 border-t border-sidebar-border">
         {!collapsed ? (
           <>
-            <div className="px-2.5 pb-1.5 text-[10px] font-medium uppercase tracking-wider text-ink-muted">
-              Channels
+            <div className="px-2.5 pb-1.5 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+              My Channels
             </div>
             {scan && scan.channels.length > 0 ? (
               <div className="space-y-0.5">
                 {scan.channels.map((ch) => {
-                  const count = scan.items.filter((i) => i.channelSlug === ch.slug).length;
+                  const count = scan.items.filter((i) => i.channelSlug === ch.slug && !i.meta.archived).length;
                   return (
-                    <Link
-                      key={ch.slug}
-                      to="/content"
-                      search={{ channel: ch.slug, kind: undefined }}
-                      className="h-7 px-2.5 rounded-md flex items-center justify-between gap-2 text-[11.5px] text-ink-secondary hover:bg-white/[0.05] hover:text-white transition-colors"
-                    >
-                      <span className="flex items-center gap-2 min-w-0">
-                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-400/80 shrink-0" />
-                        <span className="truncate">{ch.name}</span>
-                      </span>
-                      <span className="text-[10px] text-ink-muted tabular-nums shrink-0">{count}</span>
-                    </Link>
+                    <Tooltip key={ch.slug} content={`Open ${ch.name} on Content Board`} side="right">
+                      <Link
+                        to="/content"
+                        search={{ channel: ch.slug, kind: undefined }}
+                        className="h-7 px-2.5 rounded-md flex items-center justify-between gap-2 text-[11.5px] text-sidebar-foreground/80 hover:bg-accent hover:text-accent-foreground transition-colors"
+                      >
+                        <span className="flex items-center gap-2 min-w-0">
+                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
+                          <span className="truncate">{ch.name}</span>
+                        </span>
+                        <span className="text-[10px] text-muted-foreground tabular-nums shrink-0">{count}</span>
+                      </Link>
+                    </Tooltip>
                   );
                 })}
               </div>
             ) : (
-              <p className="px-2.5 text-[11px] text-ink-muted leading-snug">
-                No channels yet.
-              </p>
+              <p className="px-2.5 text-[11px] text-muted-foreground leading-snug">No channels yet.</p>
             )}
           </>
         ) : (
@@ -230,8 +220,9 @@ export function AppSidebar() {
               {scan.channels.slice(0, 6).map((ch) => (
                 <Tooltip key={ch.slug} content={ch.name} side="right">
                   <Link
-                    to="/channels"
-                    className="w-8 h-8 rounded-md bg-white/[0.05] hover:bg-white/[0.1] text-[10px] font-semibold text-ink-primary flex items-center justify-center border border-white/[0.06]"
+                    to="/content"
+                    search={{ channel: ch.slug, kind: undefined }}
+                    className="w-8 h-8 rounded-md bg-secondary hover:bg-accent text-[10px] font-semibold text-foreground flex items-center justify-center border border-border"
                   >
                     {ch.name.slice(0, 2).toUpperCase()}
                   </Link>
@@ -242,56 +233,74 @@ export function AppSidebar() {
         )}
       </div>
 
+      {/* Separate Bottom System Section (Appearance, How It Works, future Login/API) */}
+      <nav aria-label="App Settings" className="p-2 border-t border-sidebar-border flex flex-col gap-0.5">
+        {SYSTEM_ITEMS.map(({ to, label, tip, icon: Icon, iconColor }) => (
+          <Tooltip key={to} content={tip} side="right">
+            <Link
+              to={to}
+              className={`group flex items-center rounded-md text-xs text-sidebar-foreground/85 hover:bg-accent hover:text-accent-foreground transition-colors [&.active]:bg-accent [&.active]:text-accent-foreground [&.active]:font-medium ${
+                collapsed ? 'h-9 justify-center px-0' : 'h-8 gap-2.5 px-2.5'
+              }`}
+            >
+              <Icon className={`w-4 h-4 shrink-0 ${iconColor}`} />
+              {!collapsed && <span className="truncate">{label}</span>}
+            </Link>
+          </Tooltip>
+        ))}
+      </nav>
+
       {/* Connected Drive Footer */}
-      <div className={`border-t border-white/[0.08] ${collapsed ? 'p-2 flex justify-center' : 'p-2.5 space-y-1.5'}`}>
+      <div className={`border-t border-sidebar-border ${collapsed ? 'p-2 flex justify-center' : 'p-2.5 space-y-1.5'}`}>
         {collapsed ? (
-          <Tooltip content={scan ? `Root: ${scan.rootPath}` : 'Connect folder'} side="right">
+          <Tooltip content={scan ? `Folder: ${displayRoot}` : 'Connect folder'} side="right">
             <button
               type="button"
               onClick={() => void connectFolder()}
               aria-label="Connect or switch folder"
-              className="w-8 h-8 rounded-md text-ink-muted hover:text-white hover:bg-white/[0.07] flex items-center justify-center cursor-pointer"
+              className="w-8 h-8 rounded-md text-muted-foreground hover:text-foreground hover:bg-accent flex items-center justify-center cursor-pointer"
             >
-              <FolderOpen className="w-4 h-4" />
+              <FolderOpen className="w-4 h-4 text-amber-500" />
             </button>
           </Tooltip>
         ) : (
           <>
-            <Tooltip content={scan?.rootPath ?? 'Click to connect a root folder'} side="top">
+            <Tooltip content={scan ? `${displayRoot} — click to switch folder` : 'Click to connect a folder'} side="top">
               <button
                 type="button"
                 onClick={() => void connectFolder()}
-                className="w-full px-2 py-1.5 rounded-md bg-white/[0.03] hover:bg-white/[0.06] border border-white/[0.06] flex items-center gap-2 text-left cursor-pointer transition-colors"
+                className="w-full px-2 py-1.5 rounded-md bg-secondary/60 hover:bg-accent border border-border flex items-center gap-2 text-left cursor-pointer transition-colors"
               >
-                <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${scan ? 'bg-emerald-400' : 'bg-amber-400'}`} />
-                <span className="font-mono text-[10px] text-ink-secondary truncate flex-1">
-                  {scan ? scan.rootPath : 'Connect folder...'}
+                <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${scan ? 'bg-emerald-500' : 'bg-amber-500'}`} />
+                <span className="font-mono text-[10px] text-foreground truncate flex-1">
+                  {scan ? displayRoot : 'Connect folder...'}
                 </span>
               </button>
             </Tooltip>
-            <div className="px-1 flex items-center justify-between text-[9.5px] text-ink-muted">
+            <div className="px-1 flex items-center justify-between text-[9.5px] text-muted-foreground">
               <span>Saved on your PC</span>
-              <span className="font-mono opacity-75">Ctrl+B</span>
+              <span className="font-mono opacity-80">Ctrl+B</span>
             </div>
           </>
         )}
       </div>
 
       {/* Drag-to-Resize Handle */}
-      <div
-        role="separator"
-        aria-orientation="vertical"
-        aria-label="Resize sidebar"
-        onPointerDown={handleResizeStart}
-        onDoubleClick={resetWidth}
-        className={`absolute top-0 -right-[3px] w-[6px] h-full z-30 cursor-col-resize group`}
-      >
+      <Tooltip content="Drag to resize · Double-click to reset" side="right">
         <div
-          className={`mx-auto w-[2px] h-full transition-colors ${
-            dragging ? 'bg-white/60' : 'bg-transparent group-hover:bg-white/30'
-          }`}
-        />
-      </div>
+          role="separator"
+          aria-orientation="vertical"
+          aria-label="Resize sidebar"
+          onPointerDown={handleResizeStart}
+          onDoubleClick={() => {
+            setCollapsed(false);
+            setWidth(DEFAULT_WIDTH);
+          }}
+          className="absolute top-0 -right-[3px] w-[6px] h-full z-30 cursor-col-resize group"
+        >
+          <div className={`mx-auto w-[2px] h-full transition-colors ${dragging ? 'bg-foreground/60' : 'bg-transparent group-hover:bg-foreground/25'}`} />
+        </div>
+      </Tooltip>
     </aside>
   );
 }
