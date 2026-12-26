@@ -12,6 +12,11 @@
  */
 
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
+const YT_HEADERS = {
+  'User-Agent': UA,
+  'Accept-Language': 'en-US,en;q=0.9',
+  'Cookie': 'SOCS=CAI',
+};
 
 function extractVideoId(input: string): string | null {
   const s = input.trim();
@@ -42,7 +47,7 @@ function extractBalancedJson(html: string, marker: string): Record<string, unkno
   let depth = 0;
   let inStr = false;
   let esc = false;
-  for (let i = start; i < html.length && i < start + 2_200_000; i += 1) {
+  for (let i = start; i < html.length; i += 1) {
     const c = html[i];
     if (inStr) {
       if (esc) esc = false;
@@ -109,6 +114,15 @@ function parseSubCountApprox(text: string | null): number | null {
 function extractVideoIdsFromChannelHtml(html: string, limit = 3): string[] {
   const seen = new Set<string>();
   const out: string[] = [];
+  // Prefer long-form grid videoRenderer IDs first (Shorts don't expose yt_ad=1 reliably)
+  for (const m of html.matchAll(/"videoRenderer":\{"videoId":"([A-Za-z0-9_-]{11})"/g)) {
+    const id = m[1];
+    if (!seen.has(id)) {
+      seen.add(id);
+      out.push(id);
+      if (out.length >= limit) return out;
+    }
+  }
   for (const m of html.matchAll(/"videoId":"([A-Za-z0-9_-]{11})"/g)) {
     const id = m[1];
     if (!seen.has(id)) {
@@ -184,20 +198,33 @@ async function fetchRssVideoIds(channelId: string, limit = 3): Promise<string[]>
 }
 
 async function fetchVideoPage(vid: string) {
-  const r = await fetch(`https://www.youtube.com/watch?v=${vid}&hl=en`, {
-    headers: { 'User-Agent': UA, 'Accept-Language': 'en-US,en;q=0.9' },
-  });
+  const r = await fetch(`https://www.youtube.com/watch?v=${vid}&hl=en`, { headers: YT_HEADERS });
   if (!r.ok) throw new Error('Could not read YouTube watch page.');
   const html = await r.text();
-  const player = extractBalancedJson(html, 'ytInitialPlayerResponse = ');
+  let player = extractBalancedJson(html, 'ytInitialPlayerResponse = ');
   const watchData = extractBalancedJson(html, 'ytInitialData = ');
+  if (!asObj(player?.videoDetails)) {
+    // Fallback to YouTube Innertube player endpoint for metadata when watch HTML omits player response on cloud IPs
+    try {
+      const ir = await fetch('https://www.youtube.com/youtubei/v1/player?prettyPrint=false', {
+        method: 'POST',
+        headers: { ...YT_HEADERS, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          videoId: vid,
+          context: { client: { clientName: 'WEB', clientVersion: '2.20250101.00.00', hl: 'en', gl: 'US' } },
+        }),
+      });
+      if (ir.ok) {
+        const ip = (await ir.json()) as Record<string, unknown>;
+        if (asObj(ip?.videoDetails)) player = ip;
+      }
+    } catch { /* ignore fallback error */ }
+  }
   return { html, player, watchData };
 }
 
 async function fetchChannelPage(url: string) {
-  const r = await fetch(`${url}?hl=en`, {
-    headers: { 'User-Agent': UA, 'Accept-Language': 'en-US,en;q=0.9' },
-  });
+  const r = await fetch(`${url}?hl=en`, { headers: YT_HEADERS });
   if (!r.ok) throw new Error('Could not read YouTube channel page.');
   const html = await r.text();
   const data = extractBalancedJson(html, 'ytInitialData = ');
@@ -210,7 +237,18 @@ async function fetchChannelPage(url: string) {
   const avatarUrl = Array.isArray(thumbs) && thumbs.length > 0 ? asStr(asObj(thumbs[thumbs.length - 1])?.url) : '';
   const { subscriberText, videoCountText } = parseChannelCounts(html);
   const hasMembership = hasRealJoinClue(data);
-  const recentVideoIds = extractVideoIdsFromChannelHtml(html, 5);
+
+  let recentVideoIds: string[] = [];
+  try {
+    const vr = await fetch(`${url.replace(/\/+$/, '')}/videos?hl=en`, { headers: YT_HEADERS });
+    if (vr.ok) {
+      const vhtml = await vr.text();
+      recentVideoIds = extractVideoIdsFromChannelHtml(vhtml, 5);
+    }
+  } catch { /* fallback to home page HTML below */ }
+  if (recentVideoIds.length === 0) {
+    recentVideoIds = extractVideoIdsFromChannelHtml(html, 5);
+  }
 
   return {
     channelId,
@@ -378,25 +416,29 @@ export default async function handler(
         }, true);
       }
 
-      // Channel input: check Memberships + up to 3 recent public videos (RSS with instant HTML fallback)
+      // Channel input: check Memberships + up to 3 recent long-form videos (/videos tab first, RSS fallback)
       const ch = await fetchChannelPage(channelUrl!);
-      const rssIds = await fetchRssVideoIds(ch.channelId, 3);
-      const recentIds = rssIds.length > 0 ? rssIds : ch.recentVideoIds.slice(0, 3);
+      const recentIds = ch.recentVideoIds.length > 0
+        ? ch.recentVideoIds.slice(0, 3)
+        : await fetchRssVideoIds(ch.channelId, 3);
       const strongSignals: string[] = [];
       const weakSignals: string[] = [];
       if (ch.hasMembership) strongSignals.push('Channel Memberships (Join button) detected on channel page — requires active YPP');
 
       const videosChecked: Array<{ id: string; title: string; hasSuperThanks: boolean; hasAdSlots: boolean }> = [];
       let adVideoCount = 0;
+      let readableCount = 0;
       for (const rv of recentIds) {
         try {
           const { player, watchData } = await fetchVideoPage(rv);
           const vd = asObj(player?.videoDetails);
+          if (!vd) continue;
+          readableCount += 1;
           const sig = analyzeVideoMonetization(player, watchData);
           if (sig.hasAdSlots) adVideoCount += 1;
           videosChecked.push({
             id: rv,
-            title: asStr(vd?.title) || rv,
+            title: asStr(vd.title) || rv,
             hasSuperThanks: sig.hasSuperThanks || sig.hasJoin,
             hasAdSlots: sig.hasAdSlots,
           });
@@ -409,7 +451,7 @@ export default async function handler(
         } catch { /* skip single unavailable video */ }
       }
       if (adVideoCount > 0) {
-        weakSignals.push(`Active ad markers (yt_ad=1 / adPlacements) found on ${adVideoCount}/${videosChecked.length} recent video(s)`);
+        weakSignals.push(`Active ad markers (yt_ad=1 / adPlacements) found on ${adVideoCount}/${readableCount} recent video(s)`);
       }
 
       const subApprox = parseSubCountApprox(ch.subscriberText);
@@ -418,8 +460,8 @@ export default async function handler(
           ? 'Monetized (Confirmed YPP Features)'
           : subApprox !== null && subApprox < 500
             ? 'Not Monetized (Below 500 Subscribers)'
-            : videosChecked.length === 0
-              ? 'Could Not Load Recent Videos'
+            : readableCount === 0
+              ? 'Could Not Read Video Data (Use Desktop App)'
               : adVideoCount > 0
                 ? 'Likely Monetized (Active Ad Signals)'
                 : 'Likely Not Monetized (No Ad Signals)';
@@ -434,7 +476,10 @@ export default async function handler(
         strongSignals,
         weakSignals,
         videosChecked,
-        honestWarning: 'Note: Under YouTube’s Right to Monetize policy, YouTube can occasionally run ads on non-monetized or demonetized videos. Only YouTube Studio shows official Partner status.',
+        honestWarning:
+          readableCount === 0
+            ? 'YouTube withheld video player data from this cloud server IP (so we refuse to guess Not Monetized). Open the ChannelDesk Desktop App to check directly from your own IP.'
+            : 'Note: Under YouTube’s Right to Monetize policy, YouTube can occasionally run ads on non-monetized or demonetized videos. Only YouTube Studio shows official Partner status.',
       }, true);
     }
 

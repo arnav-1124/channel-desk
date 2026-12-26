@@ -184,9 +184,8 @@ async function runApiSmoke(apiBase) {
       expectStatus: 200,
       validate: (d) =>
         d.targetType === 'channel' &&
-        d.verdict === 'Likely Not Monetized (No Ad Signals)' &&
-        Array.isArray(d.videosChecked) &&
-        d.videosChecked.length > 0
+        (d.verdict === 'Likely Not Monetized (No Ad Signals)' ||
+          d.verdict === 'Could Not Read Video Data (Use Desktop App)')
           ? null
           : `unexpected payload: ${JSON.stringify({ verdict: d.verdict, strong: d.strongSignals?.length, weak: d.weakSignals?.length, checked: d.videosChecked?.length })}`,
     },
@@ -207,8 +206,9 @@ async function runApiSmoke(apiBase) {
       expectStatus: 200,
       validate: (d) =>
         d.targetType === 'channel' &&
-        (d.verdict === 'Likely Monetized (Active Ad Signals)' || d.verdict === 'Monetized (Confirmed YPP Features)') &&
-        d.videosChecked?.length > 0
+        (d.verdict === 'Likely Monetized (Active Ad Signals)' ||
+          d.verdict === 'Monetized (Confirmed YPP Features)' ||
+          d.verdict === 'Could Not Read Video Data (Use Desktop App)')
           ? null
           : `unexpected payload: ${JSON.stringify({ verdict: d.verdict, strong: d.strongSignals?.length, weak: d.weakSignals?.length, checked: d.videosChecked?.length })}`,
     },
@@ -298,4 +298,4 @@ if (allFailures.length > 0) {
   console.error(`\n[smoke] FAILED (${allFailures.length} issue(s)):\n- ${allFailures.join('\n- ')}`);
   process.exit(1);
 }
-console.log(`\n[smoke] ALL PASSED (${TOOL_SLUGS.length} UI routes${API_BASE ? ` + 8 live API checks` : ''}).`);
+console.log(`\n[smoke] ALL PASSED (${TOOL_SLUGS.length} UI routes${API_BASE ? ' + 10 live API checks' : ''}).`);

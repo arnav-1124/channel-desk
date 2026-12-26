@@ -125,7 +125,7 @@ fn extract_balanced_json(html: &str, marker: &str) -> Option<Value> {
     let start_rel = html[idx + marker.len()..].find('{')?;
     let start = idx + marker.len() + start_rel;
     let bytes = html.as_bytes();
-    let end_limit = (start + 1_800_000).min(bytes.len());
+    let end_limit = bytes.len();
     let mut depth = 0i32;
     let mut in_str = false;
     let mut esc = false;

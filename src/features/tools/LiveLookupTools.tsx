@@ -49,6 +49,7 @@ export function TagExtractorTool() {
   const run = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+    setData(null);
     setBusy(true);
     try {
       const res = await lookupPublicVideo(input);
@@ -175,6 +176,7 @@ export function VideoDataViewerTool() {
   const run = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+    setData(null);
     setBusy(true);
     try {
       setData(await lookupPublicVideo(input));
@@ -260,6 +262,7 @@ export function ChannelIdFinderTool() {
   const run = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+    setData(null);
     setBusy(true);
     try {
       setData(await lookupPublicChannel(input));
@@ -358,6 +361,7 @@ export function MonetizationSignalTool() {
   const run = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+    setReport(null);
     setBusy(true);
     try {
       setReport(await lookupMonetizationSignal(input));
@@ -381,7 +385,9 @@ export function MonetizationSignalTool() {
           ? 'Channels need at least 500 subscribers before YouTube lets them join the Partner Program.'
           : isLikelyNo
             ? 'YouTube returned no active ad markers (yt_ad=1 / adPlacements) or YPP buttons on the checked videos.'
-            : 'Could not load recent videos from YouTube right now. Try again in a moment.'
+            : report.verdict.includes('Cloud') || report.verdict.includes('Desktop')
+              ? 'YouTube withheld player data from this cloud server IP — we refuse to guess Not Monetized. Use the Desktop App for a direct home-IP check.'
+              : 'Could not load recent videos from YouTube right now. Try again in a moment.'
     : '';
 
   return (

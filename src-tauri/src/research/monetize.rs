@@ -81,22 +81,27 @@ fn parse_rss_ids(xml: &str, limit: usize) -> Vec<String> {
 
 fn parse_channel_html_video_ids(html: &str, limit: usize) -> Vec<String> {
     let mut ids = Vec::new();
-    let tag = "\"videoId\":\"";
-    let mut rest = html;
-    while let Some(pos) = rest.find(tag) {
-        let after = &rest[pos + tag.len()..];
-        if after.len() >= 12 && after.as_bytes()[11] == b'"' {
-            let id = &after[..11];
-            if id.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-')
-                && !ids.iter().any(|x| x == id)
-            {
-                ids.push(id.to_string());
-                if ids.len() >= limit {
-                    break;
+    // Prefer long-form grid videoRenderer IDs first (Shorts don't expose yt_ad=1 reliably)
+    for tag in ["\"videoRenderer\":{\"videoId\":\"", "\"videoId\":\""] {
+        let mut rest = html;
+        while let Some(pos) = rest.find(tag) {
+            let after = &rest[pos + tag.len()..];
+            if after.len() >= 12 && after.as_bytes()[11] == b'"' {
+                let id = &after[..11];
+                if id.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-')
+                    && !ids.iter().any(|x| x == id)
+                {
+                    ids.push(id.to_string());
+                    if ids.len() >= limit {
+                        return ids;
+                    }
                 }
             }
+            rest = &after[1..];
         }
-        rest = &after[1..];
+        if !ids.is_empty() {
+            break;
+        }
     }
     ids
 }
@@ -208,7 +213,9 @@ pub async fn lookup_monetization_signal(target: String) -> Result<MonetizationCh
         let c = client()?;
         let sep = if url.contains('?') { '&' } else { '?' };
         let ch_html = c.get(format!("{url}{sep}hl=en"))
-            .header("Accept-Language", "en-US,en;q=0.9").send()
+            .header("Accept-Language", "en-US,en;q=0.9")
+            .header("Cookie", "SOCS=CAI")
+            .send()
             .map_err(|e| format!("Could not reach YouTube channel page: {e}"))?
             .text().map_err(|e| e.to_string())?;
         let data = extract_balanced_json(&ch_html, "ytInitialData = ")
@@ -224,26 +231,31 @@ pub async fn lookup_monetization_signal(target: String) -> Result<MonetizationCh
             strong.push("Channel Memberships (Join button) detected on channel page — requires active YPP".to_string());
         }
         let mut recent_ids = Vec::new();
-        if !ch_id.is_empty() {
+        let videos_url = format!("{}/videos?hl=en", url.trim_end_matches('/'));
+        if let Ok(vresp) = c.get(&videos_url).header("Accept-Language", "en-US,en;q=0.9").header("Cookie", "SOCS=CAI").send() {
+            if let Ok(vhtml) = vresp.text() {
+                recent_ids = parse_channel_html_video_ids(&vhtml, 3);
+            }
+        }
+        if recent_ids.is_empty() {
+            recent_ids = parse_channel_html_video_ids(&ch_html, 3);
+        }
+        if recent_ids.is_empty() && !ch_id.is_empty() {
             if let Ok(rss_resp) = c.get(format!("https://www.youtube.com/feeds/videos.xml?channel_id={ch_id}")).send() {
                 if let Ok(xml) = rss_resp.text() {
                     recent_ids = parse_rss_ids(&xml, 3);
                 }
             }
         }
-        if recent_ids.is_empty() {
-            recent_ids = parse_channel_html_video_ids(&ch_html, 3);
-        }
         let mut rows = Vec::new();
         let mut ad_count = 0usize;
         for rv in recent_ids {
-            if let Ok(vr) = c.get(format!("https://www.youtube.com/watch?v={rv}&hl=en")).send() {
+            if let Ok(vr) = c.get(format!("https://www.youtube.com/watch?v={rv}&hl=en")).header("Accept-Language", "en-US,en;q=0.9").header("Cookie", "SOCS=CAI").send() {
                 if let Ok(vh) = vr.text() {
                     let pr = extract_balanced_json(&vh, "ytInitialPlayerResponse = ");
                     let wd = extract_balanced_json(&vh, "ytInitialData = ");
-                    let v_title = pr.as_ref()
-                        .and_then(|p| p.get("videoDetails").and_then(|v| v.get("title")).and_then(Value::as_str).map(|s| s.to_string()))
-                        .unwrap_or_else(|| rv.clone());
+                    let Some(vd) = pr.as_ref().and_then(|p| p.get("videoDetails")) else { continue; };
+                    let v_title = vd.get("title").and_then(Value::as_str).unwrap_or(&rv).to_string();
                     let st = has_real_thanks_clue(wd.as_ref());
                     let jn = has_real_join_clue(wd.as_ref());
                     let (ads, _) = has_active_yt_ad_signals(pr.as_ref());
