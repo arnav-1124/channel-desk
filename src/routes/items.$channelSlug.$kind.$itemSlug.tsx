@@ -38,10 +38,10 @@ function ItemWorkspacePage() {
   if (!scan || !item) {
     return (
       <div className="p-8 max-w-4xl mx-auto space-y-3 text-xs">
-        <Link to="/content" className="inline-flex items-center gap-1.5 text-ink-secondary hover:text-white">
+        <Link to="/content" className="inline-flex items-center gap-1.5 text-muted-foreground hover:text-foreground">
           <ArrowLeft className="w-3.5 h-3.5" /> Back to Content Board
         </Link>
-        <div className="rounded-xl border border-border-subtle bg-surface p-8 text-center text-ink-muted">
+        <div className="rounded-xl border border-border bg-card p-8 text-center text-muted-foreground">
           Item not found in connected folder. Connect the folder on Overview and try again.
         </div>
       </div>
@@ -52,37 +52,37 @@ function ItemWorkspacePage() {
     <div className="p-6 max-w-6xl mx-auto space-y-5">
       <header className="space-y-3">
         <div className="flex items-center justify-between gap-3">
-          <Link to="/content" className="inline-flex items-center gap-1.5 text-xs text-ink-secondary hover:text-white">
+          <Link to="/content" className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground">
             <ArrowLeft className="w-3.5 h-3.5" /> Back to Content Board
           </Link>
           <button
             type="button"
             onClick={() => void tauriStorageAdapter.revealFolder(item.folderPath).catch((e) => notify(e instanceof Error ? e.message : 'Failed opening folder'))}
-            className="h-7 px-2.5 rounded-md border border-border-subtle bg-elevated text-[11px] inline-flex items-center gap-1.5 cursor-pointer hover:bg-white/[0.08]"
+            className="h-7 px-2.5 rounded-md border border-border bg-secondary text-foreground text-[11px] inline-flex items-center gap-1.5 cursor-pointer hover:bg-accent"
           >
-            <FolderOpen className="w-3 h-3" /> Open Folder
+            <FolderOpen className="w-3 h-3 text-amber-500" /> Open Folder
           </button>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
           <KindBadge kind={item.kind} />
-          <h1 className="text-xl font-semibold tracking-tight">{item.meta.title || item.slug}</h1>
-          <span className="text-xs text-ink-muted">· {channel?.name ?? item.channelSlug}</span>
+          <h1 className="text-xl font-semibold tracking-tight text-foreground">{item.meta.title || item.slug}</h1>
+          <span className="text-xs text-muted-foreground">· {channel?.name ?? item.channelSlug}</span>
         </div>
 
-        <nav className="flex flex-wrap gap-1 border-b border-border-subtle">
+        <nav className="flex flex-wrap gap-1 border-b border-border">
           {TABS.map((t) => (
             <button
               key={t.id}
               type="button"
               onClick={() => setTab(t.id)}
               className={`px-3 py-2 text-xs border-b-2 -mb-px transition-colors cursor-pointer ${
-                tab === t.id ? 'border-white text-white font-medium' : 'border-transparent text-ink-muted hover:text-ink-primary'
+                tab === t.id ? 'border-foreground text-foreground font-medium' : 'border-transparent text-muted-foreground hover:text-foreground'
               }`}
             >
               {t.label}
               {t.id === 'review' && item.unresolvedNotes > 0 && (
-                <span className="ml-1.5 px-1.5 py-px rounded-full bg-amber-500/20 text-amber-200 text-[10px]">
+                <span className="ml-1.5 px-1.5 py-px rounded-full bg-amber-500/20 text-amber-700 dark:text-amber-300 text-[10px]">
                   {item.unresolvedNotes}
                 </span>
               )}

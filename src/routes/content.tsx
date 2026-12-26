@@ -26,14 +26,14 @@ export const Route = createFileRoute('/content')({
 });
 
 const FUNNEL_COLORS: Record<ContentStatus, string> = {
-  idea: 'bg-zinc-600',
-  script: 'bg-sky-500/70',
-  audio: 'bg-cyan-500/70',
-  production: 'bg-indigo-500/80',
-  edit: 'bg-violet-500/80',
-  review: 'bg-amber-400/85',
-  ready: 'bg-emerald-400',
-  published: 'bg-white',
+  idea: 'bg-zinc-500',
+  script: 'bg-sky-500',
+  audio: 'bg-cyan-500',
+  production: 'bg-indigo-500',
+  edit: 'bg-violet-500',
+  review: 'bg-amber-500',
+  ready: 'bg-emerald-500',
+  published: 'bg-primary',
 };
 
 function ContentPipelinePage() {
@@ -127,7 +127,7 @@ function ContentPipelinePage() {
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="text-xl font-semibold tracking-tight">Content Board</h1>
-          <p className="text-xs text-ink-secondary mt-0.5">
+          <p className="text-xs text-muted-foreground mt-0.5">
             Create videos, Shorts, and posts, drag cards across stages, reorder inside any column, and click any card to edit in a side panel.
           </p>
         </div>
@@ -152,7 +152,7 @@ function ContentPipelinePage() {
       </header>
 
       {error && (
-        <div className="rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-2.5 text-xs text-red-200 flex items-center justify-between gap-2">
+        <div className="rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-2.5 text-xs text-destructive flex items-center justify-between gap-2">
           <span className="flex items-center gap-2"><AlertCircle className="w-4 h-4 shrink-0" />{error}</span>
           <button type="button" onClick={clearError} className="text-[11px] underline cursor-pointer">Dismiss</button>
         </div>
@@ -178,7 +178,7 @@ function ContentPipelinePage() {
                   );
                 })}
               </div>
-              <span className="font-mono text-ink-secondary shrink-0">{readyCount}/{filtered.length} ready</span>
+              <span className="font-mono text-muted-foreground shrink-0">{readyCount}/{filtered.length} ready</span>
             </div>
           )}
 
@@ -252,8 +252,8 @@ function ContentPipelinePage() {
                     }`}
                   >
                     <div className="px-1 flex items-center justify-between text-[11px] shrink-0">
-                      <span className="font-semibold uppercase tracking-wider text-ink-secondary">{STATUS_LABELS[status]}</span>
-                      <span className="text-ink-muted tabular-nums">{col.length}</span>
+                      <span className="font-semibold uppercase tracking-wider text-muted-foreground">{STATUS_LABELS[status]}</span>
+                      <span className="text-muted-foreground tabular-nums">{col.length}</span>
                     </div>
                     <div className="space-y-2 overflow-y-auto pr-0.5 min-h-[84px]">
                       {rows}
@@ -307,12 +307,12 @@ function ContentPipelinePage() {
                             </button>
                           </td>
                           <td className="py-2.5 px-3"><KindBadge kind={it.kind} /></td>
-                          <td className="py-2.5 px-3 text-ink-secondary">{it.channelSlug}</td>
-                          <td className="py-2.5 px-3 font-mono text-[11px] text-ink-muted">{it.meta.scheduledFor ?? '—'}</td>
+                          <td className="py-2.5 px-3 text-muted-foreground">{it.channelSlug}</td>
+                          <td className="py-2.5 px-3 font-mono text-[11px] text-muted-foreground">{it.meta.scheduledFor ?? '—'}</td>
                           <td className="py-2.5 px-3">
                             <Select compact value={it.meta.status} onValueChange={(v) => void handleStatusChange(it, v as ContentStatus)} options={STATUS_ORDER.map((s) => ({ value: s, label: STATUS_LABELS[s] }))} />
                           </td>
-                          <td className="py-2.5 px-3 text-ink-muted">
+                          <td className="py-2.5 px-3 text-muted-foreground">
                             {it.warnings.length === 0 ? <span className="text-emerald-400">Ready</span> : it.warnings.join(' · ')}
                           </td>
                         </tr>

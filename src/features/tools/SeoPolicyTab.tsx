@@ -31,13 +31,7 @@ export function SeoPolicyTab() {
     if (selectedItem) return scoreWorkspaceItem(selectedItem);
     const tags = customTags.split(',').map((t) => t.trim()).filter(Boolean);
     const hashtags = (customDesc.match(/#[\p{L}\p{N}_]+/gu) ?? []).slice(0, 10);
-    return scoreSeoMetadata({
-      kind: 'video',
-      title: customTitle,
-      description: customDesc,
-      tags,
-      hashtags,
-    });
+    return scoreSeoMetadata({ kind: 'video', title: customTitle, description: customDesc, tags, hashtags });
   }, [selectedItem, customTitle, customDesc, customTags]);
 
   const policyText = selectedItem
@@ -65,24 +59,23 @@ export function SeoPolicyTab() {
   return (
     <div className="space-y-4 text-xs">
       <div className="grid grid-cols-1 lg:grid-cols-[1.2fr_1fr] gap-4">
-        {/* Deterministic SEO Score Checker */}
-        <section className="rounded-xl border border-white/[0.08] bg-surface p-5 space-y-4">
+        <section className="rounded-xl border border-border bg-card p-5 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 className="text-sm font-semibold text-white">Local SEO Score Checker</h2>
-              <p className="text-[11px] text-ink-muted">Audits title, depth, chapters, tags, hashtags, thumbnail &amp; captions.</p>
+              <h2 className="text-sm font-semibold text-foreground">Local SEO Score Checker</h2>
+              <p className="text-[11px] text-muted-foreground">Audits title, depth, chapters, tags, hashtags, thumbnail &amp; captions.</p>
             </div>
             <div className="flex items-center gap-2">
-              <span className="text-2xl font-bold font-mono text-white tabular-nums">{seo.score}</span>
+              <span className="text-2xl font-bold font-mono text-foreground tabular-nums">{seo.score}</span>
               <span
                 className={`px-2 py-0.5 rounded-md text-xs font-bold border ${
                   seo.grade === 'A'
-                    ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-300'
+                    ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-700 dark:text-emerald-300'
                     : seo.grade === 'B'
-                      ? 'bg-sky-500/15 border-sky-500/30 text-sky-300'
+                      ? 'bg-sky-500/15 border-sky-500/30 text-sky-700 dark:text-sky-300'
                       : seo.grade === 'C'
-                        ? 'bg-amber-500/15 border-amber-500/30 text-amber-200'
-                        : 'bg-red-500/15 border-red-500/30 text-red-300'
+                        ? 'bg-amber-500/15 border-amber-500/30 text-amber-700 dark:text-amber-300'
+                        : 'bg-rose-500/15 border-rose-500/30 text-rose-700 dark:text-rose-300'
                 }`}
               >
                 {seo.grade}
@@ -91,7 +84,7 @@ export function SeoPolicyTab() {
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <span className="text-[11px] text-ink-secondary">Source</span>
+            <span className="text-[11px] text-muted-foreground">Source</span>
             <Select
               ariaLabel="Select item to audit"
               value={selectedKey}
@@ -108,59 +101,42 @@ export function SeoPolicyTab() {
 
           {selectedKey === 'custom' && (
             <div className="space-y-2.5">
-              <input
-                value={customTitle}
-                onChange={(e) => setCustomTitle(e.target.value)}
-                placeholder="Video title..."
-                className="w-full h-9 px-3 rounded-md bg-canvas border border-white/[0.1] text-white"
-              />
-              <textarea
-                rows={3}
-                value={customDesc}
-                onChange={(e) => setCustomDesc(e.target.value)}
-                placeholder="Description with 00:00 chapters and #hashtags..."
-                className="w-full p-3 rounded-md bg-canvas border border-white/[0.1] font-mono text-[11px] text-white"
-              />
-              <input
-                value={customTags}
-                onChange={(e) => setCustomTags(e.target.value)}
-                placeholder="Tags (comma separated)..."
-                className="w-full h-9 px-3 rounded-md bg-canvas border border-white/[0.1] text-white"
-              />
+              <input value={customTitle} onChange={(e) => setCustomTitle(e.target.value)} placeholder="Video title..." className="w-full h-9 px-3 rounded-md bg-background border border-input text-foreground focus:outline-none focus:border-ring" />
+              <textarea rows={3} value={customDesc} onChange={(e) => setCustomDesc(e.target.value)} placeholder="Description with 00:00 chapters and #hashtags..." className="w-full p-3 rounded-md bg-background border border-input font-mono text-[11px] text-foreground focus:outline-none focus:border-ring" />
+              <input value={customTags} onChange={(e) => setCustomTags(e.target.value)} placeholder="Tags (comma separated)..." className="w-full h-9 px-3 rounded-md bg-background border border-input text-foreground focus:outline-none focus:border-ring" />
             </div>
           )}
 
-          <div className="divide-y divide-white/[0.06]">
+          <div className="divide-y divide-border">
             {seo.rows.map((r) => (
               <div key={r.id} className="py-2 flex items-center justify-between gap-3">
-                <span className="flex items-center gap-2 text-ink-primary">
+                <span className="flex items-center gap-2 text-foreground">
                   {r.passed ? (
-                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
                   ) : (
-                    <AlertTriangle className="w-3.5 h-3.5 text-amber-300 shrink-0" />
+                    <AlertTriangle className="w-3.5 h-3.5 text-amber-500 shrink-0" />
                   )}
                   <span>{r.label}</span>
                 </span>
-                <span className="text-[11px] text-ink-muted text-right">
-                  {r.hint} · <span className="font-mono text-white">{r.points}/{r.maxPoints}</span>
+                <span className="text-[11px] text-muted-foreground text-right">
+                  {r.hint} · <span className="font-mono text-foreground">{r.points}/{r.maxPoints}</span>
                 </span>
               </div>
             ))}
           </div>
         </section>
 
-        {/* Policy Risk Pre-Check */}
-        <section className="rounded-xl border border-white/[0.08] bg-surface p-5 space-y-3">
+        <section className="rounded-xl border border-border bg-card p-5 space-y-3">
           <div className="flex items-center gap-2">
-            <ShieldAlert className="w-4 h-4 text-amber-300" />
-            <h2 className="text-sm font-semibold text-white">Policy Risk Pre-Check (Local)</h2>
+            <ShieldAlert className="w-4 h-4 text-amber-500" />
+            <h2 className="text-sm font-semibold text-foreground">Policy Risk Pre-Check (Local)</h2>
           </div>
-          <p className="text-[11px] text-ink-muted leading-relaxed">
-            Scans your title, description &amp; tags for common advertiser-unfriendly patterns before upload. This is a <strong className="text-ink-secondary">local hint only</strong>, not official YouTube demonetization status.
+          <p className="text-[11px] text-muted-foreground leading-relaxed">
+            Scans your title, description &amp; tags for common advertiser-unfriendly patterns before upload. This is a <strong className="text-foreground">local hint only</strong>, not official YouTube demonetization status.
           </p>
 
           {policyHits.length === 0 ? (
-            <div className="rounded-lg border border-emerald-500/20 bg-emerald-500/10 p-3.5 text-emerald-200 flex items-center gap-2">
+            <div className="rounded-lg border border-emerald-500/25 bg-emerald-500/10 p-3.5 text-emerald-700 dark:text-emerald-300 flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 shrink-0" />
               <span>No flagged terms detected in the current metadata.</span>
             </div>
@@ -171,13 +147,13 @@ export function SeoPolicyTab() {
                   key={`${h.category}-${h.term}`}
                   className={`rounded-lg border p-3 space-y-1 ${
                     h.severity === 'high'
-                      ? 'border-red-500/30 bg-red-500/10 text-red-200'
-                      : 'border-amber-500/30 bg-amber-500/10 text-amber-100'
+                      ? 'border-destructive/35 bg-destructive/10 text-destructive'
+                      : 'border-amber-500/35 bg-amber-500/10 text-amber-800 dark:text-amber-300'
                   }`}
                 >
                   <div className="flex items-center justify-between">
                     <span className="font-semibold">{h.category}</span>
-                    <span className="font-mono text-[10px] px-1.5 py-px rounded bg-black/30">&ldquo;{h.term}&rdquo;</span>
+                    <span className="font-mono text-[10px] px-1.5 py-px rounded bg-background/60">&ldquo;{h.term}&rdquo;</span>
                   </div>
                   <p className="text-[11px] opacity-90">{h.note}</p>
                 </div>
@@ -187,14 +163,13 @@ export function SeoPolicyTab() {
         </section>
       </div>
 
-      {/* Offline YouTube Studio Report Importer */}
-      <section className="rounded-xl border border-white/[0.08] bg-surface p-5 space-y-4">
+      <section className="rounded-xl border border-border bg-card p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <FileSpreadsheet className="w-4 h-4 text-emerald-400" />
+            <FileSpreadsheet className="w-4 h-4 text-emerald-500" />
             <div>
-              <h2 className="text-sm font-semibold text-white">YouTube Studio Report Viewer</h2>
-              <p className="text-[11px] text-ink-muted">
+              <h2 className="text-sm font-semibold text-foreground">YouTube Studio Report Viewer</h2>
+              <p className="text-[11px] text-muted-foreground">
                 In YouTube Studio, open Analytics → Export and drop the downloaded spreadsheet here to see your real views, watch hours, and earnings privately.
               </p>
             </div>
@@ -202,41 +177,26 @@ export function SeoPolicyTab() {
           <button
             type="button"
             onClick={() => fileRef.current?.click()}
-            className="h-8 px-3 rounded-md border border-white/[0.12] bg-elevated hover:bg-white/[0.08] inline-flex items-center gap-1.5 cursor-pointer"
+            className="h-8 px-3 rounded-md border border-border bg-secondary hover:bg-accent text-foreground inline-flex items-center gap-1.5 cursor-pointer"
           >
-            <Upload className="w-3.5 h-3.5" /> Choose Report File
+            <Upload className="w-3.5 h-3.5 text-sky-500" /> Choose Report File
           </button>
-          <input
-            ref={fileRef}
-            type="file"
-            accept=".csv,text/csv"
-            className="hidden"
-            onChange={(e) => {
-              const f = e.target.files?.[0];
-              if (f) void loadCsvFile(f);
-            }}
-          />
+          <input ref={fileRef} type="file" accept=".csv,text/csv" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) void loadCsvFile(f); }} />
         </div>
 
         <div
           onDragOver={(e) => e.preventDefault()}
-          onDrop={(e) => {
-            e.preventDefault();
-            const f = e.dataTransfer.files?.[0];
-            if (f) void loadCsvFile(f);
-          }}
-          className="rounded-lg border border-dashed border-white/[0.14] bg-canvas p-5 text-center text-ink-muted"
+          onDrop={(e) => { e.preventDefault(); const f = e.dataTransfer.files?.[0]; if (f) void loadCsvFile(f); }}
+          className="rounded-lg border border-dashed border-border bg-background p-5 text-center text-muted-foreground"
         >
           {csvName ? (
-            <span className="text-emerald-300 font-medium">Loaded {csvName} ({csvSummary?.rowCount ?? 0} rows)</span>
+            <span className="text-emerald-600 dark:text-emerald-400 font-medium">Loaded {csvName} ({csvSummary?.rowCount ?? 0} rows)</span>
           ) : (
             <span>Drag &amp; drop a YouTube Studio spreadsheet (.csv) here — it stays private on your computer.</span>
           )}
         </div>
 
-        {csvError && (
-          <div className="rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-red-200">{csvError}</div>
-        )}
+        {csvError && <div className="rounded-lg border border-destructive/35 bg-destructive/10 px-3 py-2 text-destructive">{csvError}</div>}
 
         {csvSummary && (
           <div className="space-y-3">
@@ -245,13 +205,13 @@ export function SeoPolicyTab() {
               <CsvStat label="Views" value={csvSummary.totalViews.toLocaleString()} />
               <CsvStat label="Watch Hrs" value={csvSummary.totalWatchHours.toFixed(1)} />
               <CsvStat label="Subscribers" value={csvSummary.totalSubscribers.toLocaleString()} />
-              <CsvStat label="Revenue" value={csvSummary.totalRevenue !== null ? `$${csvSummary.totalRevenue.toFixed(2)}` : '—'} accent="text-emerald-400" />
+              <CsvStat label="Revenue" value={csvSummary.totalRevenue !== null ? `$${csvSummary.totalRevenue.toFixed(2)}` : '—'} accent="text-emerald-600 dark:text-emerald-400" />
               <CsvStat label="Avg RPM" value={csvSummary.avgRpm !== null ? `$${csvSummary.avgRpm.toFixed(2)}` : '—'} />
             </div>
 
-            <div className="rounded-lg border border-white/[0.06] bg-canvas overflow-x-auto">
+            <div className="rounded-lg border border-border bg-background overflow-x-auto">
               <table className="w-full text-left text-[11px]">
-                <thead className="border-b border-white/[0.06] text-ink-muted uppercase tracking-wider text-[10px]">
+                <thead className="border-b border-border bg-muted/40 text-muted-foreground uppercase tracking-wider text-[10px]">
                   <tr>
                     <th className="py-2 px-3">Top Entry</th>
                     <th className="py-2 px-3 text-right">Views</th>
@@ -259,13 +219,13 @@ export function SeoPolicyTab() {
                     <th className="py-2 px-3 text-right">Revenue</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-white/[0.04]">
+                <tbody className="divide-y divide-border">
                   {csvSummary.topRows.map((r, i) => (
                     <tr key={`${r.label}-${i}`}>
-                      <td className="py-2 px-3 text-white truncate max-w-[340px]">{r.label}</td>
-                      <td className="py-2 px-3 text-right font-mono text-ink-secondary">{r.views.toLocaleString()}</td>
-                      <td className="py-2 px-3 text-right font-mono text-ink-secondary">{r.watchHours.toFixed(1)}</td>
-                      <td className="py-2 px-3 text-right font-mono text-emerald-300">{r.revenue !== null ? `$${r.revenue.toFixed(2)}` : '—'}</td>
+                      <td className="py-2 px-3 text-foreground truncate max-w-[340px]">{r.label}</td>
+                      <td className="py-2 px-3 text-right font-mono text-muted-foreground">{r.views.toLocaleString()}</td>
+                      <td className="py-2 px-3 text-right font-mono text-muted-foreground">{r.watchHours.toFixed(1)}</td>
+                      <td className="py-2 px-3 text-right font-mono text-emerald-600 dark:text-emerald-400">{r.revenue !== null ? `$${r.revenue.toFixed(2)}` : '—'}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -280,9 +240,9 @@ export function SeoPolicyTab() {
 
 function CsvStat({ label, value, accent }: { label: string; value: string; accent?: string }) {
   return (
-    <div className="rounded-lg border border-white/[0.06] bg-canvas px-3 py-2">
-      <div className="text-[10px] uppercase tracking-wider text-ink-muted">{label}</div>
-      <div className={`text-base font-semibold font-mono mt-0.5 tabular-nums ${accent ?? 'text-white'}`}>{value}</div>
+    <div className="rounded-lg border border-border bg-background px-3 py-2">
+      <div className="text-[10px] uppercase tracking-wider text-muted-foreground">{label}</div>
+      <div className={`text-base font-semibold font-mono mt-0.5 tabular-nums ${accent ?? 'text-foreground'}`}>{value}</div>
     </div>
   );
 }

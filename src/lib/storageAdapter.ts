@@ -43,6 +43,22 @@ export function isTauriRuntime(): boolean {
   return typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window;
 }
 
+import {
+  createWebChannel,
+  createWebItem,
+  pickWebRootFolder,
+  readWebItemText,
+  readWebReviewNotes,
+  saveWebReviewNotes,
+  scanWebWorkspace,
+  supportsWebDirectoryPicker,
+  updateWebChannelMeta,
+  updateWebItemMeta,
+  writeWebItemText,
+} from './webFsAdapter';
+
+export { supportsWebDirectoryPicker };
+
 function assertTauri() {
   if (!isTauriRuntime()) {
     throw new Error('This action requires the ChannelDesk desktop shell (`npm run tauri dev`).');
@@ -151,3 +167,41 @@ export const tauriStorageAdapter: StorageAdapter = {
     return convertFileSrc(absPath);
   },
 };
+
+/** Browser File System Access API adapter (Chrome/Edge) — lets users open local/G-Drive folders right on the web! */
+export const webStorageAdapter: StorageAdapter = {
+  async getAppConfig() {
+    return { lastRootPath: null, recentRoots: [] };
+  },
+  async setLastRoot(rootPath) {
+    return { lastRootPath: rootPath, recentRoots: [rootPath] };
+  },
+  pickRootFolder: pickWebRootFolder,
+  scanWorkspace: () => scanWebWorkspace(),
+  createChannel: (_root, input) => createWebChannel(input),
+  updateChannelMeta: (_root, meta) => updateWebChannelMeta(meta),
+  createItem: (_root, input) => createWebItem(input),
+  updateItemMeta: (_root, meta) => updateWebItemMeta(meta),
+  readItemText: (_root, ch, kind, slug, f) => readWebItemText(ch, kind, slug, f),
+  writeItemText: (_root, ch, kind, slug, f, content) => writeWebItemText(ch, kind, slug, f, content),
+  readReviewNotes: (_root, ch, kind, slug) => readWebReviewNotes(ch, kind, slug),
+  saveReviewNotes: (_root, ch, kind, slug, notes) => saveWebReviewNotes(ch, kind, slug, notes),
+  async createSampleWorkspace() {
+    await createWebChannel({ name: 'Sample Channel', language: 'en' });
+    await createWebItem({ channelSlug: 'sample-channel', kind: 'video', title: 'First Video Idea' });
+    return scanWebWorkspace();
+  },
+  async revealFolder() {
+    throw new Error('Opening folders in Explorer requires the Desktop App.');
+  },
+  toMediaUrl(absPath) {
+    return absPath;
+  },
+};
+
+export const activeStorageAdapter: StorageAdapter = new Proxy({} as StorageAdapter, {
+  get(_target, prop) {
+    const impl = isTauriRuntime() ? tauriStorageAdapter : webStorageAdapter;
+    return impl[prop as keyof StorageAdapter];
+  },
+});

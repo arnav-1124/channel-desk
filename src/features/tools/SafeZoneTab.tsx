@@ -128,28 +128,28 @@ export function SafeZoneTab() {
   };
 
   return (
-    <div className="rounded-xl border border-white/[0.08] bg-surface p-5 space-y-4 text-xs">
+    <div className="rounded-xl border border-border bg-card p-5 space-y-4 text-xs">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <ImageIcon className="w-4 h-4 text-sky-300" />
+          <ImageIcon className="w-4 h-4 text-rose-500" />
           <div>
-            <h2 className="text-sm font-semibold text-white">Thumbnail &amp; Banner Resizer</h2>
-            <p className="text-[11px] text-ink-muted">Resize any picture to the exact YouTube size right on your computer, with guides showing what gets cropped on phones and TVs.</p>
+            <h2 className="text-sm font-semibold text-foreground">Thumbnail &amp; Banner Resizer</h2>
+            <p className="text-[11px] text-muted-foreground">Resize any picture to the exact YouTube size right on your computer, with guides showing what gets cropped on phones and TVs.</p>
           </div>
         </div>
         <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={() => fileRef.current?.click()}
-            className="h-8 px-3 rounded-md border border-white/[0.12] bg-elevated hover:bg-white/[0.08] inline-flex items-center gap-1.5 cursor-pointer"
+            className="h-8 px-3 rounded-md border border-border bg-secondary hover:bg-accent text-foreground inline-flex items-center gap-1.5 cursor-pointer"
           >
-            <Upload className="w-3.5 h-3.5" /> {fileName ? 'Replace Image' : 'Load Image'}
+            <Upload className="w-3.5 h-3.5 text-sky-500" /> {fileName ? 'Replace Image' : 'Load Image'}
           </button>
           <button
             type="button"
             disabled={!imgEl}
             onClick={exportPng}
-            className="h-8 px-3.5 rounded-md bg-white text-black font-medium hover:bg-white/90 inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-35"
+            className="h-8 px-3.5 rounded-md bg-primary text-primary-foreground font-medium hover:opacity-90 inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-35"
           >
             <Download className="w-3.5 h-3.5" /> Export PNG
           </button>
@@ -175,12 +175,12 @@ export function SafeZoneTab() {
         />
         <div className="space-y-1">
           <div className="flex justify-between text-[11px]">
-            <span className="text-ink-secondary">Zoom</span>
-            <span className="font-mono text-white">{zoom}%</span>
+            <span className="text-muted-foreground">Zoom</span>
+            <span className="font-mono text-foreground">{zoom}%</span>
           </div>
           <Slider ariaLabel="Image zoom" min={50} max={220} step={2} value={zoom} onChange={setZoom} />
         </div>
-        <label className="flex items-center gap-2 text-ink-secondary pt-2 md:pt-0">
+        <label className="flex items-center gap-2 text-muted-foreground pt-2 md:pt-0">
           <Switch checked={showGuides} onCheckedChange={setShowGuides} ariaLabel="Show safe zone guides" />
           <span>Safe Guides</span>
         </label>
@@ -193,9 +193,9 @@ export function SafeZoneTab() {
           const f = e.dataTransfer.files?.[0];
           if (f && f.type.startsWith('image/')) loadFile(f);
         }}
-        className="rounded-lg border border-white/[0.08] bg-[#070709] p-3 flex justify-center overflow-auto"
+        className="rounded-lg border border-border bg-background p-3 flex justify-center overflow-auto"
       >
-        <canvas ref={canvasRef} className="max-w-full max-h-[460px] rounded border border-white/[0.06]" />
+        <canvas ref={canvasRef} className="max-w-full max-h-[460px] rounded border border-border" />
       </div>
     </div>
   );

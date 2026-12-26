@@ -149,7 +149,7 @@ function ChannelsPage() {
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="text-xl font-semibold tracking-tight">Channels</h1>
-          <p className="text-xs text-ink-secondary mt-0.5">
+          <p className="text-xs text-muted-foreground mt-0.5">
             Manage your own channels and keep a separate Watchlist to study competitors or inspiration channels.
           </p>
         </div>
@@ -183,32 +183,32 @@ function ChannelsPage() {
       </header>
 
       {/* My Channels vs Watchlist Tabs */}
-      <div className="inline-flex rounded-lg border border-white/[0.08] bg-surface p-1 gap-1">
+      <div className="inline-flex rounded-lg border border-border bg-card p-1 gap-1">
         <button
           type="button"
           onClick={() => setRoleTab('owned')}
           className={`h-8 px-3 rounded-md text-xs inline-flex items-center gap-2 cursor-pointer transition-colors ${
-            roleTab === 'owned' ? 'bg-white/[0.12] text-white font-medium' : 'text-ink-muted hover:text-white'
+            roleTab === 'owned' ? 'bg-accent text-accent-foreground font-medium' : 'text-muted-foreground hover:text-foreground'
           }`}
         >
-          <Tv className="w-3.5 h-3.5" /> My Channels
-          <span className="text-[10px] px-1.5 py-px rounded bg-white/[0.08] tabular-nums">{ownedChannels.length}</span>
+          <Tv className="w-3.5 h-3.5 text-rose-500" /> My Channels
+          <span className="text-[10px] px-1.5 py-px rounded bg-secondary text-foreground tabular-nums">{ownedChannels.length}</span>
         </button>
         <button
           type="button"
           onClick={() => setRoleTab('watchlist')}
           className={`h-8 px-3 rounded-md text-xs inline-flex items-center gap-2 cursor-pointer transition-colors ${
-            roleTab === 'watchlist' ? 'bg-white/[0.12] text-white font-medium' : 'text-ink-muted hover:text-white'
+            roleTab === 'watchlist' ? 'bg-accent text-accent-foreground font-medium' : 'text-muted-foreground hover:text-foreground'
           }`}
         >
-          <Eye className="w-3.5 h-3.5" /> Watchlist
-          <span className="text-[10px] px-1.5 py-px rounded bg-sky-500/20 text-sky-200 tabular-nums">{watchChannels.length}</span>
+          <Eye className="w-3.5 h-3.5 text-sky-500" /> Watchlist
+          <span className="text-[10px] px-1.5 py-px rounded bg-sky-500/15 text-sky-700 dark:text-sky-300 tabular-nums">{watchChannels.length}</span>
         </button>
       </div>
 
       {!scan || activeList.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-white/[0.1] bg-surface p-10 text-xs text-ink-muted text-center space-y-3">
-          <p className="text-sm font-medium text-ink-primary">
+        <div className="rounded-xl border border-dashed border-border bg-card p-10 text-xs text-muted-foreground text-center space-y-3">
+          <p className="text-sm font-medium text-foreground">
             {roleTab === 'watchlist' ? 'No channels in your Watchlist yet' : 'No channels yet'}
           </p>
           <p className="max-w-md mx-auto">
@@ -223,7 +223,7 @@ function ChannelsPage() {
                 setImportHandle('');
                 setShowImport(true);
               }}
-              className="h-8 px-3.5 rounded-md bg-white text-black font-medium inline-flex items-center gap-1.5 cursor-pointer"
+              className="h-8 px-3.5 rounded-md bg-primary text-primary-foreground font-medium inline-flex items-center gap-1.5 cursor-pointer"
             >
               <CloudDownload className="w-3.5 h-3.5" />
               {roleTab === 'watchlist' ? 'Add Competitor to Watchlist' : 'Import My Channel'}
@@ -232,20 +232,20 @@ function ChannelsPage() {
         </div>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-[240px_1fr] gap-5">
-          <div className="rounded-xl border border-white/[0.08] bg-surface p-2 space-y-1 self-start">
+          <div className="rounded-xl border border-border bg-card p-2 space-y-1 self-start">
             {activeList.map((ch) => (
               <button
                 key={ch.slug}
                 type="button"
                 onClick={() => setSelectedSlug(ch.slug)}
                 className={`w-full px-2.5 py-2 rounded-md text-left text-xs flex items-center gap-2.5 cursor-pointer transition-colors ${
-                  ch.slug === activeSlug ? 'bg-white/[0.1] text-white font-medium' : 'text-ink-secondary hover:bg-white/[0.04]'
+                  ch.slug === activeSlug ? 'bg-accent text-accent-foreground font-medium' : 'text-muted-foreground hover:bg-accent/50 hover:text-foreground'
                 }`}
               >
                 {ch.avatarPath ? (
-                  <img src={tauriStorageAdapter.toMediaUrl(ch.avatarPath)} alt={ch.name} className="w-6 h-6 rounded-full object-cover shrink-0 border border-white/10" />
+                  <img src={tauriStorageAdapter.toMediaUrl(ch.avatarPath)} alt={ch.name} className="w-6 h-6 rounded-full object-cover shrink-0 border border-border" />
                 ) : (
-                  <span className="w-6 h-6 rounded-full bg-white/10 text-[9px] font-bold flex items-center justify-center shrink-0">
+                  <span className="w-6 h-6 rounded-full bg-secondary text-foreground text-[9px] font-bold flex items-center justify-center shrink-0">
                     {ch.name.slice(0, 2).toUpperCase()}
                   </span>
                 )}
@@ -257,7 +257,7 @@ function ChannelsPage() {
           {draft && activeChannel && (
             <div className="space-y-5 min-w-0">
               {/* Banner & Profile Picture Card */}
-              <div className="rounded-xl border border-white/[0.08] bg-surface overflow-hidden">
+              <div className="rounded-xl border border-border bg-card overflow-hidden">
                 <div className="relative group">
                   <ChannelBanner bannerPath={activeChannel.bannerPath} name={activeChannel.name} />
                   <div className="absolute top-2.5 right-2.5 z-20 flex gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity">
@@ -265,18 +265,18 @@ function ChannelsPage() {
                       <button
                         type="button"
                         onClick={() => void handleUploadBranding('banner')}
-                        className="h-7 px-2.5 rounded-md bg-black/75 border border-white/20 text-[11px] text-white inline-flex items-center gap-1 cursor-pointer hover:bg-black/90"
+                        className="h-7 px-2.5 rounded-md bg-popover/90 border border-border text-[11px] text-popover-foreground inline-flex items-center gap-1 cursor-pointer hover:bg-popover"
                       >
-                        <ImagePlus className="w-3 h-3" /> Banner
+                        <ImagePlus className="w-3 h-3 text-sky-500" /> Banner
                       </button>
                     </Tooltip>
                     <Tooltip content="Replace channel profile picture (PNG, JPG, WEBP)" side="bottom">
                       <button
                         type="button"
                         onClick={() => void handleUploadBranding('avatar')}
-                        className="h-7 px-2.5 rounded-md bg-black/75 border border-white/20 text-[11px] text-white inline-flex items-center gap-1 cursor-pointer hover:bg-black/90"
+                        className="h-7 px-2.5 rounded-md bg-popover/90 border border-border text-[11px] text-popover-foreground inline-flex items-center gap-1 cursor-pointer hover:bg-popover"
                       >
-                        <ImagePlus className="w-3 h-3" /> Photo
+                        <ImagePlus className="w-3 h-3 text-rose-500" /> Photo
                       </button>
                     </Tooltip>
                   </div>
@@ -288,23 +288,23 @@ function ChannelsPage() {
                       <img
                         src={tauriStorageAdapter.toMediaUrl(activeChannel.avatarPath)}
                         alt={activeChannel.name}
-                        className="w-18 h-18 -mt-10 rounded-full object-cover border-4 border-surface bg-canvas shadow-lg shrink-0"
+                        className="w-18 h-18 -mt-10 rounded-full object-cover border-4 border-card bg-background shadow-lg shrink-0"
                       />
                     ) : (
-                      <div className="w-18 h-18 -mt-10 rounded-full border-4 border-surface bg-white/10 flex items-center justify-center text-lg font-bold shrink-0">
+                      <div className="w-18 h-18 -mt-10 rounded-full border-4 border-card bg-secondary text-foreground flex items-center justify-center text-lg font-bold shrink-0">
                         {activeChannel.name.slice(0, 2).toUpperCase()}
                       </div>
                     )}
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
-                        <div className="text-base font-semibold text-white truncate">{activeChannel.name}</div>
+                        <div className="text-base font-semibold text-foreground truncate">{activeChannel.name}</div>
                         {roleTab === 'watchlist' && (
-                          <span className="px-1.5 py-px rounded bg-sky-500/15 border border-sky-500/30 text-[10px] text-sky-200 shrink-0">
+                          <span className="px-1.5 py-px rounded bg-sky-500/15 border border-sky-500/30 text-[10px] text-sky-700 dark:text-sky-300 shrink-0">
                             Watchlist
                           </span>
                         )}
                       </div>
-                      <div className="text-[11px] text-ink-muted font-mono truncate">
+                      <div className="text-[11px] text-muted-foreground font-mono truncate">
                         {activeChannel.handle ?? `@${activeChannel.slug}`} · {channelItems.length} item(s)
                       </div>
                     </div>
@@ -318,9 +318,9 @@ function ChannelsPage() {
                             setImportHandle(activeChannel.handle ?? '');
                             setShowImport(true);
                           }}
-                          className="h-7 px-2.5 rounded-md border border-white/[0.12] bg-elevated hover:bg-white/[0.1] text-[11px] text-white inline-flex items-center gap-1 cursor-pointer"
+                          className="h-7 px-2.5 rounded-md border border-border bg-secondary hover:bg-accent text-[11px] text-foreground inline-flex items-center gap-1 cursor-pointer"
                         >
-                          <RefreshCw className="w-3 h-3" /> Refresh
+                          <RefreshCw className="w-3 h-3 text-cyan-500" /> Refresh Stats
                         </button>
                       </Tooltip>
                     )}
@@ -335,7 +335,7 @@ function ChannelsPage() {
                         type="button"
                         aria-label="Move channel to Recycle folder"
                         onClick={() => setConfirmTrash(true)}
-                        className="h-7 w-7 rounded-md border border-white/[0.1] bg-elevated hover:bg-red-500/15 hover:border-red-500/30 text-ink-muted hover:text-red-300 flex items-center justify-center cursor-pointer"
+                        className="h-7 w-7 rounded-md border border-border bg-secondary hover:bg-rose-500/10 hover:border-rose-500/30 text-rose-500 flex items-center justify-center cursor-pointer"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
@@ -356,14 +356,14 @@ function ChannelsPage() {
 
               {/* Growth Snapshots (appears as you refresh over time) */}
               {activeChannel.statsHistory && activeChannel.statsHistory.length > 0 && (
-                <div className="rounded-xl border border-white/[0.08] bg-surface p-4 space-y-2 text-xs">
-                  <div className="font-medium text-ink-secondary">Tracked Snapshots ({activeChannel.statsHistory.length})</div>
+                <div className="rounded-xl border border-border bg-card p-4 space-y-2 text-xs">
+                  <div className="font-medium text-muted-foreground">Tracked Snapshots ({activeChannel.statsHistory.length})</div>
                   <div className="flex flex-wrap gap-2">
                     {activeChannel.statsHistory.slice(-8).map((snap) => (
-                      <div key={snap.date} className="px-2.5 py-1.5 rounded-lg border border-white/[0.06] bg-canvas text-[11px]">
-                        <span className="font-mono text-ink-muted">{snap.date}</span>
-                        <span className="mx-1.5 text-white/20">·</span>
-                        <span className="text-white">{snap.subscriberText ?? `${snap.itemsCount} items`}</span>
+                      <div key={snap.date} className="px-2.5 py-1.5 rounded-lg border border-border bg-background text-[11px]">
+                        <span className="font-mono text-muted-foreground">{snap.date}</span>
+                        <span className="mx-1.5 text-border">·</span>
+                        <span className="text-foreground">{snap.subscriberText ?? `${snap.itemsCount} items`}</span>
                       </div>
                     ))}
                   </div>
@@ -372,36 +372,36 @@ function ChannelsPage() {
 
               {/* Editable Defaults (My Channels) */}
               {roleTab === 'owned' && (
-                <div className="rounded-xl border border-white/[0.08] bg-surface p-5 space-y-4 text-xs">
-                  {error && <div className="p-2.5 rounded-md bg-red-500/10 border border-red-500/30 text-red-200">{error}</div>}
+                <div className="rounded-xl border border-border bg-card p-5 space-y-4 text-xs">
+                  {error && <div className="p-2.5 rounded-md bg-destructive/10 border border-destructive/30 text-destructive">{error}</div>}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <label className="block space-y-1">
-                      <span className="text-ink-secondary">Channel Name</span>
-                      <input value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} className="w-full h-9 px-3 rounded-md bg-canvas border border-white/[0.1]" />
+                      <span className="text-muted-foreground">Channel Name</span>
+                      <input value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} className="w-full h-9 px-3 rounded-md bg-background border border-input text-foreground" />
                     </label>
                     <label className="block space-y-1">
-                      <span className="text-ink-secondary">Handle</span>
-                      <input value={draft.handle ?? ''} onChange={(e) => setDraft({ ...draft, handle: e.target.value || null })} placeholder="@handle" className="w-full h-9 px-3 rounded-md bg-canvas border border-white/[0.1]" />
+                      <span className="text-muted-foreground">Handle</span>
+                      <input value={draft.handle ?? ''} onChange={(e) => setDraft({ ...draft, handle: e.target.value || null })} placeholder="@handle" className="w-full h-9 px-3 rounded-md bg-background border border-input text-foreground" />
                     </label>
                     <label className="block space-y-1">
-                      <span className="text-ink-secondary">Default Language</span>
-                      <input value={draft.language} onChange={(e) => setDraft({ ...draft, language: e.target.value })} className="w-full h-9 px-3 rounded-md bg-canvas border border-white/[0.1]" />
+                      <span className="text-muted-foreground">Default Language</span>
+                      <input value={draft.language} onChange={(e) => setDraft({ ...draft, language: e.target.value })} className="w-full h-9 px-3 rounded-md bg-background border border-input text-foreground" />
                     </label>
                     <div className="flex items-center justify-between gap-3 pt-4 px-1">
-                      <span className="text-ink-secondary">Default &ldquo;Made for Kids&rdquo;</span>
+                      <span className="text-muted-foreground">Default &ldquo;Made for Kids&rdquo;</span>
                       <Switch checked={draft.madeForKidsDefault} onCheckedChange={(v) => setDraft({ ...draft, madeForKidsDefault: v })} ariaLabel="Default Made for Kids" />
                     </div>
                   </div>
                   <label className="block space-y-1">
-                    <span className="text-ink-secondary">Default Tags (comma separated)</span>
-                    <input value={tagsRaw} onChange={(e) => setTagsRaw(e.target.value)} className="w-full h-9 px-3 rounded-md bg-canvas border border-white/[0.1]" />
+                    <span className="text-muted-foreground">Default Tags (comma separated)</span>
+                    <input value={tagsRaw} onChange={(e) => setTagsRaw(e.target.value)} className="w-full h-9 px-3 rounded-md bg-background border border-input text-foreground" />
                   </label>
                   <label className="block space-y-1">
-                    <span className="text-ink-secondary">Default Description Footer</span>
-                    <textarea rows={4} value={draft.defaultDescriptionFooter} onChange={(e) => setDraft({ ...draft, defaultDescriptionFooter: e.target.value })} className="w-full p-3 rounded-md bg-canvas border border-white/[0.1] font-mono text-[11px]" />
+                    <span className="text-muted-foreground">Default Description Footer</span>
+                    <textarea rows={4} value={draft.defaultDescriptionFooter} onChange={(e) => setDraft({ ...draft, defaultDescriptionFooter: e.target.value })} className="w-full p-3 rounded-md bg-background border border-input text-foreground font-mono text-[11px]" />
                   </label>
                   <div className="flex justify-end">
-                    <button type="button" disabled={saving} onClick={() => void handleSave()} className="h-8 px-4 rounded-md bg-white text-black font-medium hover:bg-white/90 inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-40">
+                    <button type="button" disabled={saving} onClick={() => void handleSave()} className="h-8 px-4 rounded-md bg-primary text-primary-foreground font-medium hover:opacity-90 inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-40">
                       <Save className="w-3.5 h-3.5" /> {saving ? 'Saving...' : 'Save Defaults'}
                     </button>
                   </div>
@@ -409,25 +409,25 @@ function ChannelsPage() {
               )}
 
               {/* Content List (rich stats table for Watchlist, clean links for Owned) */}
-              <div className="rounded-xl border border-white/[0.08] bg-surface p-4 space-y-2">
-                <div className="flex items-center justify-between text-xs font-medium text-ink-secondary">
+              <div className="rounded-xl border border-border bg-card p-4 space-y-2">
+                <div className="flex items-center justify-between text-xs font-medium text-muted-foreground">
                   <span>Items in this channel ({channelItems.length})</span>
                   {roleTab === 'owned' && (
                     <Link
                       to="/content"
                       search={{ channel: activeChannel.slug, kind: undefined }}
-                      className="text-[11px] text-sky-300 hover:underline"
+                      className="text-[11px] text-sky-600 dark:text-sky-400 hover:underline"
                     >
                       Open on Content Board →
                     </Link>
                   )}
                 </div>
                 {channelItems.length === 0 ? (
-                  <p className="text-xs text-ink-muted">No items yet.</p>
+                  <p className="text-xs text-muted-foreground">No items yet.</p>
                 ) : roleTab === 'watchlist' ? (
                   <div className="overflow-x-auto">
                     <table className="w-full text-xs text-left">
-                      <thead className="border-b border-white/[0.06] text-[10px] uppercase tracking-wider text-ink-muted">
+                      <thead className="border-b border-border text-[10px] uppercase tracking-wider text-muted-foreground">
                         <tr>
                           <th className="py-2 pr-3">Title</th>
                           <th className="py-2 px-2">Type</th>
@@ -438,18 +438,18 @@ function ChannelsPage() {
                           <th className="py-2 pl-2">Link</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-white/[0.05]">
+                      <tbody className="divide-y divide-border">
                         {channelItems.map((it) => (
-                          <tr key={`${it.kind}-${it.slug}`} className="hover:bg-white/[0.025]">
-                            <td className="py-2 pr-3 font-medium text-ink-primary max-w-[300px] truncate">{it.meta.title || it.slug}</td>
+                          <tr key={`${it.kind}-${it.slug}`} className="hover:bg-accent/40">
+                            <td className="py-2 pr-3 font-medium text-foreground max-w-[300px] truncate">{it.meta.title || it.slug}</td>
                             <td className="py-2 px-2"><KindBadge kind={it.kind} /></td>
-                            <td className="py-2 px-2 text-right font-mono text-ink-secondary">{it.meta.viewCount?.toLocaleString() ?? '—'}</td>
-                            <td className="py-2 px-2 text-right font-mono text-ink-secondary">{it.meta.likeCount?.toLocaleString() ?? '—'}</td>
-                            <td className="py-2 px-2 text-right font-mono text-ink-muted">{formatDuration(it.meta.durationSeconds)}</td>
-                            <td className="py-2 px-2 font-mono text-[10.5px] text-ink-muted">{it.meta.scheduledFor ?? '—'}</td>
+                            <td className="py-2 px-2 text-right font-mono text-muted-foreground">{it.meta.viewCount?.toLocaleString() ?? '—'}</td>
+                            <td className="py-2 px-2 text-right font-mono text-muted-foreground">{it.meta.likeCount?.toLocaleString() ?? '—'}</td>
+                            <td className="py-2 px-2 text-right font-mono text-muted-foreground">{formatDuration(it.meta.durationSeconds)}</td>
+                            <td className="py-2 px-2 font-mono text-[10.5px] text-muted-foreground">{it.meta.scheduledFor ?? '—'}</td>
                             <td className="py-2 pl-2">
                               {it.meta.publishedUrl ? (
-                                <a href={it.meta.publishedUrl} target="_blank" rel="noreferrer" className="text-sky-300 hover:text-sky-200 inline-flex items-center">
+                                <a href={it.meta.publishedUrl} target="_blank" rel="noreferrer" className="text-sky-600 dark:text-sky-400 hover:underline inline-flex items-center">
                                   <ExternalLink className="w-3.5 h-3.5" />
                                 </a>
                               ) : '—'}
@@ -460,19 +460,19 @@ function ChannelsPage() {
                     </table>
                   </div>
                 ) : (
-                  <div className="divide-y divide-white/[0.06] text-xs">
+                  <div className="divide-y divide-border text-xs">
                     {channelItems.map((it) => (
                       <Link
                         key={`${it.kind}-${it.slug}`}
                         to="/items/$channelSlug/$kind/$itemSlug"
                         params={{ channelSlug: it.channelSlug, kind: it.kind, itemSlug: it.slug }}
-                        className="py-2.5 flex items-center justify-between gap-2 hover:text-white text-ink-secondary"
+                        className="py-2.5 flex items-center justify-between gap-2 hover:text-foreground text-muted-foreground"
                       >
                         <span className="flex items-center gap-2 min-w-0">
                           <KindBadge kind={it.kind} />
-                          <span className="font-medium text-ink-primary truncate">{it.meta.title || it.slug}</span>
+                          <span className="font-medium text-foreground truncate">{it.meta.title || it.slug}</span>
                         </span>
-                        <span className="uppercase text-[10px] text-ink-muted shrink-0">{it.meta.status}</span>
+                        <span className="uppercase text-[10px] text-muted-foreground shrink-0">{it.meta.status}</span>
                       </Link>
                     ))}
                   </div>
@@ -506,10 +506,10 @@ function ChannelsPage() {
         description={`"${activeChannel?.name ?? ''}" and its folders will be safely moved into your Recycle bin (.trash). Nothing is permanently deleted.`}
       >
         <div className="flex justify-end gap-2 pt-2 text-xs">
-          <button type="button" onClick={() => setConfirmTrash(false)} className="h-8 px-3 rounded-md border border-white/[0.12] bg-elevated hover:bg-white/[0.08] cursor-pointer">
+          <button type="button" onClick={() => setConfirmTrash(false)} className="h-8 px-3 rounded-md border border-border bg-secondary text-foreground hover:bg-accent cursor-pointer">
             Cancel
           </button>
-          <button type="button" onClick={() => void handleConfirmTrash()} className="h-8 px-3.5 rounded-md bg-red-500/90 hover:bg-red-500 text-white font-medium cursor-pointer">
+          <button type="button" onClick={() => void handleConfirmTrash()} className="h-8 px-3.5 rounded-md bg-destructive hover:opacity-90 text-destructive-foreground font-medium cursor-pointer">
             Move to Recycle
           </button>
         </div>
@@ -520,9 +520,9 @@ function ChannelsPage() {
 
 function StatTile({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-lg border border-white/[0.08] bg-surface px-3.5 py-2.5">
-      <div className="text-[10px] text-ink-muted uppercase tracking-wider">{label}</div>
-      <div className="text-sm font-semibold text-white mt-0.5 truncate">{value}</div>
+    <div className="rounded-lg border border-border bg-card px-3.5 py-2.5">
+      <div className="text-[10px] text-muted-foreground uppercase tracking-wider">{label}</div>
+      <div className="text-sm font-semibold text-foreground mt-0.5 truncate">{value}</div>
     </div>
   );
 }

@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { listen } from '@tauri-apps/api/event';
-import { isTauriRuntime, tauriStorageAdapter } from '@/lib/storageAdapter';
+import { activeStorageAdapter, isTauriRuntime, supportsWebDirectoryPicker } from '@/lib/storageAdapter';
 import type { ChannelMeta, ContentItemMeta, ContentKind, ContentStatus, DiscoveredItem, WorkspaceScan } from '@/lib/schemas';
 
 interface WorkspaceContextValue {
@@ -11,6 +11,7 @@ interface WorkspaceContextValue {
   lastSyncedAt: string | null;
   error: string | null;
   inTauri: boolean;
+  webFsSupported: boolean;
   clearError: () => void;
   connectFolder: (explicitPath?: string) => Promise<void>;
   rescan: (silent?: boolean) => Promise<void>;
@@ -43,6 +44,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   const [toast, setToast] = useState<string | null>(null);
   const rootRef = useRef<string | null>(null);
   const inTauri = isTauriRuntime();
+  const webFsSupported = supportsWebDirectoryPicker();
 
   useEffect(() => {
     rootRef.current = scan?.rootPath ?? null;
@@ -57,11 +59,11 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     setError(null);
     setBusy(true);
     try {
-      const folder = explicitPath ?? (await tauriStorageAdapter.pickRootFolder());
+      const folder = explicitPath ?? (await activeStorageAdapter.pickRootFolder());
       if (!folder) return;
-      const cfg = await tauriStorageAdapter.setLastRoot(folder);
+      const cfg = await activeStorageAdapter.setLastRoot(folder);
       setRecentRoots(cfg.recentRoots);
-      const result = await tauriStorageAdapter.scanWorkspace(folder);
+      const result = await activeStorageAdapter.scanWorkspace(folder);
       setScan(result);
       setLastSyncedAt(new Date().toISOString());
       notify(`Connected ${result.channels.length} channel(s), ${result.items.length} item(s)`);
@@ -80,7 +82,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       setBusy(true);
     }
     try {
-      const result = await tauriStorageAdapter.scanWorkspace(activeRoot);
+      const result = await activeStorageAdapter.scanWorkspace(activeRoot);
       setScan(result);
       setLastSyncedAt(new Date().toISOString());
     } catch (e) {
@@ -96,11 +98,11 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     let active = true;
     (async () => {
       try {
-        const cfg = await tauriStorageAdapter.getAppConfig();
+        const cfg = await activeStorageAdapter.getAppConfig();
         if (!active) return;
         setRecentRoots(cfg.recentRoots);
         if (cfg.lastRootPath) {
-          const result = await tauriStorageAdapter.scanWorkspace(cfg.lastRootPath);
+          const result = await activeStorageAdapter.scanWorkspace(cfg.lastRootPath);
           if (active) {
             setScan(result);
             setLastSyncedAt(new Date().toISOString());
@@ -144,7 +146,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     setError(null);
     setBusy(true);
     try {
-      setScan(await tauriStorageAdapter.createSampleWorkspace(scan.rootPath));
+      setScan(await activeStorageAdapter.createSampleWorkspace(scan.rootPath));
       setLastSyncedAt(new Date().toISOString());
       notify('Created sample channel with Video, Short & Post');
     } catch (e) {
@@ -156,24 +158,24 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
 
   const createChannel = useCallback(async (input: { name: string; slug?: string; handle?: string; language: string }) => {
     if (!scan) throw new Error('Connect a root folder first.');
-    const created = await tauriStorageAdapter.createChannel(scan.rootPath, input);
-    setScan(await tauriStorageAdapter.scanWorkspace(scan.rootPath));
+    const created = await activeStorageAdapter.createChannel(scan.rootPath, input);
+    setScan(await activeStorageAdapter.scanWorkspace(scan.rootPath));
     notify(`Created channel "${created.name}"`);
     return created;
   }, [scan, notify]);
 
   const updateChannel = useCallback(async (meta: ChannelMeta) => {
     if (!scan) throw new Error('Connect a root folder first.');
-    const saved = await tauriStorageAdapter.updateChannelMeta(scan.rootPath, meta);
-    setScan(await tauriStorageAdapter.scanWorkspace(scan.rootPath));
+    const saved = await activeStorageAdapter.updateChannelMeta(scan.rootPath, meta);
+    setScan(await activeStorageAdapter.scanWorkspace(scan.rootPath));
     notify(`Saved channel "${saved.name}"`);
     return saved;
   }, [scan, notify]);
 
   const createItem = useCallback(async (input: { channelSlug: string; kind: ContentKind; title: string; slug?: string }) => {
     if (!scan) throw new Error('Connect a root folder first.');
-    const created = await tauriStorageAdapter.createItem(scan.rootPath, input);
-    setScan(await tauriStorageAdapter.scanWorkspace(scan.rootPath));
+    const created = await activeStorageAdapter.createItem(scan.rootPath, input);
+    setScan(await activeStorageAdapter.scanWorkspace(scan.rootPath));
     notify(`Created ${created.kind} "${created.title}"`);
     return created;
   }, [scan, notify]);
@@ -196,8 +198,8 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
         : curr,
     );
     try {
-      const saved = await tauriStorageAdapter.updateItemMeta(previous.rootPath, meta);
-      setScan(await tauriStorageAdapter.scanWorkspace(previous.rootPath));
+      const saved = await activeStorageAdapter.updateItemMeta(previous.rootPath, meta);
+      setScan(await activeStorageAdapter.scanWorkspace(previous.rootPath));
       notify(`Saved "${saved.title || saved.slug}"`);
       return saved;
     } catch (e) {
@@ -227,9 +229,9 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     );
     try {
       for (const meta of updates) {
-        await tauriStorageAdapter.updateItemMeta(previous.rootPath, meta);
+        await activeStorageAdapter.updateItemMeta(previous.rootPath, meta);
       }
-      setScan(await tauriStorageAdapter.scanWorkspace(previous.rootPath));
+      setScan(await activeStorageAdapter.scanWorkspace(previous.rootPath));
       if (toastMessage) notify(toastMessage);
     } catch (e) {
       setScan(previous);
@@ -245,9 +247,9 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     setBusy(true);
     try {
       for (const it of items) {
-        await tauriStorageAdapter.updateItemMeta(scan.rootPath, { ...it.meta, status });
+        await activeStorageAdapter.updateItemMeta(scan.rootPath, { ...it.meta, status });
       }
-      setScan(await tauriStorageAdapter.scanWorkspace(scan.rootPath));
+      setScan(await activeStorageAdapter.scanWorkspace(scan.rootPath));
       notify(`Updated ${items.length} item(s) to ${status}`);
     } catch (e) {
       setError(formatErr(e, 'Bulk update failed'));
@@ -266,6 +268,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
         lastSyncedAt,
         error,
         inTauri,
+        webFsSupported,
         clearError: () => setError(null),
         connectFolder,
         rescan,

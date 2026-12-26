@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { createFileRoute, Link } from '@tanstack/react-router';
-import { AlertCircle, ArrowRight, Eye, FolderOpen, Sparkles, Tv } from 'lucide-react';
+import { AlertCircle, ArrowRight, Download, Eye, FolderOpen, Sparkles, Tv } from 'lucide-react';
+import { ComparisonCard } from '@/features/dashboard/ComparisonCard';
 import { useWorkspace } from '@/app/WorkspaceContext';
 import { Select } from '@/components/ui/Select';
 import { Tooltip } from '@/components/ui/Tooltip';
@@ -32,7 +33,7 @@ const RANGE_OPTIONS = [
 type ScopeMode = 'owned' | 'watchlist' | 'all';
 
 function DashboardPage() {
-  const { scan, busy, error, inTauri, clearError, connectFolder, createSample } = useWorkspace();
+  const { scan, busy, error, inTauri, webFsSupported, clearError, connectFolder, createSample } = useWorkspace();
   const [scope, setScope] = useState<ScopeMode>('owned');
   const [range, setRange] = useState('all');
   const [channelFilter, setChannelFilter] = useState('all');
@@ -106,11 +107,24 @@ function DashboardPage() {
       </header>
 
       {!inTauri && (
-        <div className="rounded-lg border border-border bg-secondary/60 px-4 py-2.5 text-xs text-foreground flex items-center gap-2">
-          <AlertCircle className="w-4 h-4 shrink-0 text-muted-foreground" />
-          <span>
-            <strong>Web preview mode:</strong> Charts, board, edit panel, themes, tools, and exports work here. Live folder sync and YouTube importing require the <strong>Desktop App</strong>.
+        <div className="rounded-lg border border-border bg-secondary/60 px-4 py-2.5 text-xs text-foreground flex flex-wrap items-center justify-between gap-3">
+          <span className="flex items-center gap-2 min-w-0">
+            <AlertCircle className="w-4 h-4 shrink-0 text-sky-500" />
+            <span>
+              <strong>Web version:</strong>{' '}
+              {webFsSupported
+                ? 'Click Connect Folder to edit a local or Google Drive folder right in Chrome/Edge.'
+                : 'Charts, tools, themes, and exports work here. Use Chrome/Edge or the Desktop App to edit local folders.'}
+            </span>
           </span>
+          <a
+            href="https://github.com/arnav-1124/channel-desk/releases/latest"
+            target="_blank"
+            rel="noreferrer"
+            className="h-7 px-2.5 rounded-md bg-primary text-primary-foreground font-medium inline-flex items-center gap-1.5 shrink-0 hover:opacity-90"
+          >
+            <Download className="w-3 h-3" /> Desktop App
+          </a>
         </div>
       )}
 
@@ -221,6 +235,14 @@ function DashboardPage() {
             )}
             <ReadinessHealthChart items={filtered} onDrill={setDrill} />
           </div>
+
+          {/* Side-by-side benchmark when comparing own vs watchlist */}
+          {scope === 'all' && (
+            <ComparisonCard
+              ownedItems={(scan.items ?? []).filter((it) => !it.meta.archived)}
+              watchlistItems={scan.watchlistItems ?? []}
+            />
+          )}
 
           {/* Winning Title Keywords */}
           {topKeywords.length > 0 && (

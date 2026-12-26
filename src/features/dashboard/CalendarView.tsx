@@ -4,9 +4,9 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import type { ContentKind, DiscoveredItem } from '@/lib/schemas';
 
 const KIND_DOT: Record<ContentKind, string> = {
-  video: 'bg-sky-400/15 border-sky-400/30 text-sky-200',
-  short: 'bg-fuchsia-400/15 border-fuchsia-400/30 text-fuchsia-200',
-  post: 'bg-amber-400/15 border-amber-400/30 text-amber-200',
+  video: 'bg-sky-500/12 border-sky-500/30 text-sky-700 dark:text-sky-300',
+  short: 'bg-fuchsia-500/12 border-fuchsia-500/30 text-fuchsia-700 dark:text-fuchsia-300',
+  post: 'bg-amber-500/12 border-amber-500/30 text-amber-700 dark:text-amber-300',
 };
 
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -39,25 +39,25 @@ export function CalendarView({ items }: { items: DiscoveredItem[] }) {
 
   return (
     <div className="space-y-4">
-      <div className="rounded-xl border border-white/[0.08] bg-surface overflow-hidden">
-        <div className="px-4 py-3 border-b border-white/[0.08] flex items-center justify-between">
-          <h2 className="text-sm font-semibold">{monthLabel}</h2>
+      <div className="rounded-xl border border-border bg-card overflow-hidden">
+        <div className="px-4 py-3 border-b border-border flex items-center justify-between">
+          <h2 className="text-sm font-semibold text-foreground">{monthLabel}</h2>
           <div className="flex items-center gap-1">
-            <button type="button" onClick={() => shift(-1)} aria-label="Previous month" className="w-7 h-7 rounded-md border border-white/[0.08] hover:bg-white/[0.06] flex items-center justify-center cursor-pointer">
+            <button type="button" onClick={() => shift(-1)} aria-label="Previous month" className="w-7 h-7 rounded-md border border-border hover:bg-accent text-foreground flex items-center justify-center cursor-pointer">
               <ChevronLeft className="w-4 h-4" />
             </button>
-            <button type="button" onClick={() => { const t = new Date(); setYear(t.getFullYear()); setMonth(t.getMonth()); }} className="h-7 px-2.5 rounded-md border border-white/[0.08] text-[11px] hover:bg-white/[0.06] cursor-pointer">
+            <button type="button" onClick={() => { const t = new Date(); setYear(t.getFullYear()); setMonth(t.getMonth()); }} className="h-7 px-2.5 rounded-md border border-border text-[11px] text-foreground hover:bg-accent cursor-pointer">
               Today
             </button>
-            <button type="button" onClick={() => shift(1)} aria-label="Next month" className="w-7 h-7 rounded-md border border-white/[0.08] hover:bg-white/[0.06] flex items-center justify-center cursor-pointer">
+            <button type="button" onClick={() => shift(1)} aria-label="Next month" className="w-7 h-7 rounded-md border border-border hover:bg-accent text-foreground flex items-center justify-center cursor-pointer">
               <ChevronRight className="w-4 h-4" />
             </button>
           </div>
         </div>
 
-        <div className="grid grid-cols-7 border-b border-white/[0.06] text-[10px] uppercase tracking-wider text-ink-muted">
+        <div className="grid grid-cols-7 border-b border-border text-[10px] uppercase tracking-wider text-muted-foreground bg-muted/40">
           {WEEKDAYS.map((w) => (
-            <div key={w} className="px-2.5 py-2 border-r last:border-r-0 border-white/[0.05]">{w}</div>
+            <div key={w} className="px-2.5 py-2 border-r last:border-r-0 border-border">{w}</div>
           ))}
         </div>
 
@@ -69,10 +69,10 @@ export function CalendarView({ items }: { items: DiscoveredItem[] }) {
             return (
               <div
                 key={idx}
-                className={`min-h-[96px] p-2 border-b border-r border-white/[0.05] space-y-1 ${day ? 'bg-canvas/40' : 'bg-surface/60'}`}
+                className={`min-h-[96px] p-2 border-b border-r border-border space-y-1 ${day ? 'bg-background/60' : 'bg-muted/30'}`}
               >
                 {day && (
-                  <div className={`text-[10.5px] font-mono w-5 h-5 rounded-full flex items-center justify-center ${isToday ? 'bg-white text-black font-bold' : 'text-ink-muted'}`}>
+                  <div className={`text-[10.5px] font-mono w-5 h-5 rounded-full flex items-center justify-center ${isToday ? 'bg-primary text-primary-foreground font-bold' : 'text-muted-foreground'}`}>
                     {day}
                   </div>
                 )}
@@ -93,8 +93,8 @@ export function CalendarView({ items }: { items: DiscoveredItem[] }) {
       </div>
 
       {unscheduled.length > 0 && (
-        <div className="rounded-xl border border-white/[0.08] bg-surface p-4 space-y-2">
-          <div className="text-[11px] uppercase tracking-wider text-ink-muted">Unscheduled ({unscheduled.length})</div>
+        <div className="rounded-xl border border-border bg-card p-4 space-y-2">
+          <div className="text-[11px] uppercase tracking-wider text-muted-foreground">Unscheduled ({unscheduled.length})</div>
           <div className="flex flex-wrap gap-1.5">
             {unscheduled.map((it) => (
               <Link

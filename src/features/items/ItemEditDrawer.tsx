@@ -230,7 +230,7 @@ export function ItemEditDrawer({
             <div className="min-w-0 space-y-1">
               <div className="flex items-center gap-2 flex-wrap">
                 <KindBadge kind={item.kind} />
-                <span className="text-[11px] text-ink-muted truncate">{channel?.name ?? item.channelSlug}</span>
+                <span className="text-[11px] text-muted-foreground truncate">{channel?.name ?? item.channelSlug}</span>
                 {item.meta.archived && (
                   <span className="px-1.5 py-px rounded bg-amber-500/15 border border-amber-500/30 text-[10px] text-amber-700 dark:text-amber-300">
                     Archived

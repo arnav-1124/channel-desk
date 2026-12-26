@@ -80,7 +80,7 @@ export function CommandPalette({
           </div>
 
           <Command.List className="max-h-80 overflow-y-auto p-1.5">
-            <Command.Empty className="py-8 text-center text-xs text-ink-muted">
+            <Command.Empty className="py-8 text-center text-xs text-muted-foreground">
               No matching channels, items, or commands.
             </Command.Empty>
 
@@ -101,7 +101,7 @@ export function CommandPalette({
             </Command.Group>
 
             {scan && scan.channels.length > 0 && (
-              <Command.Group heading="Channels" className="[&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-[10px] [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-wider [&_[cmdk-group-heading]]:text-ink-muted">
+              <Command.Group heading="Channels" className="[&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-[10px] [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-wider [&_[cmdk-group-heading]]:text-muted-foreground">
                 {scan.channels.map((ch) => (
                   <PaletteItem
                     key={ch.slug}
@@ -115,7 +115,7 @@ export function CommandPalette({
             )}
 
             {scan && scan.items.length > 0 && (
-              <Command.Group heading="Videos, Shorts & Posts" className="[&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-[10px] [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-wider [&_[cmdk-group-heading]]:text-ink-muted">
+              <Command.Group heading="Videos, Shorts & Posts" className="[&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-[10px] [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-wider [&_[cmdk-group-heading]]:text-muted-foreground">
                 {scan.items.map((it) => {
                   const Icon = it.kind === 'video' ? Film : it.kind === 'short' ? Smartphone : MessageSquare;
                   return (

@@ -114,7 +114,7 @@ export function ResearchTab() {
         <section className="rounded-xl border border-border bg-card p-5 space-y-3.5">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
-              <Search className="w-4 h-4 text-foreground" />
+              <Search className="w-4 h-4 text-sky-500" />
               <h2 className="text-sm font-semibold text-foreground">Search Topic Ideas</h2>
             </div>
             <p className="text-[11.5px] text-muted-foreground">
@@ -165,7 +165,7 @@ export function ResearchTab() {
         <section className="rounded-xl border border-border bg-card p-5 space-y-3.5">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
-              <ThumbsUp className="w-4 h-4 text-foreground" />
+              <ThumbsUp className="w-4 h-4 text-emerald-500" />
               <h2 className="text-sm font-semibold text-foreground">Like / Dislike Estimator</h2>
             </div>
             <p className="text-[11.5px] text-muted-foreground">
@@ -215,7 +215,7 @@ export function ResearchTab() {
       <section className="rounded-xl border border-border bg-card p-5 space-y-3.5">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
-            <ImageIcon className="w-4 h-4 text-foreground" />
+            <ImageIcon className="w-4 h-4 text-rose-500" />
             <h2 className="text-sm font-semibold text-foreground">Cover Image Downloader</h2>
           </div>
           <p className="text-[11.5px] text-muted-foreground">

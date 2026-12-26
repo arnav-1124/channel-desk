@@ -149,3 +149,36 @@ export function computeLikeRatePct(items: DiscoveredItem[]): number | null {
   if (views === 0) return null;
   return (likes / views) * 100;
 }
+
+export interface ChannelBenchmarkMetrics {
+  count: number;
+  totalViews: number;
+  avgViews: number;
+  likeRatePct: number | null;
+  avgDurationSec: number | null;
+  avgTitleLen: number;
+  purityScore: number;
+  topKeywords: string[];
+}
+
+export function computeBenchmarkMetrics(items: DiscoveredItem[]): ChannelBenchmarkMetrics {
+  const withViews = items.filter((i) => typeof i.meta.viewCount === 'number' && i.meta.viewCount > 0);
+  const totalViews = withViews.reduce((s, i) => s + (i.meta.viewCount ?? 0), 0);
+  const withDur = items.filter((i) => typeof i.meta.durationSeconds === 'number' && i.meta.durationSeconds > 0);
+  const avgDurationSec = withDur.length
+    ? Math.round(withDur.reduce((s, i) => s + (i.meta.durationSeconds ?? 0), 0) / withDur.length)
+    : null;
+  const avgTitleLen = items.length
+    ? Math.round(items.reduce((s, i) => s + (i.meta.title || i.slug).length, 0) / items.length)
+    : 0;
+  return {
+    count: items.length,
+    totalViews,
+    avgViews: withViews.length ? Math.round(totalViews / withViews.length) : 0,
+    likeRatePct: computeLikeRatePct(items),
+    avgDurationSec,
+    avgTitleLen,
+    purityScore: analyzeHashtagPurity(items).score,
+    topKeywords: computeTopKeywords(items, 5).map((k) => k.word),
+  };
+}

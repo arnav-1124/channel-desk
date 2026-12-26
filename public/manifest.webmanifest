@@ -1,0 +1,10 @@
+{
+  "name": "ChannelDesk — YouTube Channel Manager & Creator Tools",
+  "short_name": "ChannelDesk",
+  "description": "Local-first YouTube channel manager, competitor watchlist, content board, and free creator tools.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0a0a0b",
+  "theme_color": "#0a0a0b",
+  "icons": []
+}

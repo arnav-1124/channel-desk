@@ -150,7 +150,7 @@ export function ImportChannelModal({
             placeholder={role === 'watchlist' ? '@aquadroppov or https://www.youtube.com/@handle' : '@yourchannel or https://www.youtube.com/@handle'}
             className="w-full h-9 px-3 rounded-md bg-background border border-input text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-ring disabled:opacity-50"
           />
-          <span className="block text-[10.5px] text-ink-muted">
+          <span className="block text-[10.5px] text-muted-foreground">
             {role === 'watchlist'
               ? 'Stored separately in your Watchlist folder so it never mixes with your own Dashboard stats.'
               : 'Safe for your own channel — reads public pages gently with no login or cookies.'}
@@ -208,13 +208,13 @@ export function ImportChannelModal({
         )}
 
         {error && (
-          <div className="rounded-lg border border-red-500/30 bg-red-500/10 p-3 text-red-200 leading-relaxed">
+          <div className="rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-destructive leading-relaxed">
             {error}
           </div>
         )}
 
         {result && (
-          <div className="rounded-lg border border-emerald-500/25 bg-emerald-500/10 p-3 text-emerald-200 flex items-start gap-2">
+          <div className="rounded-lg border border-emerald-500/25 bg-emerald-500/10 p-3 text-emerald-700 dark:text-emerald-300 flex items-start gap-2">
             <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
             <div className="space-y-0.5">
               <div className="font-semibold text-emerald-100">{result.channelName} imported!</div>

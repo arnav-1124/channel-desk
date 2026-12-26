@@ -137,6 +137,20 @@ body,
   color: var(--foreground);
 }
 
+button,
+input,
+textarea,
+select {
+  font-family: inherit;
+  letter-spacing: inherit;
+}
+
+input:not([type="color"]),
+textarea,
+select {
+  color: var(--foreground);
+}
+
 /* Custom subtle themed scrollbar */
 ::-webkit-scrollbar {
   width: 8px;

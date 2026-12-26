@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { createRootRoute, Outlet } from '@tanstack/react-router';
+import { useEffect, useState } from 'react';
+import { createRootRoute, Outlet, useRouterState } from '@tanstack/react-router';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { ThemeProvider } from '@/app/ThemeContext';
 import { WorkspaceProvider, useWorkspace } from '@/app/WorkspaceContext';
@@ -7,6 +7,7 @@ import { AppSidebar } from '@/components/shell/AppSidebar';
 import { TopBar } from '@/components/shell/TopBar';
 import { CommandPalette } from '@/components/shell/CommandPalette';
 import { TooltipProvider } from '@/components/ui/Tooltip';
+import { applyRouteSeo } from '@/lib/seo';
 
 export const Route = createRootRoute({
   component: () => (
@@ -23,6 +24,11 @@ export const Route = createRootRoute({
 function RootLayout() {
   const { toast } = useWorkspace();
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+
+  useEffect(() => {
+    applyRouteSeo(pathname);
+  }, [pathname]);
 
   const triggerSidebarShortcut = () => {
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'b', ctrlKey: true }));

@@ -91,7 +91,7 @@ export function ScriptTab({
 
   return (
     <div className="space-y-4 text-xs">
-      {error && <div className="p-2.5 rounded-md bg-red-500/10 border border-red-500/30 text-red-200">{error}</div>}
+      {error && <div className="p-2.5 rounded-md bg-destructive/10 border border-destructive/30 text-destructive">{error}</div>}
 
       <div className="flex flex-wrap items-center gap-2">
         {scriptAssets.map((f) => (
@@ -100,7 +100,7 @@ export function ScriptTab({
             type="button"
             onClick={() => setSelectedFile(f.name)}
             className={`h-8 px-3 rounded-md border cursor-pointer ${
-              selectedFile === f.name ? 'bg-white text-black border-white font-medium' : 'bg-surface border-white/[0.08] text-ink-secondary hover:text-white'
+              selectedFile === f.name ? 'bg-primary text-primary-foreground border-primary font-medium' : 'bg-card border-border text-muted-foreground hover:text-foreground'
             }`}
           >
             {f.name}
@@ -108,42 +108,42 @@ export function ScriptTab({
         ))}
 
         <div className="ml-auto flex flex-wrap items-center gap-2">
-          <div className="inline-flex rounded-md border border-white/[0.08] bg-surface p-0.5">
+          <div className="inline-flex rounded-md border border-border bg-card p-0.5">
             {([['edit', PencilLine, 'Edit'], ['split', Columns2, 'Split'], ['preview', Eye, 'Preview']] as const).map(([id, Icon, label]) => (
               <button
                 key={id}
                 type="button"
                 onClick={() => setLayout(id)}
-                className={`h-7 px-2 rounded text-[11px] inline-flex items-center gap-1 cursor-pointer ${layout === id ? 'bg-white/[0.12] text-white' : 'text-ink-muted'}`}
+                className={`h-7 px-2 rounded text-[11px] inline-flex items-center gap-1 cursor-pointer ${layout === id ? 'bg-accent text-accent-foreground font-medium' : 'text-muted-foreground hover:text-foreground'}`}
               >
                 <Icon className="w-3 h-3" /> {label}
               </button>
             ))}
           </div>
-          <input value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="storyboard.md" className="w-32 h-8 px-2.5 rounded-md bg-surface border border-white/[0.08]" />
-          <button type="button" onClick={() => void handleCreateFile()} className="h-8 px-2.5 rounded-md border border-white/[0.08] bg-elevated hover:bg-white/[0.08] inline-flex items-center gap-1 cursor-pointer">
-            <FilePlus2 className="w-3.5 h-3.5" /> Add
+          <input value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="storyboard.md" className="w-32 h-8 px-2.5 rounded-md bg-background border border-input text-foreground" />
+          <button type="button" onClick={() => void handleCreateFile()} className="h-8 px-2.5 rounded-md border border-border bg-secondary text-foreground hover:bg-accent inline-flex items-center gap-1 cursor-pointer">
+            <FilePlus2 className="w-3.5 h-3.5 text-emerald-500" /> Add
           </button>
         </div>
       </div>
 
-      <div className="rounded-xl border border-white/[0.08] bg-surface overflow-hidden">
-        <div className="px-4 py-2 border-b border-white/[0.08] flex items-center justify-between text-[11px] text-ink-muted">
+      <div className="rounded-xl border border-border bg-card overflow-hidden">
+        <div className="px-4 py-2 border-b border-border flex items-center justify-between text-[11px] text-muted-foreground">
           <span>
             {selectedFile} · {words} words · ~{Math.floor(estSeconds / 60)}m {estSeconds % 60}s VO
-            {dirty && <span className="ml-2 text-amber-300">Unsaved</span>}
+            {dirty && <span className="ml-2 text-amber-600 dark:text-amber-400">Unsaved</span>}
           </span>
           <button
             type="button"
             disabled={saving || !dirty}
             onClick={() => void handleSave()}
-            className="h-7 px-3 rounded bg-white text-black font-medium hover:bg-white/90 inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-35"
+            className="h-7 px-3 rounded bg-primary text-primary-foreground font-medium hover:opacity-90 inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-35"
           >
             <Save className="w-3 h-3" /> {saving ? 'Saving...' : 'Save'}
           </button>
         </div>
 
-        <div className={`grid ${layout === 'split' ? 'grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x divide-white/[0.08]' : 'grid-cols-1'}`}>
+        <div className={`grid ${layout === 'split' ? 'grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x divide-border' : 'grid-cols-1'}`}>
           {layout !== 'preview' && (
             <textarea
               rows={20}
@@ -156,13 +156,13 @@ export function ScriptTab({
                   void handleSave();
                 }
               }}
-              placeholder="# Hook\nWrite your script, dialogue, and visual cues..."
-              className="w-full p-4 bg-canvas text-ink-primary font-mono text-[12px] leading-relaxed focus:outline-none resize-y"
+              placeholder="# Hook&#10;Write your script, dialogue, and visual cues..."
+              className="w-full p-4 bg-background text-foreground font-mono text-[12px] leading-relaxed focus:outline-none resize-y"
             />
           )}
           {layout !== 'edit' && (
-            <article className="p-5 bg-[#0d0d10] overflow-y-auto max-h-[520px] space-y-3 text-[12.5px] leading-relaxed text-ink-secondary [&_h1]:text-lg [&_h1]:font-semibold [&_h1]:text-white [&_h2]:text-sm [&_h2]:font-semibold [&_h2]:text-white [&_h2]:pt-2 [&_strong]:text-white [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_code]:bg-white/[0.08] [&_code]:px-1 [&_code]:rounded [&_blockquote]:border-l-2 [&_blockquote]:border-white/20 [&_blockquote]:pl-3 [&_blockquote]:italic">
-              {content.trim() ? <Markdown>{content}</Markdown> : <p className="text-ink-muted italic">Nothing to preview yet.</p>}
+            <article className="p-5 bg-card overflow-y-auto max-h-[520px] space-y-3 text-[12.5px] leading-relaxed text-muted-foreground [&_h1]:text-lg [&_h1]:font-semibold [&_h1]:text-foreground [&_h2]:text-sm [&_h2]:font-semibold [&_h2]:text-foreground [&_h2]:pt-2 [&_strong]:text-foreground [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_code]:bg-secondary [&_code]:px-1 [&_code]:rounded [&_blockquote]:border-l-2 [&_blockquote]:border-border [&_blockquote]:pl-3 [&_blockquote]:italic">
+              {content.trim() ? <Markdown>{content}</Markdown> : <p className="text-muted-foreground italic">Nothing to preview yet.</p>}
             </article>
           )}
         </div>
