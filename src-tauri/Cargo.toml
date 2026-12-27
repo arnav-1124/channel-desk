@@ -1,6 +1,6 @@
 [package]
 name = "channel-desk"
-version = "1.0.0"
+version = "1.1.0"
 description = "Local-first multi-channel YouTube operations desktop app"
 authors = ["arnav-1124"]
 edition = "2021"
