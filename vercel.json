@@ -20,6 +20,6 @@
     }
   ],
   "rewrites": [
-    { "source": "/((?!api/|assets/|robots\\.txt|sitemap\\.xml|manifest\\.webmanifest).*)", "destination": "/index.html" }
+    { "source": "/((?!api/|assets/|robots\\.txt|sitemap\\.xml|manifest\\.webmanifest|favicon\\.svg|favicon\\.ico|apple-touch-icon\\.png|google4b9726a032d165ab\\.html).*)", "destination": "/index.html" }
   ]
 }
