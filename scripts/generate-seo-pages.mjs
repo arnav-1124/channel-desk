@@ -18,8 +18,11 @@ if (!fs.existsSync(baseHtmlPath)) {
   process.exit(1);
 }
 
-// Parse tool SEO metadata straight from src/lib/toolCatalog.ts (single source of truth!)
-const catalogSrc = fs.readFileSync(path.resolve('src/lib/toolCatalog.ts'), 'utf8');
+// Parse tool SEO metadata straight from src/lib/toolCatalog.ts + toolCatalogExtra.ts (single source of truth!)
+const catalogSrc = [
+  fs.readFileSync(path.resolve('src/lib/toolCatalog.ts'), 'utf8'),
+  fs.readFileSync(path.resolve('src/lib/toolCatalogExtra.ts'), 'utf8'),
+].join('\n');
 const toolPages = [];
 const toolBlockRe = /slug:\s*'([^']+)'[\s\S]*?seoTitle:\s*'([^']+)'[\s\S]*?seoDescription:\s*'([^']+)'/g;
 let m;
@@ -32,7 +35,7 @@ const CORE_PAGES = [
     route: '/tools',
     title: 'Free YouTube Creator Tools — Tag Extractor, Revenue, SEO & Resizer | ChannelDesk',
     description:
-      'Use 16 fast, accurate YouTube tools with transparent source badges: Tag Extractor, Video Data Viewer, Channel ID Finder, Revenue & Watch Time Calculators, SEO Checker, Studio CSV Analyzer & more.',
+      `Use ${toolPages.length} fast, accurate YouTube tools with transparent source badges: Tag Extractor, Video Data Viewer, Channel ID Finder, Revenue & Watch Time Calculators, SEO Checker, Studio CSV Analyzer, QR Code, Chapters Formatter & more.`,
     priority: '0.95',
   },
   {

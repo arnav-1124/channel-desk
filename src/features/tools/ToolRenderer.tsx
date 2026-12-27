@@ -1,5 +1,9 @@
+import { AspectRatioTool } from './AspectRatioTool';
 import { CalculatorsTab } from './CalculatorsTab';
+import { ChannelAuditTool } from './ChannelAuditTool';
+import { ChannelCardGeneratorTool } from './ChannelCardGeneratorTool';
 import { ChaptersFormatterTool } from './ChaptersFormatterTool';
+import { CleanLinkBuilderTool } from './CleanLinkBuilderTool';
 import { CommentGeneratorTool } from './CommentGeneratorTool';
 import { FeedMockupTool } from './FeedMockupTool';
 import {
@@ -16,7 +20,9 @@ import {
 } from './ResearchTab';
 import { SafeZoneTab } from './SafeZoneTab';
 import { SeoPolicyTab } from './SeoPolicyTab';
+import { ShortsCaptionTool } from './ShortsCaptionTool';
 import { TagCleanerTool } from './TagCleanerTool';
+import { TitleAnalyzerTool } from './TitleAnalyzerTool';
 import { UtilitiesTab } from './UtilitiesTab';
 
 export function ToolRenderer({ slug }: { slug: string }) {
@@ -63,6 +69,18 @@ export function ToolRenderer({ slug }: { slug: string }) {
       return <FeedMockupTool />;
     case 'youtube-comment-generator':
       return <CommentGeneratorTool />;
+    case 'youtube-fake-channel-generator':
+      return <ChannelCardGeneratorTool />;
+    case 'youtube-title-analyzer':
+      return <TitleAnalyzerTool />;
+    case 'youtube-subscribe-link-generator':
+      return <CleanLinkBuilderTool />;
+    case 'youtube-shorts-caption-builder':
+      return <ShortsCaptionTool />;
+    case 'youtube-channel-audit':
+      return <ChannelAuditTool />;
+    case 'youtube-aspect-ratio-calculator':
+      return <AspectRatioTool />;
     default:
       return <CalculatorsTab />;
   }

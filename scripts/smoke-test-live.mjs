@@ -32,6 +32,12 @@ const TOOL_SLUGS = [
   'youtube-qr-code-generator',
   'youtube-feed-mockup',
   'youtube-comment-generator',
+  'youtube-fake-channel-generator',
+  'youtube-title-analyzer',
+  'youtube-subscribe-link-generator',
+  'youtube-shorts-caption-builder',
+  'youtube-channel-audit',
+  'youtube-aspect-ratio-calculator',
 ];
 
 const MIME = {

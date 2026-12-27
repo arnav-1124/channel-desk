@@ -1,6 +1,7 @@
 import {
   AlertTriangle,
   BadgeCheck,
+  CheckSquare,
   Clock,
   DollarSign,
   Download,
@@ -11,15 +12,20 @@ import {
   Info,
   Link2,
   ListOrdered,
+  Maximize2,
   MessageSquare,
   MonitorPlay,
   QrCode,
   Quote,
   Search,
   ShieldCheck,
+  Smartphone,
   Sparkles,
   Tag,
   ThumbsUp,
+  Type,
+  UserCircle2,
+  UserPlus,
 } from 'lucide-react';
 import type { SourceBadgeType, ToolDefinition } from '@/lib/toolCatalog';
 
@@ -61,6 +67,12 @@ const ICONS: Record<ToolDefinition['iconKey'], typeof Tag> = {
   qr: QrCode,
   feed: MonitorPlay,
   comment: MessageSquare,
+  channelCard: UserCircle2,
+  titleCheck: Type,
+  subLink: UserPlus,
+  shortsPack: Smartphone,
+  audit: CheckSquare,
+  ratio: Maximize2,
 };
 
 export function ToolIcon({ tool, className = 'w-4 h-4' }: { tool: ToolDefinition; className?: string }) {
