@@ -6,6 +6,7 @@ import {
   DollarSign,
   Download,
   FileSpreadsheet,
+  Film,
   HeartHandshake,
   Hash,
   Image as ImageIcon,
@@ -73,6 +74,7 @@ const ICONS: Record<ToolDefinition['iconKey'], typeof Tag> = {
   shortsPack: Smartphone,
   audit: CheckSquare,
   ratio: Maximize2,
+  mediaKit: Film,
 };
 
 export function ToolIcon({ tool, className = 'w-4 h-4' }: { tool: ToolDefinition; className?: string }) {

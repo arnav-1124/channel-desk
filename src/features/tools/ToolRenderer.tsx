@@ -5,6 +5,7 @@ import { ChannelCardGeneratorTool } from './ChannelCardGeneratorTool';
 import { ChaptersFormatterTool } from './ChaptersFormatterTool';
 import { CleanLinkBuilderTool } from './CleanLinkBuilderTool';
 import { CommentGeneratorTool } from './CommentGeneratorTool';
+import { DesktopMediaTool } from './DesktopMediaTool';
 import { FeedMockupTool } from './FeedMockupTool';
 import {
   ChannelIdFinderTool,
@@ -81,6 +82,8 @@ export function ToolRenderer({ slug }: { slug: string }) {
       return <ChannelAuditTool />;
     case 'youtube-aspect-ratio-calculator':
       return <AspectRatioTool />;
+    case 'youtube-media-toolkit':
+      return <DesktopMediaTool />;
     default:
       return <CalculatorsTab />;
   }

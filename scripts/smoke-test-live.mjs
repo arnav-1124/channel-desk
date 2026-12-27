@@ -38,6 +38,7 @@ const TOOL_SLUGS = [
   'youtube-shorts-caption-builder',
   'youtube-channel-audit',
   'youtube-aspect-ratio-calculator',
+  'youtube-media-toolkit',
 ];
 
 const MIME = {
@@ -134,7 +135,10 @@ async function runUiSmoke() {
       const res = await page.goto(url, { waitUntil: 'networkidle' });
       const status = res?.status() ?? 0;
       const h1 = (await page.locator('h1').first().textContent().catch(() => ''))?.trim() || '';
-      const controls = await page.locator('input, textarea, button[type="submit"], [role="combobox"], [role="slider"]').count();
+      const controls =
+        slug === 'youtube-media-toolkit'
+          ? await page.locator('a[href*="releases/latest"], button').count()
+          : await page.locator('input, textarea, button[type="submit"], [role="combobox"], [role="slider"]').count();
       const bodyText = await page.locator('main').innerText().catch(() => '');
 
       const issues = [];

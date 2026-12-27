@@ -1,5 +1,6 @@
 mod commands;
 mod importer;
+mod media;
 mod models;
 mod research;
 mod scanner;
@@ -44,6 +45,12 @@ pub fn run() {
             research::lookup_public_video,
             research::lookup_public_channel,
             research::monetize::lookup_monetization_signal,
+            media::check_media_tools,
+            media::extract_video_frame,
+            media::convert_video_to_audio,
+            media::convert_video_to_gif,
+            media::clip_video,
+            media::download_subtitles,
         ])
         .run(tauri::generate_context!())
         .expect("error while running ChannelDesk");

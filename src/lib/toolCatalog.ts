@@ -53,7 +53,8 @@ export interface ToolDefinition {
     | 'subLink'
     | 'shortsPack'
     | 'audit'
-    | 'ratio';
+    | 'ratio'
+    | 'mediaKit';
   iconColor: string;
   featured?: boolean;
   requiresLookup?: boolean;
