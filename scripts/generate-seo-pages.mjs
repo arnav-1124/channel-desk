@@ -32,6 +32,13 @@ while ((m = toolBlockRe.exec(catalogSrc)) !== null) {
 
 const CORE_PAGES = [
   {
+    route: '/dashboard',
+    title: 'Dashboard — YouTube Channel Analytics & Outlier Finder | ChannelDesk',
+    description:
+      'Analyze your own channels and competitor Watchlist side by side with Publishing Timeline, Content Mix, Upload Readiness Health, and Outlier Video Finder.',
+    priority: '0.90',
+  },
+  {
     route: '/tools',
     title: 'Free YouTube Creator Tools — Tag Extractor, Revenue, SEO & Resizer | ChannelDesk',
     description:

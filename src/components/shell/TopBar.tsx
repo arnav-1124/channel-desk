@@ -4,6 +4,7 @@ import { useTheme } from '@/app/ThemeContext';
 import { useWorkspace } from '@/app/WorkspaceContext';
 import { IconButton } from '@/components/ui/IconButton';
 import { Tooltip } from '@/components/ui/Tooltip';
+import { isTauriRuntime } from '@/lib/storageAdapter';
 import type { ContentKind } from '@/lib/schemas';
 
 interface Crumb {
@@ -111,8 +112,8 @@ export function TopBar({ onOpenPalette }: { onOpenPalette: () => void }) {
 }
 
 function buildBreadcrumbs(pathname: string): Crumb[] {
-  const home: Crumb = { label: 'ChannelDesk', to: '/' };
-  if (pathname === '/' || pathname === '') return [home, { label: 'Dashboard' }];
+  const home: Crumb = { label: 'ChannelDesk', to: isTauriRuntime() ? '/' : '/dashboard' };
+  if (pathname === '/' || pathname === '' || pathname === '/dashboard') return [home, { label: 'Dashboard' }];
   if (pathname.startsWith('/content')) return [home, { label: 'Content Board' }];
   if (pathname.startsWith('/channels')) return [home, { label: 'Channels' }];
   if (pathname.startsWith('/tools')) return [home, { label: 'Tools' }];

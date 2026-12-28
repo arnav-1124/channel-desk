@@ -8,6 +8,7 @@ import { TopBar } from '@/components/shell/TopBar';
 import { CommandPalette } from '@/components/shell/CommandPalette';
 import { TooltipProvider } from '@/components/ui/Tooltip';
 import { applyRouteSeo } from '@/lib/seo';
+import { isTauriRuntime } from '@/lib/storageAdapter';
 
 export const Route = createRootRoute({
   component: () => (
@@ -25,6 +26,7 @@ function RootLayout() {
   const { toast } = useWorkspace();
   const [paletteOpen, setPaletteOpen] = useState(false);
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const isLanding = !isTauriRuntime() && (pathname === '/' || pathname === '');
 
   useEffect(() => {
     applyRouteSeo(pathname);
@@ -33,6 +35,16 @@ function RootLayout() {
   const triggerSidebarShortcut = () => {
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'b', ctrlKey: true }));
   };
+
+  if (isLanding) {
+    return (
+      <div className="h-full w-full overflow-y-auto bg-background text-foreground">
+        <ErrorBoundary>
+          <Outlet />
+        </ErrorBoundary>
+      </div>
+    );
+  }
 
   return (
     <div className="h-full w-full flex bg-background text-foreground overflow-hidden">

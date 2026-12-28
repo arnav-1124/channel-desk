@@ -14,6 +14,8 @@ import {
 } from 'lucide-react';
 import { useWorkspace } from '@/app/WorkspaceContext';
 import { Tooltip } from '@/components/ui/Tooltip';
+import { getAppVersion } from '@/lib/appUpdater';
+import { isTauriRuntime } from '@/lib/storageAdapter';
 import { formatDisplayPath } from '@/lib/utils';
 
 const STORAGE_WIDTH = 'channeldesk.sidebar.width';
@@ -54,6 +56,9 @@ function readSavedCollapsed(): boolean {
 
 export function AppSidebar() {
   const { scan, connectFolder } = useWorkspace();
+  const inTauri = isTauriRuntime();
+  const appVersion = getAppVersion();
+  const dashboardRoute = inTauri ? '/' : '/dashboard';
   const [width, setWidth] = useState<number>(readSavedWidth);
   const [collapsed, setCollapsed] = useState<boolean>(readSavedCollapsed);
   const [dragging, setDragging] = useState(false);
@@ -157,12 +162,13 @@ export function AppSidebar() {
           </div>
         )}
         {NAV_ITEMS.map(({ to, label, icon: Icon, iconColor }) => {
+          const targetTo = to === '/' ? dashboardRoute : to;
           const badge = to === '/channels' && scan ? scan.channels.length : null;
           return (
             <Tooltip key={to} content={badge !== null ? `${label} (${badge})` : label} side="right" disabled={!collapsed}>
               <Link
-                to={to}
-                activeOptions={{ exact: to === '/' }}
+                to={targetTo}
+                activeOptions={{ exact: targetTo === '/' }}
                 className={`group flex items-center rounded-md text-xs text-sidebar-foreground/85 hover:bg-accent hover:text-accent-foreground transition-colors [&.active]:bg-accent [&.active]:text-accent-foreground [&.active]:font-medium ${
                   collapsed ? 'h-9 justify-center px-0' : 'h-8 justify-between px-2.5'
                 }`}
@@ -278,7 +284,11 @@ export function AppSidebar() {
               </button>
             </Tooltip>
             <div className="px-1 flex items-center justify-between text-[0.59375rem] text-muted-foreground">
-              <span>Saved on your PC</span>
+              <Tooltip content="Open Folders & Check for Updates" side="top">
+                <Link to="/settings" className="font-mono hover:text-foreground transition-colors">
+                  v{appVersion} · Updates
+                </Link>
+              </Tooltip>
               <span className="font-mono opacity-80">Ctrl+B</span>
             </div>
           </>
