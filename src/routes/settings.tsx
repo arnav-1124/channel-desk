@@ -4,6 +4,8 @@ import { createFileRoute } from '@tanstack/react-router';
 import { FolderOpen, Info, RefreshCw, RotateCcw, Trash2 } from 'lucide-react';
 import { useWorkspace } from '@/app/WorkspaceContext';
 import { Tooltip } from '@/components/ui/Tooltip';
+import { AppUpdateCard } from '@/features/settings/AppUpdateCard';
+import { FolderHealthCard } from '@/features/settings/FolderHealthCard';
 import { isTauriRuntime } from '@/lib/storageAdapter';
 import { formatDisplayPath } from '@/lib/utils';
 
@@ -56,14 +58,14 @@ function SettingsPage() {
 
   return (
     <div className="p-6 max-w-4xl mx-auto space-y-6">
-      <header className="flex flex-wrap items-start justify-between gap-3">
-        <div>
+      <header className="flex flex-wrap items-start justify-between gap-4">
+        <div className="min-w-0 flex-1">
           <h1 className="text-xl font-semibold tracking-tight text-foreground">Folders &amp; Storage</h1>
-          <p className="text-xs text-muted-foreground mt-1">
+          <p className="text-xs text-muted-foreground mt-1 max-w-xl">
             All your channels, scripts, cover images, and notes live as regular folders on your computer or cloud drive — you always own your files.
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex gap-2 shrink-0">
           {scan && (
             <Tooltip content="Check connected folder for new or edited files" side="bottom">
               <button type="button" disabled={busy} onClick={() => void rescan().then(() => loadTrash())} className="h-8 px-3 rounded-md border border-border bg-card hover:bg-accent text-xs text-foreground inline-flex items-center gap-1.5 cursor-pointer">
@@ -78,6 +80,12 @@ function SettingsPage() {
           </Tooltip>
         </div>
       </header>
+
+      {/* App Version & Scan-First Update Check */}
+      <AppUpdateCard />
+
+      {/* Instant Workspace & Cloud Drive Health Check */}
+      {scan && <FolderHealthCard scan={scan} />}
 
       {/* Transparent Web vs Desktop Capabilities Notice */}
       <section className="rounded-xl border border-border bg-card p-4 space-y-2 text-xs">

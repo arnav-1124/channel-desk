@@ -179,6 +179,9 @@ export function ImportChannelModal({
             />
           </label>
         </div>
+        <p className="text-[0.65625rem] text-muted-foreground leading-relaxed">
+          Tip for channels with 90+ uploads: set Videos/Shorts up to <strong className="text-foreground">200</strong> to pull your back-catalog automatically instead of typing items by hand. Toggle off cover downloads below if you want an extra-fast first import.
+        </p>
 
         <label className="flex items-center justify-between gap-3 rounded-lg border border-border bg-background px-3 py-2.5 cursor-pointer">
           <div>
@@ -217,7 +220,7 @@ export function ImportChannelModal({
           <div className="rounded-lg border border-emerald-500/25 bg-emerald-500/10 p-3 text-emerald-700 dark:text-emerald-300 flex items-start gap-2">
             <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
             <div className="space-y-0.5">
-              <div className="font-semibold text-emerald-100">{result.channelName} imported!</div>
+              <div className="font-semibold text-emerald-700 dark:text-emerald-300">{result.channelName} imported!</div>
               <div className="text-[0.6875rem]">
                 {result.videosImported} videos · {result.shortsImported} Shorts · {result.thumbnailsDownloaded} cover images
                 {result.gotBanner ? ' · Banner' : ''}
