@@ -1,10 +1,9 @@
 import { useEffect, useState } from 'react';
 import { invoke } from '@tauri-apps/api/core';
 import { open as openDialog } from '@tauri-apps/plugin-dialog';
-import { createFileRoute, Link } from '@tanstack/react-router';
+import { createFileRoute } from '@tanstack/react-router';
 import {
   CloudDownload,
-  ExternalLink,
   Eye,
   ImagePlus,
   Plus,
@@ -19,9 +18,10 @@ import { Dialog } from '@/components/ui/Dialog';
 import { Switch } from '@/components/ui/Switch';
 import { Tooltip } from '@/components/ui/Tooltip';
 import { ChannelBanner } from '@/features/channels/ChannelBanner';
+import { ChannelItemsPanel } from '@/features/channels/ChannelItemsPanel';
 import { ImportChannelModal } from '@/features/channels/ImportChannelModal';
+import { SnapshotGrowthCard } from '@/features/channels/SnapshotGrowthCard';
 import { CreateChannelModal } from '@/features/dashboard/CreateModals';
-import { KindBadge } from '@/features/dashboard/ItemCard';
 import { buildChannelExport } from '@/lib/exporters';
 import { isTauriRuntime, tauriStorageAdapter } from '@/lib/storageAdapter';
 import { splitCsvTokens } from '@/lib/utils';
@@ -34,13 +34,6 @@ export const Route = createFileRoute('/channels')({
   }),
   component: ChannelsPage,
 });
-
-function formatDuration(sec?: number | null): string {
-  if (!sec || sec <= 0) return '—';
-  const m = Math.floor(sec / 60);
-  const s = sec % 60;
-  return `${m}:${String(s).padStart(2, '0')}`;
-}
 
 function ChannelsPage() {
   const params = Route.useSearch();
@@ -55,6 +48,7 @@ function ChannelsPage() {
   const [showImport, setShowImport] = useState(false);
   const [importHandle, setImportHandle] = useState('');
   const [confirmTrash, setConfirmTrash] = useState(false);
+  const [bulkStatus, setBulkStatus] = useState<string | null>(null);
 
   useEffect(() => {
     if (params.tab) setRoleTab(params.tab);
@@ -142,6 +136,42 @@ function ChannelsPage() {
     }
   };
 
+  const refreshTargets = activeList.filter((c) => Boolean(c.handle?.trim()));
+
+  const handleRefreshAll = async () => {
+    if (!scan || refreshTargets.length === 0 || bulkStatus) return;
+    if (!isTauriRuntime()) {
+      notify('Bulk channel refresh requires the Desktop App.');
+      return;
+    }
+    let okCount = 0;
+    let failCount = 0;
+    for (let i = 0; i < refreshTargets.length; i += 1) {
+      const ch = refreshTargets[i];
+      setBulkStatus(`Refreshing ${i + 1}/${refreshTargets.length}: ${ch.handle}`);
+      try {
+        await invoke('import_channel_by_handle', {
+          rootPath: scan.rootPath,
+          handle: ch.handle,
+          maxVideos: 30,
+          maxShorts: 30,
+          includeThumbnails: false,
+          role: roleTab,
+        });
+        okCount += 1;
+      } catch {
+        failCount += 1;
+      }
+    }
+    setBulkStatus(null);
+    await rescan(true);
+    notify(
+      failCount === 0
+        ? `Refreshed all ${okCount} channel(s) & saved today's snapshots`
+        : `Refreshed ${okCount}/${refreshTargets.length} channel(s) (${failCount} failed)`,
+    );
+  };
+
   const stats = activeChannel?.publicStats;
 
   return (
@@ -155,6 +185,19 @@ function ChannelsPage() {
         </div>
         {scan && (
           <div className="flex flex-wrap items-center gap-2 shrink-0">
+            {refreshTargets.length > 0 && (
+              <Tooltip content="Re-fetch public stats & recent uploads for every channel in this tab and save today's snapshot" side="bottom">
+                <button
+                  type="button"
+                  disabled={Boolean(bulkStatus)}
+                  onClick={() => void handleRefreshAll()}
+                  className="h-8 px-3 rounded-md border border-border bg-card hover:bg-accent text-xs font-medium text-foreground inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                >
+                  <RefreshCw className={`w-3.5 h-3.5 text-cyan-500 ${bulkStatus ? 'animate-spin' : ''}`} />
+                  {bulkStatus ?? `Refresh All (${refreshTargets.length})`}
+                </button>
+              </Tooltip>
+            )}
             <Tooltip content="Pull a public channel's branding, videos, Shorts & stats from YouTube (no login)" side="bottom">
               <button
                 type="button"
@@ -354,21 +397,11 @@ function ChannelsPage() {
                 </div>
               )}
 
-              {/* Growth Snapshots (appears as you refresh over time) */}
-              {activeChannel.statsHistory && activeChannel.statsHistory.length > 0 && (
-                <div className="rounded-xl border border-border bg-card p-4 space-y-2 text-xs">
-                  <div className="font-medium text-muted-foreground">Tracked Snapshots ({activeChannel.statsHistory.length})</div>
-                  <div className="flex flex-wrap gap-2">
-                    {activeChannel.statsHistory.slice(-8).map((snap) => (
-                      <div key={snap.date} className="px-2.5 py-1.5 rounded-lg border border-border bg-background text-[0.6875rem]">
-                        <span className="font-mono text-muted-foreground">{snap.date}</span>
-                        <span className="mx-1.5 text-border">·</span>
-                        <span className="text-foreground">{snap.subscriberText ?? `${snap.itemsCount} items`}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
+              {/* Growth Snapshots & Upload Cadence */}
+              <SnapshotGrowthCard
+                history={activeChannel.statsHistory ?? []}
+                items={channelItems}
+              />
 
               {/* Editable Defaults (My Channels) */}
               {roleTab === 'owned' && (
@@ -408,76 +441,11 @@ function ChannelsPage() {
                 </div>
               )}
 
-              {/* Content List (rich stats table for Watchlist, clean links for Owned) */}
-              <div className="rounded-xl border border-border bg-card p-4 space-y-2">
-                <div className="flex items-center justify-between text-xs font-medium text-muted-foreground">
-                  <span>Items in this channel ({channelItems.length})</span>
-                  {roleTab === 'owned' && (
-                    <Link
-                      to="/content"
-                      search={{ channel: activeChannel.slug, kind: undefined }}
-                      className="text-[0.6875rem] text-sky-600 dark:text-sky-400 hover:underline"
-                    >
-                      Open on Content Board →
-                    </Link>
-                  )}
-                </div>
-                {channelItems.length === 0 ? (
-                  <p className="text-xs text-muted-foreground">No items yet.</p>
-                ) : roleTab === 'watchlist' ? (
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-xs text-left">
-                      <thead className="border-b border-border text-[0.625rem] uppercase tracking-wider text-muted-foreground">
-                        <tr>
-                          <th className="py-2 pr-3">Title</th>
-                          <th className="py-2 px-2">Type</th>
-                          <th className="py-2 px-2 text-right">Views</th>
-                          <th className="py-2 px-2 text-right">Likes</th>
-                          <th className="py-2 px-2 text-right">Length</th>
-                          <th className="py-2 px-2">Uploaded</th>
-                          <th className="py-2 pl-2">Link</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-border">
-                        {channelItems.map((it) => (
-                          <tr key={`${it.kind}-${it.slug}`} className="hover:bg-accent/40">
-                            <td className="py-2 pr-3 font-medium text-foreground max-w-[300px] truncate">{it.meta.title || it.slug}</td>
-                            <td className="py-2 px-2"><KindBadge kind={it.kind} /></td>
-                            <td className="py-2 px-2 text-right font-mono text-muted-foreground">{it.meta.viewCount?.toLocaleString() ?? '—'}</td>
-                            <td className="py-2 px-2 text-right font-mono text-muted-foreground">{it.meta.likeCount?.toLocaleString() ?? '—'}</td>
-                            <td className="py-2 px-2 text-right font-mono text-muted-foreground">{formatDuration(it.meta.durationSeconds)}</td>
-                            <td className="py-2 px-2 font-mono text-[0.65625rem] text-muted-foreground">{it.meta.scheduledFor ?? '—'}</td>
-                            <td className="py-2 pl-2">
-                              {it.meta.publishedUrl ? (
-                                <a href={it.meta.publishedUrl} target="_blank" rel="noreferrer" className="text-sky-600 dark:text-sky-400 hover:underline inline-flex items-center">
-                                  <ExternalLink className="w-3.5 h-3.5" />
-                                </a>
-                              ) : '—'}
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                ) : (
-                  <div className="divide-y divide-border text-xs">
-                    {channelItems.map((it) => (
-                      <Link
-                        key={`${it.kind}-${it.slug}`}
-                        to="/items/$channelSlug/$kind/$itemSlug"
-                        params={{ channelSlug: it.channelSlug, kind: it.kind, itemSlug: it.slug }}
-                        className="py-2.5 flex items-center justify-between gap-2 hover:text-foreground text-muted-foreground"
-                      >
-                        <span className="flex items-center gap-2 min-w-0">
-                          <KindBadge kind={it.kind} />
-                          <span className="font-medium text-foreground truncate">{it.meta.title || it.slug}</span>
-                        </span>
-                        <span className="uppercase text-[0.625rem] text-muted-foreground shrink-0">{it.meta.status}</span>
-                      </Link>
-                    ))}
-                  </div>
-                )}
-              </div>
+              <ChannelItemsPanel
+                channelSlug={activeChannel.slug}
+                role={roleTab}
+                items={channelItems}
+              />
             </div>
           )}
         </div>

@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { AlertCircle, ArrowRight, Download, Eye, FolderOpen, Sparkles, Tv } from 'lucide-react';
 import { ComparisonCard } from '@/features/dashboard/ComparisonCard';
+import { OutliersCard } from '@/features/dashboard/OutliersCard';
 import { useWorkspace } from '@/app/WorkspaceContext';
 import { Select } from '@/components/ui/Select';
 import { Tooltip } from '@/components/ui/Tooltip';
@@ -243,6 +244,15 @@ function DashboardPage() {
               watchlistItems={scan.watchlistItems ?? []}
             />
           )}
+
+          {/* Outlier Video Finder (2x / 3x / 5x vs channel median views) */}
+          <OutliersCard
+            items={filtered}
+            onSelectItem={(it) => {
+              if (scope === 'owned') setEditingItem(it);
+              else if (it.meta.publishedUrl) window.open(it.meta.publishedUrl, '_blank', 'noreferrer');
+            }}
+          />
 
           {/* Winning Title Keywords */}
           {topKeywords.length > 0 && (
