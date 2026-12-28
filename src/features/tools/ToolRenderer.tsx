@@ -5,6 +5,7 @@ import { ChannelCardGeneratorTool } from './ChannelCardGeneratorTool';
 import { ChaptersFormatterTool } from './ChaptersFormatterTool';
 import { CleanLinkBuilderTool } from './CleanLinkBuilderTool';
 import { CommentGeneratorTool } from './CommentGeneratorTool';
+import { DescriptionTemplateTool } from './DescriptionTemplateTool';
 import { DesktopMediaTool } from './DesktopMediaTool';
 import { FeedMockupTool } from './FeedMockupTool';
 import {
@@ -14,6 +15,7 @@ import {
   VideoDataViewerTool,
 } from './LiveLookupTools';
 import { QrCodeTool } from './QrCodeTool';
+import { RpmCompareTool } from './RpmCompareTool';
 import {
   DislikeRatioTool,
   SearchIdeasTool,
@@ -23,8 +25,10 @@ import { SafeZoneTab } from './SafeZoneTab';
 import { SeoPolicyTab } from './SeoPolicyTab';
 import { ShortsCaptionTool } from './ShortsCaptionTool';
 import { TagCleanerTool } from './TagCleanerTool';
+import { ThumbnailCompareTool } from './ThumbnailCompareTool';
 import { TitleAnalyzerTool } from './TitleAnalyzerTool';
 import { UtilitiesTab } from './UtilitiesTab';
+import { VideoBitrateTool } from './VideoBitrateTool';
 
 export function ToolRenderer({ slug }: { slug: string }) {
   switch (slug) {
@@ -84,6 +88,14 @@ export function ToolRenderer({ slug }: { slug: string }) {
       return <AspectRatioTool />;
     case 'youtube-media-toolkit':
       return <DesktopMediaTool />;
+    case 'youtube-thumbnail-compare':
+      return <ThumbnailCompareTool />;
+    case 'youtube-description-template':
+      return <DescriptionTemplateTool />;
+    case 'youtube-bitrate-calculator':
+      return <VideoBitrateTool />;
+    case 'youtube-rpm-comparison':
+      return <RpmCompareTool />;
     default:
       return <CalculatorsTab />;
   }

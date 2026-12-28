@@ -54,7 +54,11 @@ export interface ToolDefinition {
     | 'shortsPack'
     | 'audit'
     | 'ratio'
-    | 'mediaKit';
+    | 'mediaKit'
+    | 'abCompare'
+    | 'descTemplate'
+    | 'bitrate'
+    | 'rpmChart';
   iconColor: string;
   featured?: boolean;
   requiresLookup?: boolean;

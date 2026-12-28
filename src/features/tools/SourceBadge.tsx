@@ -1,12 +1,16 @@
 import {
   AlertTriangle,
   BadgeCheck,
+  BarChart3,
   CheckSquare,
   Clock,
+  Columns2,
   DollarSign,
   Download,
   FileSpreadsheet,
+  FileText,
   Film,
+  HardDriveUpload,
   HeartHandshake,
   Hash,
   Image as ImageIcon,
@@ -75,6 +79,10 @@ const ICONS: Record<ToolDefinition['iconKey'], typeof Tag> = {
   audit: CheckSquare,
   ratio: Maximize2,
   mediaKit: Film,
+  abCompare: Columns2,
+  descTemplate: FileText,
+  bitrate: HardDriveUpload,
+  rpmChart: BarChart3,
 };
 
 export function ToolIcon({ tool, className = 'w-4 h-4' }: { tool: ToolDefinition; className?: string }) {

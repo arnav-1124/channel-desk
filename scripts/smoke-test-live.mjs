@@ -39,6 +39,10 @@ const TOOL_SLUGS = [
   'youtube-channel-audit',
   'youtube-aspect-ratio-calculator',
   'youtube-media-toolkit',
+  'youtube-thumbnail-compare',
+  'youtube-description-template',
+  'youtube-bitrate-calculator',
+  'youtube-rpm-comparison',
 ];
 
 const MIME = {
