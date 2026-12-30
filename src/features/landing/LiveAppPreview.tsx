@@ -15,6 +15,7 @@ import {
   Wrench,
 } from 'lucide-react';
 import { useTheme } from '@/app/ThemeContext';
+import { getAppVersion } from '@/lib/appUpdater';
 import {
   PreviewBoardView,
   PreviewDashboardView,
@@ -130,7 +131,7 @@ export function LiveAppPreview() {
               <span className="font-mono text-[0.59375rem] text-foreground truncate">G:\My Drive\ChannelDesk-D...</span>
             </div>
             <div className="px-1 flex items-center justify-between text-[0.5625rem] text-muted-foreground font-mono">
-              <span>v1.2.0 · Updates</span>
+              <span>v{getAppVersion()} · Updates</span>
               <span>Ctrl+B</span>
             </div>
           </div>

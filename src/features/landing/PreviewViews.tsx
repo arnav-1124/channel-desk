@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { Bar, BarChart, Cell, Pie, PieChart, ResponsiveContainer, Tooltip as RTooltip, XAxis, YAxis } from 'recharts';
 import { Slider } from '@/components/ui/Slider';
+import { getAppVersion } from '@/lib/appUpdater';
 
 type Scope = 'owned' | 'watchlist' | 'all';
 
@@ -463,6 +464,7 @@ export function PreviewToolsView() {
 
 export function PreviewFoldersView() {
   const [checked, setChecked] = useState(false);
+  const version = getAppVersion();
 
   return (
     <div className="space-y-3 text-xs">
@@ -476,7 +478,7 @@ export function PreviewFoldersView() {
             <ArrowUpCircle className="w-4 h-4 text-emerald-500 shrink-0" />
             <span>App Version &amp; Updates</span>
             <span className="px-1.5 py-px rounded-sm border border-border bg-background font-mono text-[0.625rem] text-muted-foreground">
-              v1.2.0
+              v{version}
             </span>
           </div>
           <button
@@ -490,7 +492,7 @@ export function PreviewFoldersView() {
         {checked && (
           <div className="rounded-md border border-emerald-500/30 bg-emerald-500/10 p-2.5 text-emerald-700 dark:text-emerald-300 flex items-center gap-2">
             <CheckCircle2 className="w-4 h-4 shrink-0" />
-            <span>You are on the latest version (<strong>v1.2.0</strong>).</span>
+            <span>You are on the latest version (<strong>v{version}</strong>).</span>
           </div>
         )}
       </div>
