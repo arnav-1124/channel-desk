@@ -3,6 +3,7 @@ import { createFileRoute, Link } from '@tanstack/react-router';
 import { ArrowLeft, Check, Copy, Info, Star } from 'lucide-react';
 import { useWorkspace } from '@/app/WorkspaceContext';
 import { Tooltip } from '@/components/ui/Tooltip';
+import { ExtensionStatusCard } from '@/features/tools/ExtensionStatusCard';
 import { SourceBadge, ToolIcon } from '@/features/tools/SourceBadge';
 import { ToolRenderer } from '@/features/tools/ToolRenderer';
 import { findToolBySlug, getRelatedTools } from '@/lib/toolCatalog';
@@ -110,6 +111,11 @@ function ToolDetailPage() {
           </Tooltip>
         </div>
       </header>
+
+      {/* Optional Browser Helper banner on Web for live public lookup tools */}
+      {(tool.sourceBadge === 'Live Public Data' ||
+        tool.sourceBadge === 'Public Signal' ||
+        tool.sourceBadge === 'Community Est.') && <ExtensionStatusCard />}
 
       {/* Interactive Tool Body */}
       <ToolRenderer slug={tool.slug} />

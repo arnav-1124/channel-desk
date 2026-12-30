@@ -1,5 +1,6 @@
 import { invoke } from '@tauri-apps/api/core';
 import { isTauriRuntime } from './storageAdapter';
+import { extensionLookup, getExtensionStatus, type LookupMode } from './ytExtensionBridge';
 
 export interface PublicVideoData {
   id: string;
@@ -63,14 +64,21 @@ export interface DislikeEstimate {
   viewCount: number;
 }
 
-async function webLookup<T>(mode: 'video' | 'channel' | 'monetize' | 'suggest' | 'dislike', target: string): Promise<T> {
+async function webLookup<T>(mode: LookupMode, target: string): Promise<T> {
+  if (getExtensionStatus().connected) {
+    try {
+      return await extensionLookup<T>(mode, target);
+    } catch {
+      // Fallback to serverless helper if extension disconnected mid-session
+    }
+  }
   const resp = await fetch(`/api/yt-lookup?mode=${encodeURIComponent(mode)}&target=${encodeURIComponent(target)}`);
   const data = (await resp.json().catch(() => ({}))) as Record<string, unknown>;
   if (!resp.ok) {
     throw new Error(
       typeof data.error === 'string'
         ? data.error
-        : 'Live lookup requires the deployed site (Vercel) or the Desktop App.',
+        : 'Live lookup requires the deployed site (Vercel), the Browser Helper extension, or the Desktop App.',
     );
   }
   return data as T;
