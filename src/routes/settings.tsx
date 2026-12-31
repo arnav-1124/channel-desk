@@ -3,6 +3,7 @@ import { invoke } from '@tauri-apps/api/core';
 import { createFileRoute } from '@tanstack/react-router';
 import { FolderOpen, Info, RefreshCw, RotateCcw, Trash2 } from 'lucide-react';
 import { useWorkspace } from '@/app/WorkspaceContext';
+import { DesktopBadge, useDesktopOnly } from '@/components/ui/DesktopOnlyDialog';
 import { Tooltip } from '@/components/ui/Tooltip';
 import { AppUpdateCard } from '@/features/settings/AppUpdateCard';
 import { FolderHealthCard } from '@/features/settings/FolderHealthCard';
@@ -20,7 +21,9 @@ interface TrashEntry {
 }
 
 function SettingsPage() {
-  const { scan, recentRoots, busy, inTauri, connectFolder, rescan, notify } = useWorkspace();
+  const { scan, recentRoots, busy, inTauri, webFsSupported, connectFolder, rescan, notify } = useWorkspace();
+  const { openDesktopOnly } = useDesktopOnly();
+  const canConnect = inTauri || webFsSupported;
   const [trash, setTrash] = useState<TrashEntry[]>([]);
   const [trashBusy, setTrashBusy] = useState(false);
 
@@ -57,7 +60,7 @@ function SettingsPage() {
   };
 
   return (
-    <div className="p-6 max-w-4xl mx-auto space-y-6">
+    <div className="p-3.5 sm:p-5 lg:p-6 max-w-4xl mx-auto space-y-6">
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0 flex-1">
           <h1 className="text-xl font-semibold tracking-tight text-foreground">Folders &amp; Storage</h1>
@@ -73,9 +76,24 @@ function SettingsPage() {
               </button>
             </Tooltip>
           )}
-          <Tooltip content="Pick any folder on your PC or cloud drive" side="bottom">
-            <button type="button" disabled={busy} onClick={() => void connectFolder()} className="h-8 px-3.5 rounded-md bg-primary text-primary-foreground hover:opacity-90 text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer">
-              <FolderOpen className="w-3.5 h-3.5" /> Connect Folder
+          <Tooltip content={canConnect ? 'Pick any folder on your PC or cloud drive' : 'Desktop App required on this browser'} side="bottom">
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => {
+                if (!canConnect) {
+                  openDesktopOnly(
+                    'Connect Local Folder',
+                    'This browser does not support direct local folder editing. Use Chrome/Edge/Brave on desktop or download the free ChannelDesk Windows Desktop App.',
+                  );
+                  return;
+                }
+                void connectFolder();
+              }}
+              className={`h-8 px-3.5 rounded-md bg-primary text-primary-foreground hover:opacity-90 text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer ${!canConnect ? 'opacity-60' : ''}`}
+            >
+              <FolderOpen className="w-3.5 h-3.5 shrink-0" /> Connect Folder
+              {!canConnect && <span className="ml-0.5 text-[0.5625rem] font-mono uppercase opacity-80">Desktop</span>}
             </button>
           </Tooltip>
         </div>
@@ -118,8 +136,24 @@ function SettingsPage() {
         </section>
       )}
 
-      {/* Recycle Bin (.trash/) Viewer & 1-Click Restore */}
-      {scan && inTauri && (
+      {/* Recycle Bin (.trash/) Viewer — live on Desktop, greyed clickable preview on Web */}
+      {!inTauri ? (
+        <button
+          type="button"
+          onClick={() =>
+            openDesktopOnly(
+              'Recycle Bin (.trash)',
+              'Inspecting and restoring deleted channel or video folders inside .trash requires the Windows Desktop App.',
+            )
+          }
+          className="w-full text-left rounded-xl border border-border bg-card p-4 flex flex-wrap items-center justify-between gap-2 text-xs opacity-60 hover:opacity-85 transition-opacity cursor-pointer"
+        >
+          <span className="flex items-center gap-2 font-medium text-foreground">
+            <Trash2 className="w-4 h-4 text-rose-500 shrink-0" /> Recycle Bin (.trash) — 1-Click Restore
+          </span>
+          <DesktopBadge />
+        </button>
+      ) : scan && (
         <section className="rounded-xl border border-border bg-card p-4 space-y-3 text-xs">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">

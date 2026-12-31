@@ -5,6 +5,7 @@ import { ComparisonCard } from '@/features/dashboard/ComparisonCard';
 import { OutliersCard } from '@/features/dashboard/OutliersCard';
 import { useWorkspace } from '@/app/WorkspaceContext';
 import { Select } from '@/components/ui/Select';
+import { DesktopBadge, useDesktopOnly } from '@/components/ui/DesktopOnlyDialog';
 import { Tooltip } from '@/components/ui/Tooltip';
 import {
   FormatDonutChart,
@@ -31,6 +32,8 @@ type ScopeMode = 'owned' | 'watchlist' | 'all';
 
 export function DashboardPage() {
   const { scan, busy, error, inTauri, webFsSupported, clearError, connectFolder, createSample } = useWorkspace();
+  const { openDesktopOnly } = useDesktopOnly();
+  const canConnect = inTauri || webFsSupported;
   const [scope, setScope] = useState<ScopeMode>('owned');
   const [range, setRange] = useState('all');
   const [channelFilter, setChannelFilter] = useState('all');
@@ -72,7 +75,7 @@ export function DashboardPage() {
   }, [filtered]);
 
   return (
-    <div className="p-6 max-w-[1440px] mx-auto space-y-5">
+    <div className="p-3.5 sm:p-5 lg:p-6 max-w-[1440px] mx-auto space-y-5">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="text-xl font-semibold tracking-tight text-foreground">Dashboard</h1>
@@ -90,14 +93,24 @@ export function DashboardPage() {
               Content Board <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </Tooltip>
-          <Tooltip content="Choose which folder on your PC or cloud drive to load" side="bottom">
+          <Tooltip content={canConnect ? 'Choose which folder on your PC or cloud drive to load' : 'Desktop App required on this browser to connect local folders'} side="bottom">
             <button
               type="button"
               disabled={busy}
-              onClick={() => void connectFolder()}
-              className="h-8 px-3.5 rounded-md bg-primary text-primary-foreground text-xs font-medium hover:opacity-90 inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-40"
+              onClick={() => {
+                if (!canConnect) {
+                  openDesktopOnly(
+                    'Connect Local Folder',
+                    'This browser does not support direct local folder editing. Use Chrome/Edge/Brave on desktop or download the free ChannelDesk Windows Desktop App.',
+                  );
+                  return;
+                }
+                void connectFolder();
+              }}
+              className={`h-8 px-3.5 rounded-md bg-primary text-primary-foreground text-xs font-medium hover:opacity-90 inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-40 ${!canConnect ? 'opacity-60' : ''}`}
             >
               <FolderOpen className="w-3.5 h-3.5" /> {scan ? 'Switch Folder' : 'Connect Folder'}
+              {!canConnect && <DesktopBadge />}
             </button>
           </Tooltip>
         </div>

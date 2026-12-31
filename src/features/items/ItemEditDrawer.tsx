@@ -13,6 +13,7 @@ import {
   X,
 } from 'lucide-react';
 import { useWorkspace } from '@/app/WorkspaceContext';
+import { DesktopBadge, useDesktopOnly } from '@/components/ui/DesktopOnlyDialog';
 import { Dialog } from '@/components/ui/Dialog';
 import { Tooltip } from '@/components/ui/Tooltip';
 import { KindBadge } from '@/features/dashboard/ItemCard';
@@ -62,6 +63,8 @@ export function ItemEditDrawer({
   onClose: () => void;
 }) {
   const { scan, rescan, updateItem, notify } = useWorkspace();
+  const { openDesktopOnly } = useDesktopOnly();
+  const isDesktop = isTauriRuntime();
   const [tab, setTab] = useState<TabId>('metadata');
   const [width, setWidth] = useState<number>(readWidth);
   const [resizing, setResizing] = useState(false);
@@ -207,7 +210,7 @@ export function ItemEditDrawer({
       <aside
         role="dialog"
         aria-label={`Edit ${item.meta.title || item.slug}`}
-        style={{ width: Math.min(width, typeof window !== 'undefined' ? window.innerWidth - 36 : width) }}
+        style={{ width: typeof window !== 'undefined' && window.innerWidth < 640 ? window.innerWidth : Math.min(width, typeof window !== 'undefined' ? window.innerWidth - 36 : width) }}
         className="relative h-full bg-card border-l border-border shadow-2xl flex flex-col max-w-full"
       >
         {/* Left Drag-to-Resize Handle */}
@@ -242,25 +245,44 @@ export function ItemEditDrawer({
               </h2>
             </div>
 
-            <div className="flex items-center gap-1 shrink-0">
-              <Tooltip content="Add file (video, cover, audio, captions)" side="bottom">
+            <div className="flex flex-wrap items-center justify-end gap-1 shrink-0">
+              <Tooltip content={isDesktop ? 'Add file (video, cover, audio, captions)' : 'Desktop App required to attach local files'} side="bottom">
                 <button
                   type="button"
                   disabled={busyFile}
-                  onClick={() => void handleAttachFile()}
+                  onClick={() => {
+                    if (!isDesktop) {
+                      openDesktopOnly(
+                        'Attach Local Files',
+                        'Copying videos, cover images, audio, and caption files into your item folder requires the Windows Desktop App.',
+                      );
+                      return;
+                    }
+                    void handleAttachFile();
+                  }}
                   aria-label="Add file to item"
-                  className="h-7 px-2 rounded-md border border-border bg-secondary hover:bg-accent text-[0.6875rem] text-foreground inline-flex items-center gap-1 cursor-pointer disabled:opacity-40"
+                  className={`h-7 px-2 rounded-md border border-border bg-secondary hover:bg-accent text-[0.6875rem] text-foreground inline-flex items-center gap-1 cursor-pointer disabled:opacity-40 ${!isDesktop ? 'opacity-55' : ''}`}
                 >
                   <Upload className="w-3 h-3 text-sky-500" /> Add File
+                  {!isDesktop && <DesktopBadge />}
                 </button>
               </Tooltip>
 
-              <Tooltip content="Open folder on PC" side="bottom">
+              <Tooltip content={isDesktop ? 'Open folder on PC' : 'Desktop App required to open folders on your PC'} side="bottom">
                 <button
                   type="button"
                   aria-label="Open folder"
-                  onClick={() => void tauriStorageAdapter.revealFolder(item.folderPath).catch(() => notify('Could not open folder'))}
-                  className="w-7 h-7 shrink-0 rounded-md text-muted-foreground hover:text-foreground hover:bg-accent flex items-center justify-center cursor-pointer"
+                  onClick={() => {
+                    if (!isDesktop) {
+                      openDesktopOnly(
+                        'Open Folder on PC',
+                        'Web browsers cannot launch Windows File Explorer for a folder path. Use the Windows Desktop App to jump straight to any item folder.',
+                      );
+                      return;
+                    }
+                    void tauriStorageAdapter.revealFolder(item.folderPath).catch(() => notify('Could not open folder'));
+                  }}
+                  className={`w-7 h-7 shrink-0 rounded-md text-muted-foreground hover:text-foreground hover:bg-accent flex items-center justify-center cursor-pointer ${!isDesktop ? 'opacity-50' : ''}`}
                 >
                   <FolderOpen className="w-3.5 h-3.5 text-amber-500" />
                 </button>
@@ -277,26 +299,42 @@ export function ItemEditDrawer({
                 </button>
               </Tooltip>
 
-              <Tooltip content="Rename item & folder" side="bottom">
+              <Tooltip content={isDesktop ? 'Rename item & folder' : 'Desktop App required to rename disk folders'} side="bottom">
                 <button
                   type="button"
                   aria-label="Rename item"
                   onClick={() => {
+                    if (!isDesktop) {
+                      openDesktopOnly(
+                        'Rename Item & Folder',
+                        'Renaming a video folder cleanly on disk requires the Windows Desktop App.',
+                      );
+                      return;
+                    }
                     setRenameTitle(item.meta.title || item.slug);
                     setShowRename(true);
                   }}
-                  className="w-7 h-7 shrink-0 rounded-md text-muted-foreground hover:text-foreground hover:bg-accent flex items-center justify-center cursor-pointer"
+                  className={`w-7 h-7 shrink-0 rounded-md text-muted-foreground hover:text-foreground hover:bg-accent flex items-center justify-center cursor-pointer ${!isDesktop ? 'opacity-50' : ''}`}
                 >
                   <Pencil className="w-3.5 h-3.5 text-sky-500" />
                 </button>
               </Tooltip>
 
-              <Tooltip content="Move to Recycle folder" side="bottom">
+              <Tooltip content={isDesktop ? 'Move to Recycle folder' : 'Desktop App required to move folders to Recycle bin'} side="bottom">
                 <button
                   type="button"
                   aria-label="Delete item"
-                  onClick={() => setConfirmTrash(true)}
-                  className="w-7 h-7 shrink-0 rounded-md text-rose-500 hover:bg-rose-500/10 flex items-center justify-center cursor-pointer"
+                  onClick={() => {
+                    if (!isDesktop) {
+                      openDesktopOnly(
+                        'Move Item to Recycle Bin',
+                        'Safely moving folders into .trash requires the Windows Desktop App.',
+                      );
+                      return;
+                    }
+                    setConfirmTrash(true);
+                  }}
+                  className={`w-7 h-7 shrink-0 rounded-md text-rose-500 hover:bg-rose-500/10 flex items-center justify-center cursor-pointer ${!isDesktop ? 'opacity-50' : ''}`}
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                 </button>

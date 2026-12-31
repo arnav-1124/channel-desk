@@ -15,6 +15,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { useWorkspace } from '@/app/WorkspaceContext';
+import { DesktopBadge, useDesktopOnly } from '@/components/ui/DesktopOnlyDialog';
 import { isTauriRuntime } from '@/lib/storageAdapter';
 import { formatLookupError } from '@/lib/ytLookupClient';
 
@@ -41,6 +42,7 @@ const TABS: Array<{ id: MediaTab; label: string; icon: typeof Camera }> = [
 
 export function DesktopMediaTool() {
   const { notify } = useWorkspace();
+  const { openDesktopOnly } = useDesktopOnly();
   const isDesktop = isTauriRuntime();
   const [status, setStatus] = useState<MediaToolsStatus | null>(null);
   const [checking, setChecking] = useState(false);
@@ -75,19 +77,45 @@ export function DesktopMediaTool() {
 
   if (!isDesktop) {
     return (
-      <section className="rounded-xl border border-border bg-card p-6 space-y-3 text-xs">
-        <h2 className="text-sm font-semibold text-foreground">Desktop App Feature (Zero Server Uploads)</h2>
-        <p className="text-muted-foreground leading-relaxed max-w-2xl">
-          The Local Media Toolkit runs <strong>ffmpeg</strong> and <strong>yt-dlp</strong> directly on your own computer — so there are zero file-size limits, zero ads, and your videos never leave your PC.
-        </p>
-        <a
-          href="https://github.com/arnav-1124/channel-desk/releases/latest"
-          target="_blank"
-          rel="noreferrer"
-          className="inline-flex h-9 px-4 rounded-md bg-primary text-primary-foreground font-medium items-center gap-1.5"
-        >
-          <Download className="w-4 h-4" /> Download Windows Desktop App
-        </a>
+      <section className="rounded-xl border border-border bg-card p-5 space-y-4 text-xs">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="space-y-1">
+            <h2 className="text-sm font-semibold text-foreground inline-flex items-center gap-2">
+              Local Media Toolkit <DesktopBadge />
+            </h2>
+            <p className="text-muted-foreground leading-relaxed max-w-2xl">
+              Runs <strong>ffmpeg</strong> and <strong>yt-dlp</strong> directly on your own computer — zero file-size limits, zero ads, and your videos never leave your PC.
+            </p>
+          </div>
+          <a
+            href="https://github.com/arnav-1124/channel-desk/releases/latest"
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex h-9 px-4 rounded-md bg-primary text-primary-foreground font-medium items-center gap-1.5 shrink-0"
+          >
+            <Download className="w-4 h-4 shrink-0" /> Download Desktop App
+          </a>
+        </div>
+
+        <div className="flex flex-wrap gap-2">
+          {TABS.map(({ id, label, icon: Icon }) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() =>
+                openDesktopOnly(
+                  label,
+                  'The Local Media Toolkit runs ffmpeg and yt-dlp locally on your PC so videos never get uploaded to a server. Install the free Windows Desktop App (3.3 MB) to unlock it.',
+                )
+              }
+              className="h-9 px-3 rounded-md border border-border bg-secondary/50 text-muted-foreground inline-flex items-center gap-1.5 opacity-60 hover:opacity-85 transition-opacity cursor-pointer"
+            >
+              <Icon className="w-3.5 h-3.5 shrink-0" />
+              <span>{label}</span>
+              <DesktopBadge />
+            </button>
+          ))}
+        </div>
       </section>
     );
   }

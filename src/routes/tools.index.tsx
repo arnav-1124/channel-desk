@@ -1,8 +1,10 @@
 import { useMemo, useState } from 'react';
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
 import { Bookmark, Search, Shuffle, Star } from 'lucide-react';
+import { DesktopBadge, useDesktopOnly } from '@/components/ui/DesktopOnlyDialog';
 import { Tooltip } from '@/components/ui/Tooltip';
 import { SourceBadge, ToolIcon } from '@/features/tools/SourceBadge';
+import { isTauriRuntime } from '@/lib/storageAdapter';
 import { TOOL_CATALOG, TOOL_CATEGORIES, type ToolCategory } from '@/lib/toolCatalog';
 
 export const Route = createFileRoute('/tools/')({
@@ -22,6 +24,8 @@ function readFavs(): string[] {
 
 function ToolsDirectoryPage() {
   const navigate = useNavigate();
+  const { openDesktopOnly } = useDesktopOnly();
+  const isDesktop = isTauriRuntime();
   const [category, setCategory] = useState<ToolCategory>('all');
   const [query, setQuery] = useState('');
   const [onlyFavs, setOnlyFavs] = useState(false);
@@ -53,7 +57,7 @@ function ToolsDirectoryPage() {
   };
 
   return (
-    <div className="p-6 max-w-6xl mx-auto space-y-5">
+    <div className="p-3.5 sm:p-5 lg:p-6 max-w-6xl mx-auto space-y-5">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="text-xl font-semibold tracking-tight text-foreground">Free YouTube Creator Tools</h1>
@@ -129,19 +133,15 @@ function ToolsDirectoryPage() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
           {filtered.map((tool) => {
             const isFav = favs.includes(tool.slug);
-            return (
-              <Link
-                key={tool.slug}
-                to="/tools/$toolSlug"
-                params={{ toolSlug: tool.slug }}
-                className="group rounded-xl border border-border bg-card hover:border-foreground/30 p-4 flex flex-col gap-3 transition-colors"
-              >
+            const desktopOnlyCard = !isDesktop && tool.slug === 'youtube-media-toolkit';
+            const inner = (
+              <>
                 <div className="flex items-start justify-between gap-2">
                   <div className="w-8 h-8 rounded-lg bg-secondary border border-border flex items-center justify-center shrink-0">
                     <ToolIcon tool={tool} className="w-4 h-4" />
                   </div>
-                  <div className="flex items-center gap-1.5">
-                    <SourceBadge type={tool.sourceBadge} />
+                  <div className="flex items-center gap-1.5 flex-wrap justify-end">
+                    {desktopOnlyCard ? <DesktopBadge /> : <SourceBadge type={tool.sourceBadge} />}
                     <Tooltip content={isFav ? 'Remove bookmark' : 'Bookmark tool'} side="top">
                       <button
                         type="button"
@@ -163,6 +163,65 @@ function ToolsDirectoryPage() {
                     {tool.shortDesc}
                   </p>
                 </div>
+              </>
+            );
+            if (desktopOnlyCard) {
+              const openCard = () =>
+                openDesktopOnly(
+                  tool.name,
+                  'The Local Media Toolkit runs ffmpeg and yt-dlp locally on your PC so videos never get uploaded to a server. Install the free Windows Desktop App (3.3 MB) to unlock it.',
+                );
+              return (
+                <div
+                  key={tool.slug}
+                  className="group relative rounded-xl border border-border bg-card p-4 flex flex-col gap-3 opacity-60 hover:opacity-85 transition-opacity"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <button
+                      type="button"
+                      onClick={openCard}
+                      aria-label={`Open ${tool.name} info`}
+                      className="w-8 h-8 rounded-lg bg-secondary border border-border flex items-center justify-center shrink-0 cursor-pointer"
+                    >
+                      <ToolIcon tool={tool} className="w-4 h-4" />
+                    </button>
+                    <div className="flex items-center gap-1.5 flex-wrap justify-end">
+                      <DesktopBadge />
+                      <Tooltip content={isFav ? 'Remove bookmark' : 'Bookmark tool'} side="top">
+                        <button
+                          type="button"
+                          aria-label={isFav ? `Unbookmark ${tool.name}` : `Bookmark ${tool.name}`}
+                          onClick={(e) => toggleFav(tool.slug, e)}
+                          className="w-6 h-6 shrink-0 rounded-sm hover:bg-accent flex items-center justify-center cursor-pointer"
+                        >
+                          <Star className={`w-3.5 h-3.5 ${isFav ? 'fill-amber-500 text-amber-500' : 'text-muted-foreground'}`} />
+                        </button>
+                      </Tooltip>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={openCard}
+                    className="space-y-1 flex-1 text-left cursor-pointer"
+                  >
+                    <h2 className="text-sm font-semibold text-foreground group-hover:underline leading-snug">
+                      {tool.name}
+                    </h2>
+                    <p className="text-[0.71875rem] text-muted-foreground leading-relaxed">
+                      {tool.shortDesc}
+                    </p>
+                  </button>
+                </div>
+              );
+            }
+            return (
+              <Link
+                key={tool.slug}
+                to="/tools/$toolSlug"
+                params={{ toolSlug: tool.slug }}
+                className="group rounded-xl border border-border bg-card hover:border-foreground/30 p-4 flex flex-col gap-3 transition-colors"
+              >
+                {inner}
               </Link>
             );
           })}

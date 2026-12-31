@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { useWorkspace } from '@/app/WorkspaceContext';
 import { ExportBar } from '@/components/ExportBar';
+import { DesktopBadge, useDesktopOnly } from '@/components/ui/DesktopOnlyDialog';
 import { Dialog } from '@/components/ui/Dialog';
 import { Switch } from '@/components/ui/Switch';
 import { Tooltip } from '@/components/ui/Tooltip';
@@ -38,6 +39,8 @@ export const Route = createFileRoute('/channels')({
 function ChannelsPage() {
   const params = Route.useSearch();
   const { scan, createChannel, updateChannel, rescan, notify } = useWorkspace();
+  const { openDesktopOnly } = useDesktopOnly();
+  const isDesktop = isTauriRuntime();
   const [roleTab, setRoleTab] = useState<'owned' | 'watchlist'>(params.tab ?? 'owned');
   const [selectedSlug, setSelectedSlug] = useState<string | null>(params.channel ?? null);
   const [draft, setDraft] = useState<ChannelMeta | null>(null);
@@ -95,7 +98,10 @@ function ChannelsPage() {
   const handleUploadBranding = async (kind: 'banner' | 'avatar') => {
     if (!scan || !activeChannel) return;
     if (!isTauriRuntime()) {
-      notify('Changing local images requires the Desktop App.');
+      openDesktopOnly(
+        'Change Channel Banner & Photo',
+        'Updating banner or profile image files on disk requires the Windows Desktop App.',
+      );
       return;
     }
     try {
@@ -141,7 +147,10 @@ function ChannelsPage() {
   const handleRefreshAll = async () => {
     if (!scan || refreshTargets.length === 0 || bulkStatus) return;
     if (!isTauriRuntime()) {
-      notify('Bulk channel refresh requires the Desktop App.');
+      openDesktopOnly(
+        'Refresh All YouTube Stats',
+        'Bulk refreshing public YouTube channels directly from your home IP requires the Windows Desktop App.',
+      );
       return;
     }
     let okCount = 0;
@@ -175,7 +184,7 @@ function ChannelsPage() {
   const stats = activeChannel?.publicStats;
 
   return (
-    <div className="p-6 max-w-6xl mx-auto space-y-5">
+    <div className="p-3.5 sm:p-5 lg:p-6 max-w-6xl mx-auto space-y-5">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="text-xl font-semibold tracking-tight">Channels</h1>
@@ -186,28 +195,37 @@ function ChannelsPage() {
         {scan && (
           <div className="flex flex-wrap items-center gap-2 shrink-0">
             {refreshTargets.length > 0 && (
-              <Tooltip content="Re-fetch public stats & recent uploads for every channel in this tab and save today's snapshot" side="bottom">
+              <Tooltip content={isDesktop ? "Re-fetch public stats & recent uploads for every channel in this tab and save today's snapshot" : 'Desktop App required to bulk refresh YouTube stats'} side="bottom">
                 <button
                   type="button"
                   disabled={Boolean(bulkStatus)}
                   onClick={() => void handleRefreshAll()}
-                  className="h-8 px-3 rounded-md border border-border bg-card hover:bg-accent text-xs font-medium text-foreground inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                  className={`h-8 px-3 rounded-md border border-border bg-card hover:bg-accent text-xs font-medium text-foreground inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50 ${!isDesktop ? 'opacity-55' : ''}`}
                 >
                   <RefreshCw className={`w-3.5 h-3.5 text-cyan-500 ${bulkStatus ? 'animate-spin' : ''}`} />
                   {bulkStatus ?? `Refresh All (${refreshTargets.length})`}
+                  {!isDesktop && <DesktopBadge />}
                 </button>
               </Tooltip>
             )}
-            <Tooltip content="Pull a public channel's branding, videos, Shorts & stats from YouTube (no login)" side="bottom">
+            <Tooltip content={isDesktop ? "Pull a public channel's branding, videos, Shorts & stats from YouTube (no login)" : 'Desktop App required to import full YouTube channels into your folder'} side="bottom">
               <button
                 type="button"
                 onClick={() => {
+                  if (!isDesktop) {
+                    openDesktopOnly(
+                      'Import Channel from YouTube',
+                      'Browsers block web pages from reading YouTube channels directly and saving banners, thumbnails, and video folders. Download the Windows Desktop App (3.3 MB) to import any public @handle.',
+                    );
+                    return;
+                  }
                   setImportHandle('');
                   setShowImport(true);
                 }}
-                className="h-8 px-3.5 rounded-md bg-primary text-primary-foreground hover:opacity-90 text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer"
+                className={`h-8 px-3.5 rounded-md bg-primary text-primary-foreground hover:opacity-90 text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer ${!isDesktop ? 'opacity-60' : ''}`}
               >
                 <CloudDownload className="w-3.5 h-3.5" /> Import from YouTube
+                {!isDesktop && <span className="ml-0.5 text-[0.5625rem] font-mono uppercase opacity-80">Desktop</span>}
               </button>
             </Tooltip>
             {roleTab === 'owned' && (
@@ -263,13 +281,21 @@ function ChannelsPage() {
             <button
               type="button"
               onClick={() => {
+                if (!isDesktop) {
+                  openDesktopOnly(
+                    'Import Channel from YouTube',
+                    'Browsers block web pages from reading YouTube channel pages directly. Download the free Windows Desktop App (3.3 MB) to import any public @handle.',
+                  );
+                  return;
+                }
                 setImportHandle('');
                 setShowImport(true);
               }}
-              className="h-8 px-3.5 rounded-md bg-primary text-primary-foreground font-medium inline-flex items-center gap-1.5 cursor-pointer"
+              className={`h-8 px-3.5 rounded-md bg-primary text-primary-foreground font-medium inline-flex items-center gap-1.5 cursor-pointer ${!isDesktop ? 'opacity-60' : ''}`}
             >
               <CloudDownload className="w-3.5 h-3.5" />
               {roleTab === 'watchlist' ? 'Add Competitor to Watchlist' : 'Import My Channel'}
+              {!isDesktop && <span className="ml-0.5 text-[0.5625rem] font-mono uppercase opacity-80">Desktop</span>}
             </button>
           )}
         </div>
@@ -354,16 +380,24 @@ function ChannelsPage() {
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
                     {activeChannel.handle && (
-                      <Tooltip content="Re-fetch latest public stats & uploads and save today's snapshot" side="bottom">
+                      <Tooltip content={isDesktop ? "Re-fetch latest public stats & uploads and save today's snapshot" : 'Desktop App required to refresh YouTube stats'} side="bottom">
                         <button
                           type="button"
                           onClick={() => {
+                            if (!isDesktop) {
+                              openDesktopOnly(
+                                'Refresh Channel Stats',
+                                'Refreshing public YouTube channel data and saving daily snapshots requires the Windows Desktop App.',
+                              );
+                              return;
+                            }
                             setImportHandle(activeChannel.handle ?? '');
                             setShowImport(true);
                           }}
-                          className="h-7 px-2.5 rounded-md border border-border bg-secondary hover:bg-accent text-[0.6875rem] text-foreground inline-flex items-center gap-1 cursor-pointer"
+                          className={`h-7 px-2.5 rounded-md border border-border bg-secondary hover:bg-accent text-[0.6875rem] text-foreground inline-flex items-center gap-1 cursor-pointer ${!isDesktop ? 'opacity-55' : ''}`}
                         >
                           <RefreshCw className="w-3 h-3 text-cyan-500" /> Refresh Stats
+                          {!isDesktop && <DesktopBadge />}
                         </button>
                       </Tooltip>
                     )}
@@ -373,12 +407,21 @@ function ChannelsPage() {
                       notify={notify}
                       onError={setError}
                     />
-                    <Tooltip content="Move channel safely to Recycle folder (.trash)" side="bottom">
+                    <Tooltip content={isDesktop ? 'Move channel safely to Recycle folder (.trash)' : 'Desktop App required to move folders to Recycle bin'} side="bottom">
                       <button
                         type="button"
                         aria-label="Move channel to Recycle folder"
-                        onClick={() => setConfirmTrash(true)}
-                        className="h-7 w-7 shrink-0 rounded-md border border-border bg-secondary hover:bg-rose-500/10 hover:border-rose-500/30 text-rose-500 flex items-center justify-center cursor-pointer"
+                        onClick={() => {
+                          if (!isDesktop) {
+                            openDesktopOnly(
+                              'Move Channel to Recycle Bin',
+                              'Moving real channel folders into .trash requires the Windows Desktop App.',
+                            );
+                            return;
+                          }
+                          setConfirmTrash(true);
+                        }}
+                        className={`h-7 w-7 shrink-0 rounded-md border border-border bg-secondary hover:bg-rose-500/10 hover:border-rose-500/30 text-rose-500 flex items-center justify-center cursor-pointer ${!isDesktop ? 'opacity-50' : ''}`}
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>

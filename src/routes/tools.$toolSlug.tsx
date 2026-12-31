@@ -65,7 +65,7 @@ function ToolDetailPage() {
   };
 
   return (
-    <div className="p-6 max-w-5xl mx-auto space-y-6">
+    <div className="p-3.5 sm:p-5 lg:p-6 max-w-5xl mx-auto space-y-6">
       {/* Visible SEO Breadcrumbs */}
       <nav aria-label="Tool breadcrumb" className="flex items-center gap-1.5 text-xs text-muted-foreground">
         <Link to="/tools" className="hover:text-foreground inline-flex items-center gap-1">

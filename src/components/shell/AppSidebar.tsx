@@ -11,8 +11,10 @@ import {
   ShieldCheck,
   Tv,
   Wrench,
+  X,
 } from 'lucide-react';
 import { useWorkspace } from '@/app/WorkspaceContext';
+import { useDesktopOnly } from '@/components/ui/DesktopOnlyDialog';
 import { Tooltip } from '@/components/ui/Tooltip';
 import { getAppVersion } from '@/lib/appUpdater';
 import { isTauriRuntime } from '@/lib/storageAdapter';
@@ -54,9 +56,17 @@ function readSavedCollapsed(): boolean {
   }
 }
 
-export function AppSidebar() {
-  const { scan, connectFolder } = useWorkspace();
+export function AppSidebar({
+  mobileOpen = false,
+  onCloseMobile = () => {},
+}: {
+  mobileOpen?: boolean;
+  onCloseMobile?: () => void;
+}) {
+  const { scan, webFsSupported, connectFolder } = useWorkspace();
+  const { openDesktopOnly } = useDesktopOnly();
   const inTauri = isTauriRuntime();
+  const canConnect = inTauri || webFsSupported;
   const appVersion = getAppVersion();
   const dashboardRoute = inTauri ? '/' : '/dashboard';
   const [width, setWidth] = useState<number>(readSavedWidth);
@@ -122,37 +132,67 @@ export function AppSidebar() {
   const effectiveWidth = collapsed ? COLLAPSED_WIDTH : width;
   const displayRoot = scan ? formatDisplayPath(scan.rootPath) : '';
 
-  return (
-    <aside
-      aria-label="Primary Sidebar"
-      data-collapsed={collapsed ? 'true' : 'false'}
-      style={{ width: effectiveWidth }}
-      className={`relative shrink-0 h-full bg-sidebar border-r border-sidebar-border flex flex-col select-none ${
-        dragging ? '' : 'transition-[width] duration-150 ease-out'
-      }`}
-    >
-      {/* Brand + Collapse Toggle */}
-      <div className={`h-12 border-b border-sidebar-border flex items-center ${collapsed ? 'justify-center px-1.5' : 'justify-between px-3'}`}>
-        {!collapsed && (
-          <Link to="/" className="flex items-center gap-2 min-w-0">
-            <div className="w-6 h-6 rounded-md bg-primary text-primary-foreground font-bold text-[0.625rem] flex items-center justify-center shrink-0">
-              CD
-            </div>
-            <span className="text-[0.8125rem] font-semibold tracking-tight text-foreground truncate">ChannelDesk</span>
-          </Link>
-        )}
+  const handleFolderClick = () => {
+    if (!canConnect) {
+      openDesktopOnly(
+        'Connect Local Folder',
+        'This browser does not support direct local folder editing. Use Chrome/Edge/Brave on desktop or download the free ChannelDesk Windows Desktop App.',
+      );
+      return;
+    }
+    void connectFolder();
+  };
 
-        <Tooltip content={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} shortcut="Ctrl+B" side="right">
+  return (
+    <>
+      {mobileOpen && (
+        <div
+          aria-hidden="true"
+          onClick={onCloseMobile}
+          className="fixed inset-0 z-40 bg-black/60 md:hidden"
+        />
+      )}
+      <aside
+        aria-label="Primary Sidebar"
+        data-collapsed={collapsed ? 'true' : 'false'}
+        style={{ width: mobileOpen ? DEFAULT_WIDTH : effectiveWidth }}
+        className={`h-full bg-sidebar border-r border-sidebar-border flex flex-col select-none ${
+          mobileOpen
+            ? 'fixed inset-y-0 left-0 z-50 shadow-2xl flex md:relative md:shadow-none md:z-auto'
+            : 'hidden md:flex md:relative md:shrink-0'
+        } ${dragging ? '' : 'transition-[width] duration-150 ease-out'}`}
+      >
+        {/* Brand + Collapse / Mobile Close Toggle */}
+        <div className={`h-12 border-b border-sidebar-border flex items-center ${collapsed && !mobileOpen ? 'justify-center px-1.5' : 'justify-between px-3'}`}>
+          {(!collapsed || mobileOpen) && (
+            <Link to="/" onClick={onCloseMobile} className="flex items-center gap-2 min-w-0">
+              <div className="w-6 h-6 rounded-md bg-primary text-primary-foreground font-bold text-[0.625rem] flex items-center justify-center shrink-0">
+                CD
+              </div>
+              <span className="text-[0.8125rem] font-semibold tracking-tight text-foreground truncate">ChannelDesk</span>
+            </Link>
+          )}
+
           <button
             type="button"
-            onClick={toggleCollapsed}
-            aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            className="w-7 h-7 shrink-0 rounded-md text-muted-foreground hover:text-foreground hover:bg-accent flex items-center justify-center cursor-pointer transition-colors"
+            onClick={onCloseMobile}
+            aria-label="Close navigation menu"
+            className="md:hidden w-7 h-7 shrink-0 rounded-md text-muted-foreground hover:text-foreground hover:bg-accent flex items-center justify-center cursor-pointer transition-colors"
           >
-            {collapsed ? <PanelLeftOpen className="w-4 h-4" /> : <PanelLeftClose className="w-4 h-4" />}
+            <X className="w-4 h-4" />
           </button>
-        </Tooltip>
-      </div>
+
+          <Tooltip content={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} shortcut="Ctrl+B" side="right">
+            <button
+              type="button"
+              onClick={toggleCollapsed}
+              aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+              className="hidden md:flex w-7 h-7 shrink-0 rounded-md text-muted-foreground hover:text-foreground hover:bg-accent items-center justify-center cursor-pointer transition-colors"
+            >
+              {collapsed ? <PanelLeftOpen className="w-4 h-4" /> : <PanelLeftClose className="w-4 h-4" />}
+            </button>
+          </Tooltip>
+        </div>
 
       {/* Primary Workspace Nav */}
       <nav className="p-2 flex flex-col gap-0.5">
@@ -262,20 +302,20 @@ export function AppSidebar() {
           <Tooltip content={scan ? `Folder: ${displayRoot}` : 'Connect folder'} side="right">
             <button
               type="button"
-              onClick={() => void connectFolder()}
+              onClick={handleFolderClick}
               aria-label="Connect or switch folder"
-              className="w-8 h-8 shrink-0 rounded-md text-muted-foreground hover:text-foreground hover:bg-accent flex items-center justify-center cursor-pointer"
+              className={`w-8 h-8 shrink-0 rounded-md text-muted-foreground hover:text-foreground hover:bg-accent flex items-center justify-center cursor-pointer ${!canConnect ? 'opacity-50' : ''}`}
             >
               <FolderOpen className="w-4 h-4 text-amber-500" />
             </button>
           </Tooltip>
         ) : (
           <>
-            <Tooltip content={scan ? `${displayRoot} — click to switch folder` : 'Click to connect a folder'} side="top">
+            <Tooltip content={scan ? `${displayRoot} — click to switch folder` : canConnect ? 'Click to connect a folder' : 'Desktop App required on this browser'} side="top">
               <button
                 type="button"
-                onClick={() => void connectFolder()}
-                className="w-full px-2 py-1.5 rounded-md bg-secondary/60 hover:bg-accent border border-border flex items-center gap-2 text-left cursor-pointer transition-colors"
+                onClick={handleFolderClick}
+                className={`w-full px-2 py-1.5 rounded-md bg-secondary/60 hover:bg-accent border border-border flex items-center gap-2 text-left cursor-pointer transition-colors ${!canConnect ? 'opacity-55' : ''}`}
               >
                 <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${scan ? 'bg-emerald-500' : 'bg-amber-500'}`} />
                 <span className="font-mono text-[0.625rem] text-foreground truncate flex-1">
@@ -306,11 +346,12 @@ export function AppSidebar() {
             setCollapsed(false);
             setWidth(DEFAULT_WIDTH);
           }}
-          className="absolute top-0 -right-[3px] w-[6px] h-full z-30 cursor-col-resize group"
+          className="hidden md:block absolute top-0 -right-[3px] w-[6px] h-full z-30 cursor-col-resize group"
         >
           <div className={`mx-auto w-[2px] h-full transition-colors ${dragging ? 'bg-foreground/60' : 'bg-transparent group-hover:bg-foreground/25'}`} />
         </div>
       </Tooltip>
     </aside>
+    </>
   );
 }
