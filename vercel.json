@@ -1,6 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "vite",
+  "cleanUrls": true,
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "headers": [
@@ -20,6 +21,6 @@
     }
   ],
   "rewrites": [
-    { "source": "/((?!api/|assets/|downloads/|robots\\.txt|sitemap\\.xml|manifest\\.webmanifest|favicon\\.svg|favicon\\.ico|apple-touch-icon\\.png|google4b9726a032d165ab\\.html).*)", "destination": "/index.html" }
+    { "source": "/((?!api/|assets/|downloads/|robots\\.txt|sitemap\\.xml|manifest\\.webmanifest|favicon\\.svg|favicon\\.ico|apple-touch-icon\\.png|og-image\\.png|google4b9726a032d165ab\\.html).*)", "destination": "/index.html" }
   ]
 }

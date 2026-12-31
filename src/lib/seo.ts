@@ -10,7 +10,7 @@ export interface RouteSeoEntry {
 }
 
 export const SITE_NAME = 'ChannelDesk';
-export const DEFAULT_SITE_ORIGIN = 'https://channeldesk.app';
+export const DEFAULT_SITE_ORIGIN = 'https://channel-desk-two.vercel.app';
 
 export function getSiteOrigin(): string {
   if (typeof window !== 'undefined' && window.location?.origin && window.location.origin.startsWith('http')) {
@@ -34,6 +34,15 @@ export const ROUTE_SEO: RouteSeoEntry[] = [
     ],
     changeFreq: 'weekly',
     priority: 1.0,
+  },
+  {
+    path: '/dashboard',
+    title: 'Dashboard — YouTube Channel Analytics & Outlier Finder | ChannelDesk',
+    description:
+      'Analyze your own channels and competitor Watchlist side by side with Publishing Timeline, Content Mix, Upload Readiness Health, and Outlier Video Finder.',
+    keywords: ['youtube dashboard', 'youtube analytics planner', 'outlier video finder'],
+    changeFreq: 'weekly',
+    priority: 0.9,
   },
   {
     path: '/tools',
@@ -159,11 +168,16 @@ function upsertJsonLd(id: string, payload: unknown): void {
   el.textContent = JSON.stringify(payload);
 }
 
+function removeJsonLd(id: string): void {
+  document.head.querySelector(`script[data-seo="${id}"]`)?.remove();
+}
+
 export function applyRouteSeo(pathname: string): void {
   if (typeof document === 'undefined') return;
   const entry = matchRouteSeo(pathname);
   const origin = getSiteOrigin();
   const canonical = `${origin}${entry.path}`;
+  const ogImage = `${origin}/og-image.png`;
 
   document.title = entry.title;
   upsertMeta('name', 'description', entry.description);
@@ -174,9 +188,11 @@ export function applyRouteSeo(pathname: string): void {
   upsertMeta('property', 'og:title', entry.title);
   upsertMeta('property', 'og:description', entry.description);
   upsertMeta('property', 'og:url', canonical);
+  upsertMeta('property', 'og:image', ogImage);
   upsertMeta('name', 'twitter:card', 'summary_large_image');
   upsertMeta('name', 'twitter:title', entry.title);
   upsertMeta('name', 'twitter:description', entry.description);
+  upsertMeta('name', 'twitter:image', ogImage);
   upsertCanonical(canonical);
 
   upsertJsonLd('app', {
@@ -188,6 +204,7 @@ export function applyRouteSeo(pathname: string): void {
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
     description: entry.description,
     url: canonical,
+    image: ogImage,
   });
 
   if (entry.path.startsWith('/tools/')) {
@@ -202,7 +219,27 @@ export function applyRouteSeo(pathname: string): void {
           acceptedAnswer: { '@type': 'Answer', text: f.a },
         })),
       });
+    } else {
+      removeJsonLd('faq');
     }
+    if (tool && tool.howTo.length > 0) {
+      upsertJsonLd('howto', {
+        '@context': 'https://schema.org',
+        '@type': 'HowTo',
+        name: `How to use ${tool.name}`,
+        description: tool.shortDesc,
+        step: tool.howTo.map((text, idx) => ({
+          '@type': 'HowToStep',
+          position: idx + 1,
+          text,
+        })),
+      });
+    } else {
+      removeJsonLd('howto');
+    }
+  } else {
+    removeJsonLd('faq');
+    removeJsonLd('howto');
   }
 
   if (entry.path !== '/') {
