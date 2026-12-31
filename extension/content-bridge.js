@@ -9,6 +9,8 @@ function announce() {
 }
 
 announce();
+window.addEventListener('DOMContentLoaded', announce, { once: true });
+window.addEventListener('load', announce, { once: true });
 
 window.addEventListener('message', async (event) => {
   if (event.source !== window) return;

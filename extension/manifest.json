@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "ChannelDesk Helper",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Run ChannelDesk public YouTube lookups directly from your own browser connection — zero servers, zero logins, zero tracking.",
   "icons": {
     "16": "icons/icon-16.png",
@@ -36,7 +36,7 @@
         "http://127.0.0.1/*"
       ],
       "js": ["content-bridge.js"],
-      "run_at": "document_idle"
+      "run_at": "document_start"
     }
   ]
 }

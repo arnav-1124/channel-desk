@@ -27,7 +27,7 @@ export function ExtensionStatusCard() {
       <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
         <div className="flex items-center gap-2 text-emerald-700 dark:text-emerald-300 font-medium">
           <CheckCircle2 className="w-4 h-4 shrink-0" />
-          <span>Browser Helper v{ext.version} active — lookups run from your own browser IP ($0/mo, zero cookies).</span>
+          <span>Browser Helper v{ext.version} active — home IP, zero cookies, max 3 live lookups/hr (1h cache).</span>
         </div>
         <span className="font-mono text-[0.625rem] px-2 py-0.5 rounded-md border border-emerald-500/30 bg-background text-emerald-700 dark:text-emerald-300">
           Direct Mode
@@ -45,15 +45,22 @@ export function ExtensionStatusCard() {
           </div>
           <div className="min-w-0 space-y-0.5">
             <div className="font-semibold text-foreground">
-              Want Desktop-level accuracy in Chrome or Edge?
+              Browser Helper not connected yet (using cloud server)
             </div>
             <p className="text-muted-foreground leading-relaxed">
-              Add the free <strong>ChannelDesk Helper</strong> extension so YouTube lookups run from your own browser IP instead of a shared cloud server — zero logins, zero cookies sent.
+              Browsers cannot auto-install extensions. Add <strong>ChannelDesk Helper</strong> in Chrome, Edge, or Brave so checks run from your own IP instead of a blocked cloud IP (cached 1h, max 3 live lookups/hr).
             </p>
           </div>
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={() => pingExtension()}
+            className="h-8 px-2.5 rounded-md border border-border bg-card hover:bg-accent text-foreground inline-flex items-center gap-1 cursor-pointer"
+          >
+            <RefreshCw className="w-3.5 h-3.5 shrink-0" /> Re-check
+          </button>
           <button
             type="button"
             onClick={() => setInstallOpen(true)}
@@ -83,15 +90,15 @@ export function ExtensionStatusCard() {
               Click <strong>Download Helper (.zip)</strong> below and unzip it into a permanent folder.
             </li>
             <li>
-              Open <code className="font-mono px-1 py-0.5 rounded-sm bg-secondary border border-border">chrome://extensions</code> (or <code className="font-mono px-1 py-0.5 rounded-sm bg-secondary border border-border">edge://extensions</code>) and enable <strong>Developer mode</strong> (top right).
+              Open <code className="font-mono px-1 py-0.5 rounded-sm bg-secondary border border-border">chrome://extensions</code>, <code className="font-mono px-1 py-0.5 rounded-sm bg-secondary border border-border">edge://extensions</code>, or <code className="font-mono px-1 py-0.5 rounded-sm bg-secondary border border-border">brave://extensions</code> and enable <strong>Developer mode</strong> (top right).
             </li>
             <li>
-              Click <strong>Load unpacked</strong>, select the unzipped folder containing <code className="font-mono px-1 py-0.5 rounded-sm bg-secondary border border-border">manifest.json</code>, and refresh this page.
+              Click <strong>Load unpacked</strong>, select the unzipped folder containing <code className="font-mono px-1 py-0.5 rounded-sm bg-secondary border border-border">manifest.json</code>, then refresh this tab — this bar will turn green.
             </li>
           </ol>
 
           <div className="rounded-lg border border-border bg-secondary/50 p-3 text-muted-foreground leading-relaxed">
-            <strong className="text-foreground">Privacy guarantee:</strong> Declares <code className="font-mono text-foreground">permissions: []</code> (cannot read your tabs, history, or bookmarks), sends <code className="font-mono text-foreground">credentials: &quot;omit&quot;</code> so your Google cookies are never attached, and only responds to ChannelDesk web tabs.
+            <strong className="text-foreground">IP safety &amp; privacy:</strong> Max 1–2 lightweight requests per channel check, 1-hour local cache, safety cap of <strong>3 live lookups/hour</strong>, <code className="font-mono text-foreground">permissions: []</code>, and <code className="font-mono text-foreground">credentials: &quot;omit&quot;</code> (zero Google cookies sent).
           </div>
 
           <div className="flex flex-wrap items-center justify-end gap-2 pt-1">

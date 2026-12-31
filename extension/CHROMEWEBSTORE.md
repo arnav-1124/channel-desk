@@ -1,10 +1,10 @@
 # Chrome Web Store Listing — ChannelDesk Helper
 
-**Last Updated:** 2026-12-30
+**Last Updated:** 2026-12-31
 
 ## Store Metadata
 - **Name:** ChannelDesk Helper
-- **Version:** 1.0.0
+- **Version:** 1.0.1
 - **Category:** Productivity
 - **Short Description:** Run ChannelDesk public YouTube lookups directly from your own browser connection — zero logins, zero ads, and zero cookies sent.
 - **Detailed Description:**
@@ -30,6 +30,7 @@
 - **Single Purpose:** Performs user-initiated public YouTube metadata lookups for ChannelDesk web tools.
 
 ## Version History
+- **1.0.1 (2026-12-31):** Changed content script handshake to `document_start` + DOM/load re-announce; reduced channel check to 1 `/videos` request (+ max 1 video if needed) to stay ultra-lightweight and protect user IPs.
 - **1.0.0 (2026-12-30):** Initial Manifest V3 release supporting `video`, `channel`, `monetize`, `suggest`, and `dislike` public lookups with origin verification and zero-cookie fetches.
 
 ## Pre-Publish Checklist

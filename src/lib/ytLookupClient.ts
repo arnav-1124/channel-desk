@@ -1,6 +1,13 @@
 import { invoke } from '@tauri-apps/api/core';
 import { isTauriRuntime } from './storageAdapter';
 import { extensionLookup, getExtensionStatus, type LookupMode } from './ytExtensionBridge';
+import {
+  checkLookupRateLimit,
+  isRateLimitedMode,
+  readCachedLookup,
+  recordLiveLookup,
+  writeCachedLookup,
+} from './ytLookupSafety';
 
 export interface PublicVideoData {
   id: string;
@@ -65,13 +72,26 @@ export interface DislikeEstimate {
 }
 
 async function webLookup<T>(mode: LookupMode, target: string): Promise<T> {
-  if (getExtensionStatus().connected) {
-    try {
-      return await extensionLookup<T>(mode, target);
-    } catch {
-      // Fallback to serverless helper if extension disconnected mid-session
+  const cached = readCachedLookup<T>(mode, target);
+  if (cached !== null) return cached;
+
+  if (isRateLimitedMode(mode)) {
+    const limit = checkLookupRateLimit();
+    if (!limit.allowed) {
+      throw new Error(
+        `Safety limit reached: max 3 live YouTube lookups per hour to protect your IP. Wait about ${limit.waitMinutes} min (cached results remain instant).`,
+      );
     }
+    recordLiveLookup();
   }
+
+  // When the Browser Helper extension is connected, run ONLY through it and report its real error if any.
+  if (getExtensionStatus().connected) {
+    const data = await extensionLookup<T>(mode, target);
+    writeCachedLookup(mode, target, data);
+    return data;
+  }
+
   const resp = await fetch(`/api/yt-lookup?mode=${encodeURIComponent(mode)}&target=${encodeURIComponent(target)}`);
   const data = (await resp.json().catch(() => ({}))) as Record<string, unknown>;
   if (!resp.ok) {
@@ -81,6 +101,7 @@ async function webLookup<T>(mode: LookupMode, target: string): Promise<T> {
         : 'Live lookup requires the deployed site (Vercel), the Browser Helper extension, or the Desktop App.',
     );
   }
+  writeCachedLookup(mode, target, data as T);
   return data as T;
 }
 
