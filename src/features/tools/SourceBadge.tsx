@@ -1,5 +1,6 @@
 import {
   AlertTriangle,
+  AudioLines,
   BadgeCheck,
   BarChart3,
   CheckSquare,
@@ -83,6 +84,7 @@ const ICONS: Record<ToolDefinition['iconKey'], typeof Tag> = {
   descTemplate: FileText,
   bitrate: HardDriveUpload,
   rpmChart: BarChart3,
+  audioConvert: AudioLines,
 };
 
 export function ToolIcon({ tool, className = 'w-4 h-4' }: { tool: ToolDefinition; className?: string }) {

@@ -247,4 +247,23 @@ export const TOOL_CATALOG_EXTRA: ToolDefinition[] = [
     accuracyNote: 'Broad industry reference bands only — actual RPM varies by viewer country, ad season, and audience age. Check your own Studio CSV for exact numbers.',
     faq: [{ q: 'Why is Shorts RPM lower than long-form?', a: 'Shorts share pooled feed-ad revenue across many quick views, so per-1,000-view RPM is far lower than mid-roll long-form ads.' }],
   },
+  {
+    slug: 'youtube-audio-converter',
+    name: 'Audio Converter (Fast + Full Engine)',
+    shortDesc: 'Pick Fast Mode (instant WAV/MP3) or Full Engine (WAV, MP3, M4A, FLAC, OGG, OPUS + video-to-audio). Zero watermarks.',
+    categories: ['media'],
+    sourceBadge: 'Exact Formula',
+    iconKey: 'audioConvert',
+    iconColor: 'text-emerald-500',
+    featured: true,
+    seoTitle: 'Free Audio Converter — MP3, WAV, M4A, FLAC, OGG & OPUS (No Watermark) | ChannelDesk',
+    seoDescription: 'Convert audio locally on Web and Desktop with Fast Mode (instant MP3/WAV) or Full Engine (M4A, FLAC, OGG, OPUS & video-to-audio). Zero uploads, zero watermarks, zero metadata traces.',
+    keywords: ['mp3 to wav converter', 'wav to mp3 converter', 'audio converter no watermark', 'flac m4a ogg opus converter offline', 'extract audio from mp4 free'],
+    howTo: ['Choose Fast Mode (instant, WAV & MP3) or Full Engine (all 6 formats + extract audio from video).', 'Drop any audio file (or MP4/MKV/MOV video in Full Engine).', 'Pick format, quality, sample rate, trim or loudness normalize, then convert & download cleanly with zero watermarks.'],
+    accuracyNote: 'Runs 100% locally on both Web and Desktop. Fast Mode loads instantly (0 MB). Full Engine downloads an offline audio engine (~30 MB) once and strips all metadata traces (`-map_metadata -1 -fflags +bitexact`) — zero watermarks, zero tags, zero uploads.',
+    faq: [
+      { q: 'Are any watermarks, tags, or traces added to my converted audio?', a: 'Never — every file is exported completely clean with zero watermarks and all extra metadata/encoder tags stripped.' },
+      { q: 'Why are M4A, FLAC, OGG, and OPUS greyed out in Fast Mode?', a: 'Fast Mode runs instantly with zero extra download so it only handles WAV & MP3. Switch the Engine selector to Full Engine to unlock all 6 formats and video-to-audio extraction.' },
+    ],
+  },
 ];

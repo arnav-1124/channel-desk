@@ -58,7 +58,8 @@ export interface ToolDefinition {
     | 'abCompare'
     | 'descTemplate'
     | 'bitrate'
-    | 'rpmChart';
+    | 'rpmChart'
+    | 'audioConvert';
   iconColor: string;
   featured?: boolean;
   requiresLookup?: boolean;

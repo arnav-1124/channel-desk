@@ -93,6 +93,16 @@ export const NETWORK_ACTIVITIES: NetworkActivity[] = [
     desktopOnly: false,
   },
   {
+    id: 'audio-full-engine',
+    feature: 'Audio Converter — Full Engine (One-Time Download)',
+    trigger: 'Only if you switch Engine to "Full Engine" and click Convert',
+    hosts: ['cdn.jsdelivr.net'],
+    dataSent: 'Nothing — downloads the local WebAssembly audio engine files only',
+    dataReceived: 'Local offline audio engine (~30 MB, cached by your browser; your audio files NEVER leave your device)',
+    loginRequired: 'No',
+    desktopOnly: false,
+  },
+  {
     id: 'thumb-download',
     feature: 'Cover Image Downloader',
     trigger: 'Only when you click "Fetch Cover" on a video link',
@@ -111,7 +121,7 @@ export const OFFLINE_FEATURES = [
   'Hashtag Purity & Posting-Window Insights',
   'Calculators, SEO Score Checker & Policy Pre-Check',
   'YouTube Studio Report Viewer (.csv stays local)',
-  'Image Resizer & All 6 Export Formats (Notion, Sheets, Excel, PDF, Text, Backup)',
+  'Image Resizer, Audio Converter (MP3 ↔ WAV) & All 6 Export Formats (Notion, Sheets, Excel, PDF, Text, Backup)',
   'Theme Studio (saved only in your browser/app)',
 ] as const;
 

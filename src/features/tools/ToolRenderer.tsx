@@ -1,4 +1,5 @@
 import { AspectRatioTool } from './AspectRatioTool';
+import { AudioConverterTool } from './AudioConverterTool';
 import { CalculatorsTab } from './CalculatorsTab';
 import { ChannelAuditTool } from './ChannelAuditTool';
 import { ChannelCardGeneratorTool } from './ChannelCardGeneratorTool';
@@ -96,6 +97,8 @@ export function ToolRenderer({ slug }: { slug: string }) {
       return <VideoBitrateTool />;
     case 'youtube-rpm-comparison':
       return <RpmCompareTool />;
+    case 'youtube-audio-converter':
+      return <AudioConverterTool />;
     default:
       return <CalculatorsTab />;
   }

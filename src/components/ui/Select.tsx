@@ -7,6 +7,10 @@ export interface SelectOption {
   label: string;
   /** Optional rich visual content (e.g. color swatches next to preset name) */
   render?: ReactNode;
+  /** Greyed out, unselectable option with not-allowed cursor */
+  disabled?: boolean;
+  /** Optional short muted tag shown on the right when disabled (e.g. "Full Engine") */
+  hint?: string;
 }
 
 /** Themed Radix Select — always renders above drawers & dialogs (`z-[75]`). */
@@ -54,14 +58,22 @@ export function Select({
               <SelectPrimitive.Item
                 key={opt.value}
                 value={opt.value}
-                className="relative flex items-center justify-between gap-3 rounded-md px-2.5 py-1.5 text-xs text-muted-foreground outline-none cursor-pointer data-[highlighted]:bg-accent data-[highlighted]:text-accent-foreground data-[state=checked]:text-foreground data-[state=checked]:font-medium"
+                disabled={opt.disabled}
+                className="relative flex items-center justify-between gap-3 rounded-md px-2.5 py-1.5 text-xs text-muted-foreground outline-none cursor-pointer data-[highlighted]:bg-accent data-[highlighted]:text-accent-foreground data-[state=checked]:text-foreground data-[state=checked]:font-medium data-[disabled]:opacity-40 data-[disabled]:cursor-not-allowed data-[disabled]:pointer-events-auto data-[disabled]:hover:bg-transparent"
               >
                 <SelectPrimitive.ItemText>
                   {opt.render ?? opt.label}
                 </SelectPrimitive.ItemText>
-                <SelectPrimitive.ItemIndicator>
-                  <Check className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-                </SelectPrimitive.ItemIndicator>
+                <span className="flex items-center gap-1.5 shrink-0">
+                  {opt.hint && (
+                    <span className="text-[0.5625rem] font-mono uppercase tracking-wider px-1 py-px rounded-sm border border-border bg-secondary text-muted-foreground">
+                      {opt.hint}
+                    </span>
+                  )}
+                  <SelectPrimitive.ItemIndicator>
+                    <Check className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+                  </SelectPrimitive.ItemIndicator>
+                </span>
               </SelectPrimitive.Item>
             ))}
           </SelectPrimitive.Viewport>
