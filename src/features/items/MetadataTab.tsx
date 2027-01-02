@@ -265,7 +265,7 @@ export function MetadataTab({
             <span>Cloud File Links (Optional)</span>
           </div>
           <p className="text-[0.6875rem] text-muted-foreground">
-            Keep heavy videos and audio in Google Drive, OneDrive, or Dropbox instead of your local disk — paste links here for 1-click access.
+            Keep heavy videos and audio in Google Drive, OneDrive, or Dropbox instead of your local disk. paste links here for 1-click access.
           </p>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">

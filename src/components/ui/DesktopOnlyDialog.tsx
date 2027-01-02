@@ -35,7 +35,7 @@ export function DesktopOnlyProvider({ children }: { children: ReactNode }) {
         onOpenChange={(open) => {
           if (!open) setInfo(null);
         }}
-        title={info ? `${info.feature} — Desktop App Only` : 'Desktop App Only'}
+        title={info ? `${info.feature} (Desktop App Only)` : 'Desktop App Only'}
         description="This feature only works in the free ChannelDesk Windows Desktop App."
       >
         <div className="space-y-4 text-xs">

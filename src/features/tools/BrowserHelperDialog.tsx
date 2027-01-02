@@ -34,7 +34,7 @@ export function BrowserHelperDialog({
       setCopiedUrl(url);
       window.setTimeout(() => setCopiedUrl((prev) => (prev === url ? null : prev)), 1500);
     } catch {
-      // Clipboard unavailable — user can still select & copy manually
+      // Clipboard unavailable - user can still select & copy manually
     }
   };
 
@@ -43,7 +43,7 @@ export function BrowserHelperDialog({
       open={open}
       onOpenChange={onOpenChange}
       title="Add the Free Browser Helper"
-      description="Takes about 30 seconds — lets ChannelDesk check public YouTube info directly from your browser."
+      description="Takes about 30 seconds. Lets ChannelDesk check public YouTube info directly from your browser."
     >
       <div className="flex flex-col gap-3 text-xs">
         <div className="space-y-4 max-h-[58vh] overflow-y-auto pr-1">
@@ -51,11 +51,11 @@ export function BrowserHelperDialog({
           {ext.connected ? (
             <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-emerald-700 dark:text-emerald-300 flex items-center gap-2 font-medium">
               <CheckCircle2 className="w-4 h-4 shrink-0" />
-              <span>Installed and connected (v{ext.version}) — you are all set!</span>
+              <span>Installed and connected (v{ext.version}). You are all set.</span>
             </div>
           ) : (
             <p className="text-muted-foreground leading-relaxed">
-              When you use ChannelDesk in a web browser, YouTube often blocks requests coming from a shared website server. This tiny free add-on lets <strong className="text-foreground">your own browser</strong> look up public video and channel info instead — no account needed.
+              When you use ChannelDesk in a web browser, YouTube often blocks requests coming from a shared website server. This tiny free add-on lets <strong className="text-foreground">your own browser</strong> look up public video and channel info instead, with no account needed.
             </p>
           )}
 
@@ -137,7 +137,7 @@ export function BrowserHelperDialog({
               <div className="space-y-1 min-w-0 flex-1">
                 <div className="font-semibold text-foreground">Refresh ChannelDesk</div>
                 <p className="text-muted-foreground leading-relaxed">
-                  Come back to this tab and refresh once — the helper bar on live tools will turn green.
+                  Come back to this tab and refresh once. The helper bar on live tools will turn green.
                 </p>
               </div>
             </li>
@@ -152,7 +152,7 @@ export function BrowserHelperDialog({
           </div>
         </div>
 
-        {/* Sticky Footer Actions — always visible without scrolling */}
+        {/* Sticky Footer Actions - always visible without scrolling */}
         <div className="flex flex-wrap items-center justify-end gap-2 pt-3 border-t border-border">
           <button
             type="button"

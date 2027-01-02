@@ -1,5 +1,5 @@
 import { Link, useRouterState } from '@tanstack/react-router';
-import { FolderOpen, Menu, Moon, RefreshCw, Search, Sun } from 'lucide-react';
+import { ChevronRight, FolderOpen, Menu, Moon, RefreshCw, Search, Sun } from 'lucide-react';
 import { useTheme } from '@/app/ThemeContext';
 import { useWorkspace } from '@/app/WorkspaceContext';
 import { useDesktopOnly } from '@/components/ui/DesktopOnlyDialog';
@@ -29,7 +29,7 @@ export function TopBar({
   const canConnect = inTauri || webFsSupported;
 
   return (
-    <header className="h-12 shrink-0 px-3 md:px-5 border-b border-border bg-background flex items-center justify-between gap-2 md:gap-4 min-w-0">
+    <header className="h-12 shrink-0 px-3 md:px-4 border-b border-border/75 bg-background/72 flex items-center justify-between gap-2 md:gap-4 min-w-0">
       <div className="flex items-center gap-2 min-w-0 flex-1">
         <button
           type="button"
@@ -37,25 +37,25 @@ export function TopBar({
           aria-label="Open navigation menu"
           className="md:hidden w-8 h-8 shrink-0 rounded-md border border-border bg-card hover:bg-accent text-foreground flex items-center justify-center cursor-pointer"
         >
-          <Menu className="w-4 h-4" />
+          <Menu className="w-4 h-4 shrink-0" />
         </button>
 
-        <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs min-w-0 overflow-hidden">
+        <nav aria-label="Breadcrumb" className="flex items-center gap-1 text-xs min-w-0 overflow-hidden">
           {crumbs.map((c, idx) => {
             const isLast = idx === crumbs.length - 1;
             return (
-              <span key={`${c.label}-${idx}`} className={`flex items-center gap-1.5 min-w-0 ${!isLast && crumbs.length > 2 ? 'hidden sm:flex' : ''}`}>
-                {idx > 0 && <span className="text-muted-foreground/50 shrink-0">/</span>}
+              <span key={`${c.label}-${idx}`} className={`flex items-center gap-1 min-w-0 ${!isLast && crumbs.length > 2 ? 'hidden sm:flex' : ''}`}>
+                {idx > 0 && <ChevronRight className="w-3.5 h-3.5 text-muted-foreground/50 shrink-0" />}
                 {!isLast && c.to ? (
                   <Link
                     to={c.to as '/'}
                     search={c.search as never}
-                    className="text-muted-foreground hover:text-foreground transition-colors truncate cursor-pointer"
+                    className="h-7 px-1.5 rounded-md inline-flex items-center text-muted-foreground hover:text-foreground hover:bg-accent/60 transition-colors truncate cursor-pointer"
                   >
                     {c.label}
                   </Link>
                 ) : (
-                  <span className={isLast ? 'text-foreground font-medium truncate' : 'text-muted-foreground truncate'}>
+                  <span className={`px-1.5 truncate ${isLast ? 'text-foreground font-medium' : 'text-muted-foreground'}`}>
                     {c.label}
                   </span>
                 )}
@@ -65,29 +65,30 @@ export function TopBar({
         </nav>
       </div>
 
-      <div className="flex items-center gap-1.5 md:gap-2 shrink-0">
+      {/* Uniform h-8 Right Toolbar */}
+      <div className="flex items-center gap-1.5 shrink-0">
         <Tooltip content="Quick search & jump to any channel or video" shortcut="Ctrl+K" side="bottom">
           <button
             type="button"
             onClick={onOpenPalette}
-            className="hidden md:inline-flex h-7 px-2.5 rounded-md border border-border bg-card hover:bg-accent text-[0.6875rem] text-muted-foreground items-center gap-2 cursor-pointer"
+            className="hidden md:inline-flex h-8 px-2.5 rounded-md border border-border bg-card hover:bg-accent text-xs text-muted-foreground hover:text-foreground items-center gap-2 cursor-pointer transition-colors"
           >
-            <Search className="w-3 h-3 text-sky-500" />
+            <Search className="w-3.5 h-3.5 shrink-0" />
             <span>Search...</span>
             <kbd className="px-1 py-px rounded-sm bg-secondary border border-border text-[0.59375rem] font-mono">Ctrl+K</kbd>
           </button>
         </Tooltip>
 
         {!inTauri ? (
-          <Tooltip content="Browser preview — Desktop App unlocks live folder sync and YouTube importing" side="bottom">
-            <span className="hidden lg:inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-secondary border border-border text-[0.625rem] font-medium text-foreground">
-              Web Mode
+          <Tooltip content="Web version. Desktop App unlocks live folder sync and direct YouTube importing." side="bottom">
+            <span className="hidden lg:inline-flex h-8 items-center gap-1.5 px-2.5 rounded-md bg-secondary/70 border border-border text-[0.6875rem] font-medium text-muted-foreground">
+              Web
             </span>
           </Tooltip>
         ) : (
           scan && (
             <Tooltip content={watchingLive ? 'Changes in your folder sync automatically' : 'Click Refresh to check for new files'} side="bottom">
-              <span className="hidden sm:inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-secondary border border-border text-[0.625rem] font-medium text-foreground">
+              <span className="hidden sm:inline-flex h-8 items-center gap-1.5 px-2.5 rounded-md bg-secondary/70 border border-border text-[0.6875rem] font-medium text-foreground">
                 <span className={`w-1.5 h-1.5 rounded-full bg-emerald-500 ${watchingLive ? 'animate-pulse' : ''}`} />
                 {watchingLive ? 'Live Sync' : `${scan.channels.length} ch`}
               </span>
@@ -95,13 +96,12 @@ export function TopBar({
           )
         )}
 
-        {/* Global Light / Dark Mode Toggle */}
         <IconButton
           tooltip={mode === 'dark' ? 'Switch to Light mode' : 'Switch to Dark mode'}
           onClick={toggleMode}
-          className="h-7 w-7 shrink-0 border border-border bg-card"
+          className="h-8 w-8 shrink-0 border border-border bg-card text-foreground"
         >
-          {mode === 'dark' ? <Sun className="w-3.5 h-3.5 text-amber-400" /> : <Moon className="w-3.5 h-3.5 text-indigo-500" />}
+          {mode === 'dark' ? <Sun className="w-3.5 h-3.5 shrink-0" /> : <Moon className="w-3.5 h-3.5 shrink-0" />}
         </IconButton>
 
         {scan && (
@@ -109,9 +109,9 @@ export function TopBar({
             tooltip="Refresh connected folder"
             disabled={busy}
             onClick={() => void rescan()}
-            className="h-7 w-7 shrink-0 border border-border bg-card"
+            className="h-8 w-8 shrink-0 border border-border bg-card text-foreground"
           >
-            <RefreshCw className={`w-3.5 h-3.5 text-cyan-500 ${busy ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`w-3.5 h-3.5 shrink-0 ${busy ? 'animate-spin' : ''}`} />
           </IconButton>
         )}
 
@@ -133,17 +133,17 @@ export function TopBar({
               if (!canConnect) {
                 openDesktopOnly(
                   'Connect Local Folder',
-                  'This browser does not support direct local folder editing. Use Chrome/Edge/Brave on desktop or download the free ChannelDesk Windows Desktop App.',
+                  'This browser does not support direct local folder editing. Use Chrome, Edge, or Brave on desktop, or download the free ChannelDesk Windows Desktop App.',
                 );
                 return;
               }
               void connectFolder();
             }}
-            className={`h-7 px-2 sm:px-2.5 rounded-md border border-border bg-card hover:bg-accent text-[0.6875rem] font-medium text-foreground inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-40 ${
+            className={`h-8 px-2.5 sm:px-3 rounded-md border border-border bg-card hover:bg-accent text-xs font-medium text-foreground inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-40 transition-colors ${
               !canConnect ? 'opacity-55' : ''
             }`}
           >
-            <FolderOpen className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+            <FolderOpen className="w-3.5 h-3.5 shrink-0 text-muted-foreground" />
             <span className="hidden sm:inline">{scan ? 'Switch' : 'Connect'}</span>
           </button>
         </Tooltip>

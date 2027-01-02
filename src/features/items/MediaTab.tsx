@@ -85,7 +85,7 @@ export function MediaTab({
               </div>
             ) : (
               <div className="rounded-lg border border-dashed border-border p-10 text-center text-muted-foreground">
-                Drop an <code>.mp4</code>, <code>.mov</code>, or <code>.webm</code> into this folder — auto-sync picks it up live!
+                Drop an <code>.mp4</code>, <code>.mov</code>, or <code>.webm</code> into this folder. auto-sync picks it up live!
               </div>
             )}
           </div>

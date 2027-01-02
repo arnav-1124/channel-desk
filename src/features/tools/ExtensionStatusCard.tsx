@@ -27,7 +27,7 @@ export function ExtensionStatusCard() {
       <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
         <div className="flex items-center gap-2 text-emerald-700 dark:text-emerald-300 font-medium">
           <CheckCircle2 className="w-4 h-4 shrink-0" />
-          <span>Browser Helper v{ext.version} active — home IP, zero cookies, max 3 live lookups/hr (1h cache).</span>
+          <span>Browser Helper v{ext.version} active (home IP, no cookies, max 3 live lookups/hr, 1h cache).</span>
         </div>
         <span className="font-mono text-[0.625rem] px-2 py-0.5 rounded-md border border-emerald-500/30 bg-background text-emerald-700 dark:text-emerald-300">
           Direct Mode
@@ -41,7 +41,7 @@ export function ExtensionStatusCard() {
       <div className="rounded-xl border border-border bg-card px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs">
         <div className="flex items-start gap-2.5 min-w-0 flex-1">
           <div className="w-7 h-7 shrink-0 rounded-md border border-border bg-secondary flex items-center justify-center mt-0.5">
-            <Puzzle className="w-3.5 h-3.5 text-sky-500 shrink-0" />
+            <Puzzle className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
           </div>
           <div className="min-w-0 space-y-0.5">
             <div className="font-semibold text-foreground">

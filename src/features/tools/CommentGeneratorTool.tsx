@@ -185,7 +185,7 @@ export function CommentGeneratorTool() {
         </div>
 
         <div className="flex items-center justify-between gap-2 pt-2 border-t border-border">
-          <span className="text-[0.65625rem] text-muted-foreground">For tutorials, thumbnails &amp; mockups only — not a real YouTube screenshot.</span>
+          <span className="text-[0.65625rem] text-muted-foreground">For tutorials, thumbnails &amp; mockups only. not a real YouTube screenshot.</span>
           <button
             type="button"
             onClick={() => void exportPng()}

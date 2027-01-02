@@ -62,9 +62,9 @@ export function UploadPackTab({
       <section className="rounded-xl border border-border bg-card p-4 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="font-medium text-sm text-foreground">Pre-Upload Readiness — {passed}/{checks.length} Checks</h2>
+            <h2 className="font-medium text-sm text-foreground">Pre-Upload Readiness ({passed})/{checks.length} Checks</h2>
             <p className="text-[0.6875rem] text-muted-foreground">
-              {requiredOk ? 'All required checks passed — ready to upload.' : 'Resolve required items before publishing.'}
+              {requiredOk ? 'All required checks passed. Ready to upload.' : 'Resolve required items before publishing.'}
             </p>
           </div>
           <div className="flex flex-wrap gap-2">

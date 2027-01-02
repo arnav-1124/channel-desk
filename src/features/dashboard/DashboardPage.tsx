@@ -80,7 +80,7 @@ export function DashboardPage() {
         <div>
           <h1 className="text-xl font-semibold tracking-tight text-foreground">Dashboard</h1>
           <p className="text-xs text-muted-foreground mt-0.5">
-            Deep insights for your own channels and competitors — click any chart bar, slice, or keyword to inspect the exact videos.
+            Track your own channels and competitors. Click any chart bar, slice, or keyword to inspect matching videos.
           </p>
         </div>
 
@@ -109,7 +109,7 @@ export function DashboardPage() {
               }}
               className={`h-8 px-3.5 rounded-md bg-primary text-primary-foreground text-xs font-medium hover:opacity-90 inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-40 ${!canConnect ? 'opacity-60' : ''}`}
             >
-              <FolderOpen className="w-3.5 h-3.5" /> {scan ? 'Switch Folder' : 'Connect Folder'}
+              <FolderOpen className="w-3.5 h-3.5 shrink-0" /> {scan ? 'Switch Folder' : 'Connect Folder'}
               {!canConnect && <DesktopBadge />}
             </button>
           </Tooltip>
@@ -119,7 +119,7 @@ export function DashboardPage() {
       {!inTauri && (
         <div className="rounded-lg border border-border bg-secondary/60 px-4 py-2.5 text-xs text-foreground flex flex-wrap items-center justify-between gap-3">
           <span className="flex items-center gap-2 min-w-0">
-            <AlertCircle className="w-4 h-4 shrink-0 text-sky-500" />
+            <AlertCircle className="w-4 h-4 shrink-0 text-muted-foreground" />
             <span>
               <strong>Web version:</strong>{' '}
               {webFsSupported
@@ -146,7 +146,7 @@ export function DashboardPage() {
       )}
 
       {!scan ? (
-        <div className="rounded-xl border border-dashed border-border bg-card p-12 text-center space-y-3">
+        <div className="rounded-xl border border-dashed border-border bg-card/82 p-12 text-center space-y-3">
           <p className="text-sm font-medium text-foreground">No folder connected yet</p>
           <p className="text-xs text-muted-foreground max-w-md mx-auto">
             Connect any folder on your computer or cloud drive to see KPIs, graphs, and competitor signals.
@@ -154,7 +154,7 @@ export function DashboardPage() {
         </div>
       ) : scan.channels.length === 0 && (scan.watchlistChannels?.length ?? 0) === 0 ? (
         <div className="rounded-xl border border-dashed border-border bg-card p-10 text-center space-y-3">
-          <p className="text-sm font-medium text-foreground">Folder connected — add your first channel</p>
+          <p className="text-sm font-medium text-foreground">Folder connected. Add your first channel.</p>
           <div className="flex items-center justify-center gap-2">
             <Link to="/channels" className="h-8 px-3.5 rounded-md bg-primary text-primary-foreground text-xs font-medium inline-flex items-center gap-1.5">
               Go to Channels
@@ -272,7 +272,7 @@ export function DashboardPage() {
               </div>
               <div className="flex flex-wrap gap-2">
                 {topKeywords.map((kw) => (
-                  <Tooltip key={kw.word} content={`Appears in ${kw.count} title(s) — click to view`} side="top">
+                  <Tooltip key={kw.word} content={`Appears in ${kw.count} title(s). Click to view.`} side="top">
                     <button
                       type="button"
                       onClick={() => setDrill({ title: `Titles containing "${kw.word}"`, subtitle: `${kw.count} item(s)`, items: kw.items })}
@@ -301,7 +301,7 @@ export function DashboardPage() {
 
 function KpiCard({ label, value, sub }: { label: string; value: string; sub?: string }) {
   return (
-    <div className="rounded-lg border border-border bg-card px-3.5 py-2.5">
+    <div className="rounded-lg border border-border bg-card/86 px-3.5 py-2.5">
       <div className="text-[0.625rem] text-muted-foreground uppercase tracking-wider">{label}</div>
       <div className="flex items-baseline gap-2 mt-0.5">
         <span className="text-xl font-semibold text-foreground tabular-nums">{value}</span>

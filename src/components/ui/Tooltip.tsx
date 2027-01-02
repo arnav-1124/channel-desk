@@ -5,7 +5,7 @@ export function TooltipProvider({ children }: { children: ReactNode }) {
   return <TooltipPrimitive.Provider delayDuration={150}>{children}</TooltipPrimitive.Provider>;
 }
 
-/** Themed global Tooltip — always stacked above drawers, dialogs & popovers (`z-[90]`). */
+/** Themed global Tooltip - always stacked above drawers, dialogs & popovers (`z-[90]`). */
 export function Tooltip({
   content,
   shortcut,

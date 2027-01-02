@@ -174,7 +174,7 @@ export function computeReadiness(item: DiscoveredItem): ReadinessCheck[] {
         required: true,
         detail:
           meta.madeForKids === null
-            ? 'Unset — required by YouTube'
+            ? 'Unset (required by YouTube)'
             : meta.madeForKids
               ? 'Yes, made for kids'
               : 'No, not made for kids',

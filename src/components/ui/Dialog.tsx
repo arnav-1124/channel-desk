@@ -2,7 +2,7 @@ import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { X } from 'lucide-react';
 import type { ReactNode } from 'react';
 
-/** Accessible Radix Dialog — always stacked above drawers & command palette (`z-[65]`). */
+/** Accessible Radix Dialog - always stacked above drawers & command palette (`z-[65]`). */
 export function Dialog({
   open,
   onOpenChange,

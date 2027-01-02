@@ -74,8 +74,8 @@ export function ChannelAuditTool() {
 
   const copyMarkdown = async () => {
     const lines = [
-      `# YouTube Channel Audit — ${channelName || 'My Channel'}`,
-      `Score: **${score}% (${grade})** — ${checked.length}/${allItems.length} complete`,
+      `# YouTube Channel Audit - ${channelName || 'My Channel'}`,
+      `Score: **${score}% (${grade})** - ${checked.length}/${allItems.length} complete`,
       '',
       ...GROUPS.flatMap((g) => [
         `## ${g.title}`,

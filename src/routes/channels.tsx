@@ -202,7 +202,7 @@ function ChannelsPage() {
                   onClick={() => void handleRefreshAll()}
                   className={`h-8 px-3 rounded-md border border-border bg-card hover:bg-accent text-xs font-medium text-foreground inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50 ${!isDesktop ? 'opacity-55' : ''}`}
                 >
-                  <RefreshCw className={`w-3.5 h-3.5 text-cyan-500 ${bulkStatus ? 'animate-spin' : ''}`} />
+                  <RefreshCw className={`w-3.5 h-3.5 text-muted-foreground shrink-0 ${bulkStatus ? 'animate-spin' : ''}`} />
                   {bulkStatus ?? `Refresh All (${refreshTargets.length})`}
                   {!isDesktop && <DesktopBadge />}
                 </button>
@@ -244,7 +244,7 @@ function ChannelsPage() {
       </header>
 
       {/* My Channels vs Watchlist Tabs */}
-      <div className="inline-flex rounded-lg border border-border bg-card p-1 gap-1">
+      <div className="inline-flex rounded-lg border border-border bg-card/85 p-1 gap-1">
         <button
           type="button"
           onClick={() => setRoleTab('owned')}
@@ -252,8 +252,8 @@ function ChannelsPage() {
             roleTab === 'owned' ? 'bg-accent text-accent-foreground font-medium' : 'text-muted-foreground hover:text-foreground'
           }`}
         >
-          <Tv className="w-3.5 h-3.5 text-rose-500" /> My Channels
-          <span className="text-[0.625rem] px-1.5 py-px rounded-sm bg-secondary text-foreground tabular-nums">{ownedChannels.length}</span>
+          <Tv className="w-3.5 h-3.5 shrink-0" /> My Channels
+          <span className="text-[0.625rem] px-1.5 py-px rounded-sm bg-secondary text-foreground font-mono tabular-nums">{ownedChannels.length}</span>
         </button>
         <button
           type="button"
@@ -262,13 +262,13 @@ function ChannelsPage() {
             roleTab === 'watchlist' ? 'bg-accent text-accent-foreground font-medium' : 'text-muted-foreground hover:text-foreground'
           }`}
         >
-          <Eye className="w-3.5 h-3.5 text-sky-500" /> Watchlist
-          <span className="text-[0.625rem] px-1.5 py-px rounded-sm bg-sky-500/15 text-sky-700 dark:text-sky-300 tabular-nums">{watchChannels.length}</span>
+          <Eye className="w-3.5 h-3.5 shrink-0" /> Watchlist
+          <span className="text-[0.625rem] px-1.5 py-px rounded-sm bg-secondary text-foreground font-mono tabular-nums">{watchChannels.length}</span>
         </button>
       </div>
 
       {!scan || activeList.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-border bg-card p-10 text-xs text-muted-foreground text-center space-y-3">
+        <div className="rounded-xl border border-dashed border-border bg-card/82 p-10 text-xs text-muted-foreground text-center space-y-3">
           <p className="text-sm font-medium text-foreground">
             {roleTab === 'watchlist' ? 'No channels in your Watchlist yet' : 'No channels yet'}
           </p>

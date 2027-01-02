@@ -1,49 +1,19 @@
 import { useEffect, useRef, useState } from 'react';
-import {
-  Archive,
-  CheckCircle2,
-  Download,
-  ImageDown,
-  Loader2,
-  RefreshCw,
-  ShieldCheck,
-  Trash2,
-  Upload,
-} from 'lucide-react';
+import { Archive, ImageDown, RefreshCw, ShieldCheck, Trash2, Upload } from 'lucide-react';
 import { useWorkspace } from '@/app/WorkspaceContext';
-import { Select, type SelectOption } from '@/components/ui/Select';
+import { Select } from '@/components/ui/Select';
 import { Slider } from '@/components/ui/Slider';
-import { formatBytes } from '@/lib/audioConverter';
 import { buildZipBlobFromBlobs } from '@/lib/zipBuilder';
+import {
+  IMG_FORMAT_OPTIONS,
+  IMG_RESIZE_OPTIONS,
+  ImageQueueRow,
+  type ImageItemSettings,
+  type ImgFormat,
+  type QueueImage,
+} from './ImageQueueRow';
 
-type ImgFormat = 'png' | 'jpeg' | 'webp';
-
-const FORMAT_OPTIONS: SelectOption[] = [
-  { value: 'webp', label: 'WebP — Small & crisp (Best for web)' },
-  { value: 'png', label: 'PNG — Lossless (Transparency kept)' },
-  { value: 'jpeg', label: 'JPG — Universal (Smallest photos)' },
-];
-
-const RESIZE_OPTIONS: SelectOption[] = [
-  { value: 'keep', label: 'Keep original size' },
-  { value: '1280', label: '1280px wide (YouTube Thumbnail)' },
-  { value: '1080', label: '1080px wide (Shorts / Social)' },
-  { value: '1920', label: '1920px wide (Full HD)' },
-  { value: '800', label: '800px wide (Avatar / Profile)' },
-  { value: '2560', label: '2560px wide (Channel Banner)' },
-];
-
-interface QueueImage {
-  id: string;
-  file: File;
-  status: 'pending' | 'working' | 'done' | 'error';
-  blob?: Blob;
-  url?: string;
-  outName?: string;
-  outWidth?: number;
-  outHeight?: number;
-  error?: string;
-}
+type BatchMode = 'same' | 'custom';
 
 const EXT_BY_FORMAT: Record<ImgFormat, string> = {
   png: 'png',
@@ -108,10 +78,13 @@ export function ImageConverterTool() {
   const { notify } = useWorkspace();
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [items, setItems] = useState<QueueImage[]>([]);
-  const [format, setFormat] = useState<ImgFormat>('webp');
-  const [quality, setQuality] = useState(88);
-  const [resizeWidth, setResizeWidth] = useState('keep');
-  const [bgFill, setBgFill] = useState('#09090b');
+  const [batchMode, setBatchMode] = useState<BatchMode>('same');
+  const [shared, setShared] = useState<ImageItemSettings>({
+    format: 'webp',
+    quality: 88,
+    resizeWidth: 'keep',
+    bgFill: '#09090b',
+  });
   const [busy, setBusy] = useState(false);
   const [dragging, setDragging] = useState(false);
   const urlsRef = useRef<Set<string>>(new Set());
@@ -124,6 +97,21 @@ export function ImageConverterTool() {
     };
   }, []);
 
+  const patchShared = (patch: Partial<ImageItemSettings>) => setShared((prev) => ({ ...prev, ...patch }));
+
+  const patchItemSettings = (id: string, patch: Partial<ImageItemSettings>) => {
+    setItems((prev) =>
+      prev.map((it) => (it.id === id ? { ...it, settings: { ...it.settings, ...patch } } : it)),
+    );
+  };
+
+  const handleBatchModeChange = (next: BatchMode) => {
+    if (next === 'custom' && batchMode === 'same') {
+      setItems((prev) => prev.map((it) => ({ ...it, settings: { ...shared } })));
+    }
+    setBatchMode(next);
+  };
+
   const addFiles = (fileList: FileList | null) => {
     if (!fileList || fileList.length === 0) return;
     const next: QueueImage[] = [];
@@ -133,6 +121,7 @@ export function ImageConverterTool() {
         id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
         file,
         status: 'pending',
+        settings: { ...shared },
       });
     }
     if (next.length > 0) setItems((prev) => [...prev, ...next]);
@@ -158,14 +147,15 @@ export function ImageConverterTool() {
   const handleConvertAll = async () => {
     if (items.length === 0 || busy) return;
     setBusy(true);
-    const maxW = resizeWidth === 'keep' ? null : Number(resizeWidth);
-    const ext = EXT_BY_FORMAT[format];
     let okCount = 0;
 
     for (const item of items) {
+      const cfg = batchMode === 'custom' ? item.settings : shared;
+      const maxW = cfg.resizeWidth === 'keep' ? null : Number(cfg.resizeWidth);
+      const ext = EXT_BY_FORMAT[cfg.format];
       setItems((prev) => prev.map((it) => (it.id === item.id ? { ...it, status: 'working', error: undefined } : it)));
       try {
-        const res = await convertOneImage(item.file, format, quality, maxW, bgFill);
+        const res = await convertOneImage(item.file, cfg.format, cfg.quality, maxW, cfg.bgFill);
         const url = URL.createObjectURL(res.blob);
         urlsRef.current.add(url);
         const base = item.file.name.replace(/\.[^./\\]+$/, '').trim() || 'image';
@@ -197,7 +187,7 @@ export function ImageConverterTool() {
       }
     }
     setBusy(false);
-    notify(`Converted ${okCount}/${items.length} image(s) cleanly`);
+    notify(`Converted ${okCount}/${items.length} image(s)`);
   };
 
   const downloadOne = (it: QueueImage) => {
@@ -216,7 +206,7 @@ export function ImageConverterTool() {
     const url = URL.createObjectURL(zipBlob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `converted-images-${EXT_BY_FORMAT[format]}.zip`;
+    a.download = batchMode === 'custom' ? 'converted-images-batch.zip' : `converted-images-${EXT_BY_FORMAT[shared.format]}.zip`;
     a.click();
     window.setTimeout(() => URL.revokeObjectURL(url), 5000);
     notify(`Downloaded ${doneItems.length} image(s) as .zip`);
@@ -224,27 +214,14 @@ export function ImageConverterTool() {
 
   return (
     <section className="space-y-4 text-xs">
-      {/* Drop Zone */}
       <div
-        onDragOver={(e) => {
-          e.preventDefault();
-          setDragging(true);
-        }}
+        onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
         onDragLeave={() => setDragging(false)}
-        onDrop={(e) => {
-          e.preventDefault();
-          setDragging(false);
-          addFiles(e.dataTransfer.files);
-        }}
+        onDrop={(e) => { e.preventDefault(); setDragging(false); addFiles(e.dataTransfer.files); }}
         onClick={() => inputRef.current?.click()}
         role="button"
         tabIndex={0}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            inputRef.current?.click();
-          }
-        }}
+        onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); inputRef.current?.click(); } }}
         className={`rounded-xl border border-dashed p-6 sm:p-7 text-center space-y-2 cursor-pointer transition-colors ${
           dragging ? 'border-foreground bg-accent/60' : 'border-border bg-card hover:border-foreground/40'
         }`}
@@ -255,197 +232,143 @@ export function ImageConverterTool() {
           multiple
           accept="image/*,.png,.jpg,.jpeg,.webp,.bmp,.gif,.svg"
           className="hidden"
-          onChange={(e) => {
-            addFiles(e.target.files);
-            e.target.value = '';
-          }}
+          onChange={(e) => { addFiles(e.target.files); e.target.value = ''; }}
         />
         <div className="w-10 h-10 shrink-0 rounded-lg bg-secondary border border-border flex items-center justify-center mx-auto">
-          {items.length > 0 ? (
-            <ImageDown className="w-5 h-5 shrink-0 text-sky-500" />
-          ) : (
-            <Upload className="w-5 h-5 shrink-0 text-sky-500" />
-          )}
+          {items.length > 0 ? <ImageDown className="w-5 h-5 shrink-0 text-foreground" /> : <Upload className="w-5 h-5 shrink-0 text-muted-foreground" />}
         </div>
-        <div className="text-sm font-semibold text-foreground">
-          Drop one or multiple images here
-        </div>
+        <div className="text-sm font-semibold text-foreground">Drop one or multiple images here</div>
         <div className="text-[0.6875rem] text-muted-foreground">
-          PNG, JPG, WebP, GIF, BMP, SVG — stored nowhere (temporary RAM only), zero EXIF traces, zero watermarks.
+          PNG, JPG, WebP, GIF, BMP, SVG. Processed in memory only with EXIF removed and no watermarks.
         </div>
       </div>
 
-      {/* Options */}
       <div className="rounded-xl border border-border bg-card p-4 sm:p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="font-semibold text-foreground">Output Settings</span>
-          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md border border-emerald-500/30 bg-emerald-500/10 text-[0.625rem] font-medium text-emerald-700 dark:text-emerald-300">
-            <ShieldCheck className="w-3 h-3 shrink-0" /> EXIF Stripped · Zero Watermarks
-          </span>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-          <label className="block space-y-1">
-            <span className="text-[0.6875rem] font-medium text-muted-foreground">Output Format</span>
-            <Select
-              ariaLabel="Output image format"
-              value={format}
-              onValueChange={(v) => setFormat(v as ImgFormat)}
-              options={FORMAT_OPTIONS}
-              className="w-full h-9"
-            />
-          </label>
-
-          <label className="block space-y-1">
-            <span className="text-[0.6875rem] font-medium text-muted-foreground">Resize Width (optional)</span>
-            <Select
-              ariaLabel="Resize width"
-              value={resizeWidth}
-              onValueChange={setResizeWidth}
-              options={RESIZE_OPTIONS}
-              className="w-full h-9"
-            />
-          </label>
-
-          {format !== 'png' ? (
-            <div className="space-y-1.5">
-              <div className="flex justify-between text-[0.6875rem]">
-                <span className="text-muted-foreground font-medium">Quality</span>
-                <span className="font-mono text-foreground">{quality}%</span>
-              </div>
-              <div className="h-9 flex items-center">
-                <Slider ariaLabel="Image quality" min={20} max={100} step={2} value={quality} onChange={setQuality} />
-              </div>
-            </div>
-          ) : (
-            <div className="space-y-1">
-              <span className="block text-[0.6875rem] font-medium text-muted-foreground">Compression</span>
-              <div className="h-9 px-2.5 rounded-md border border-border bg-secondary/50 flex items-center text-muted-foreground text-[0.6875rem]">
-                Lossless PNG (keeps transparency)
-              </div>
-            </div>
-          )}
-        </div>
-
-        {format === 'jpeg' && (
-          <div className="flex flex-wrap items-center gap-2 text-[0.6875rem] text-muted-foreground">
-            <span>Background for transparent PNGs:</span>
-            {[
-              ['#09090b', 'Dark'],
-              ['#ffffff', 'White'],
-            ].map(([hex, label]) => (
+          <div className="flex items-center gap-2.5 flex-wrap">
+            <span className="font-semibold text-foreground">Output Settings</span>
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-emerald-500/30 bg-emerald-500/10 text-[0.625rem] font-medium text-emerald-700 dark:text-emerald-300">
+              <ShieldCheck className="w-3 h-3 shrink-0" /> EXIF Removed
+            </span>
+          </div>
+          <div className="inline-flex rounded-md border border-border bg-background p-0.5 gap-0.5">
+            {([['same', 'Same for all'], ['custom', 'Custom per file']] as const).map(([id, label]) => (
               <button
-                key={hex}
+                key={id}
                 type="button"
-                onClick={() => setBgFill(hex)}
-                className={`h-7 px-2.5 rounded-md border text-xs cursor-pointer ${
-                  bgFill === hex ? 'border-foreground bg-accent text-foreground font-medium' : 'border-border bg-background'
+                disabled={busy}
+                onClick={() => handleBatchModeChange(id)}
+                className={`h-7 px-2.5 rounded-sm text-[0.6875rem] cursor-pointer transition-colors disabled:opacity-40 ${
+                  batchMode === id ? 'bg-primary text-primary-foreground font-medium' : 'text-muted-foreground hover:text-foreground'
                 }`}
               >
                 {label}
               </button>
             ))}
           </div>
+        </div>
+
+        {batchMode === 'same' ? (
+          <>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              <label className="block space-y-1">
+                <span className="text-[0.6875rem] font-medium text-muted-foreground">Output Format</span>
+                <Select ariaLabel="Output image format" value={shared.format} onValueChange={(v) => patchShared({ format: v as ImgFormat })} options={IMG_FORMAT_OPTIONS} className="w-full h-9" />
+              </label>
+
+              <label className="block space-y-1">
+                <span className="text-[0.6875rem] font-medium text-muted-foreground">Resize Width (optional)</span>
+                <Select ariaLabel="Resize width" value={shared.resizeWidth} onValueChange={(v) => patchShared({ resizeWidth: v })} options={IMG_RESIZE_OPTIONS} className="w-full h-9" />
+              </label>
+
+              {shared.format !== 'png' ? (
+                <div className="space-y-1.5">
+                  <div className="flex justify-between text-[0.6875rem]">
+                    <span className="text-muted-foreground font-medium">Quality</span>
+                    <span className="font-mono text-foreground">{shared.quality}%</span>
+                  </div>
+                  <div className="h-9 flex items-center">
+                    <Slider ariaLabel="Image quality" min={20} max={100} step={2} value={shared.quality} onChange={(v) => patchShared({ quality: v })} />
+                  </div>
+                </div>
+              ) : (
+                <div className="space-y-1">
+                  <span className="block text-[0.6875rem] font-medium text-muted-foreground">Compression</span>
+                  <div className="h-9 px-2.5 rounded-md border border-border bg-secondary/50 flex items-center text-muted-foreground text-[0.6875rem]">
+                    Lossless PNG (keeps transparency)
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {shared.format === 'jpeg' && (
+              <div className="flex flex-wrap items-center gap-2 text-[0.6875rem] text-muted-foreground">
+                <span>Background for transparent PNGs:</span>
+                {([['#09090b', 'Dark'], ['#ffffff', 'White']] as const).map(([hex, label]) => (
+                  <button
+                    key={hex}
+                    type="button"
+                    onClick={() => patchShared({ bgFill: hex })}
+                    className={`h-7 px-2.5 rounded-md border text-xs cursor-pointer ${
+                      shared.bgFill === hex ? 'border-foreground bg-accent text-foreground font-medium' : 'border-border bg-background'
+                    }`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            )}
+          </>
+        ) : (
+          <p className="text-[0.6875rem] text-muted-foreground">
+            Adjust format, resize width, quality, and background fill inside each image row below.
+          </p>
         )}
 
         <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
           <div className="flex items-center gap-2">
             {items.length > 0 && (
-              <button
-                type="button"
-                disabled={busy}
-                onClick={clearAll}
-                className="h-8 px-2.5 rounded-md border border-border bg-background hover:bg-accent text-muted-foreground hover:text-foreground inline-flex items-center gap-1 cursor-pointer disabled:opacity-40"
-              >
+              <button type="button" disabled={busy} onClick={clearAll} className="h-8 px-2.5 rounded-md border border-border bg-background hover:bg-accent text-muted-foreground hover:text-foreground inline-flex items-center gap-1 cursor-pointer disabled:opacity-40">
                 <Trash2 className="w-3.5 h-3.5 shrink-0" /> Clear ({items.length})
               </button>
             )}
           </div>
           <div className="flex flex-wrap items-center gap-2">
             {doneItems.length > 1 && (
-              <button
-                type="button"
-                onClick={() => void downloadZip()}
-                className="h-9 px-3.5 rounded-md border border-border bg-secondary hover:bg-accent text-foreground font-semibold inline-flex items-center gap-1.5 cursor-pointer"
-              >
-                <Archive className="w-3.5 h-3.5 shrink-0 text-amber-500" /> Download All (.zip)
+              <button type="button" onClick={() => void downloadZip()} className="h-9 px-3.5 rounded-md border border-border bg-secondary hover:bg-accent text-foreground font-semibold inline-flex items-center gap-1.5 cursor-pointer active:scale-[0.985] transition-transform">
+                <Archive className="w-3.5 h-3.5 shrink-0 text-muted-foreground" /> Download All (.zip)
               </button>
             )}
             <button
               type="button"
               disabled={items.length === 0 || busy}
               onClick={() => void handleConvertAll()}
-              className="h-9 px-4 rounded-md bg-primary text-primary-foreground hover:opacity-90 font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-40"
+              className="h-9 px-4 rounded-md bg-primary text-primary-foreground hover:opacity-90 font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-40 active:scale-[0.985] transition-transform"
             >
               <RefreshCw className={`w-3.5 h-3.5 shrink-0 ${busy ? 'animate-spin' : ''}`} />
-              {busy ? 'Converting...' : `Convert ${items.length > 1 ? `All (${items.length})` : ''} to ${EXT_BY_FORMAT[format].toUpperCase()}`}
+              {busy
+                ? 'Converting...'
+                : batchMode === 'custom'
+                  ? `Convert All (${items.length})`
+                  : `Convert ${items.length > 1 ? `All (${items.length})` : ''} to ${EXT_BY_FORMAT[shared.format].toUpperCase()}`}
             </button>
           </div>
         </div>
       </div>
 
-      {/* Queue List */}
       {items.length > 0 && (
         <div className="rounded-xl border border-border bg-card divide-y divide-border overflow-hidden">
-          {items.map((it) => {
-            const diffPct =
-              it.blob && it.file.size > 0
-                ? Math.round(((it.blob.size - it.file.size) / it.file.size) * 100)
-                : null;
-            return (
-              <div key={it.id} className="px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-                <div className="flex items-center gap-3 min-w-0 flex-1">
-                  {it.url ? (
-                    <img src={it.url} alt={it.outName ?? it.file.name} className="w-10 h-10 shrink-0 rounded-md object-cover border border-border bg-background" />
-                  ) : (
-                    <div className="w-10 h-10 shrink-0 rounded-md border border-border bg-secondary flex items-center justify-center">
-                      <ImageDown className="w-4 h-4 shrink-0 text-muted-foreground" />
-                    </div>
-                  )}
-                  <div className="min-w-0">
-                    <div className="font-medium text-foreground truncate">{it.outName ?? it.file.name}</div>
-                    <div className="text-[0.65625rem] font-mono text-muted-foreground">
-                      {formatBytes(it.file.size)}
-                      {it.blob && (
-                        <>
-                          {' → '}
-                          <strong className="text-foreground">{formatBytes(it.blob.size)}</strong>
-                          {diffPct !== null && ` (${diffPct > 0 ? `+${diffPct}%` : `${diffPct}%`})`}
-                          {it.outWidth && it.outHeight && ` · ${it.outWidth}×${it.outHeight}`}
-                        </>
-                      )}
-                      {it.error && <span className="text-destructive ml-1">{it.error}</span>}
-                    </div>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-2 shrink-0">
-                  {it.status === 'working' && <Loader2 className="w-4 h-4 animate-spin text-sky-500" />}
-                  {it.status === 'done' && (
-                    <>
-                      <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                      <button
-                        type="button"
-                        onClick={() => downloadOne(it)}
-                        className="h-7 px-2.5 rounded-md border border-border bg-secondary hover:bg-accent text-foreground font-medium inline-flex items-center gap-1 cursor-pointer"
-                      >
-                        <Download className="w-3 h-3 shrink-0" /> Save
-                      </button>
-                    </>
-                  )}
-                  <button
-                    type="button"
-                    disabled={busy}
-                    onClick={() => removeItem(it.id)}
-                    aria-label={`Remove ${it.file.name}`}
-                    className="w-7 h-7 shrink-0 rounded-md text-muted-foreground hover:text-destructive hover:bg-accent flex items-center justify-center cursor-pointer disabled:opacity-40"
-                  >
-                    <Trash2 className="w-3.5 h-3.5 shrink-0" />
-                  </button>
-                </div>
-              </div>
-            );
-          })}
+          {items.map((it) => (
+            <ImageQueueRow
+              key={it.id}
+              item={it}
+              busy={busy}
+              customMode={batchMode === 'custom'}
+              onPatchSettings={(patch) => patchItemSettings(it.id, patch)}
+              onDownload={() => downloadOne(it)}
+              onRemove={() => removeItem(it.id)}
+            />
+          ))}
         </div>
       )}
     </section>

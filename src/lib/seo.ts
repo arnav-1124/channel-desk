@@ -22,7 +22,7 @@ export function getSiteOrigin(): string {
 export const ROUTE_SEO: RouteSeoEntry[] = [
   {
     path: '/',
-    title: 'ChannelDesk — Free Local-First YouTube Channel Manager & Creator Tools',
+    title: 'ChannelDesk: Free Local-First YouTube Channel Manager & Creator Tools',
     description:
       'Manage multiple YouTube channels, track competitors in a Watchlist, plan videos on a Kanban board, and run free creator tools locally with zero lock-in.',
     keywords: [
@@ -37,7 +37,7 @@ export const ROUTE_SEO: RouteSeoEntry[] = [
   },
   {
     path: '/dashboard',
-    title: 'Dashboard — YouTube Channel Analytics & Outlier Finder | ChannelDesk',
+    title: 'Dashboard: YouTube Channel Analytics & Outlier Finder | ChannelDesk',
     description:
       'Analyze your own channels and competitor Watchlist side by side with Publishing Timeline, Content Mix, Upload Readiness Health, and Outlier Video Finder.',
     keywords: ['youtube dashboard', 'youtube analytics planner', 'outlier video finder'],
@@ -46,7 +46,7 @@ export const ROUTE_SEO: RouteSeoEntry[] = [
   },
   {
     path: '/tools',
-    title: 'Free YouTube Creator Tools — Revenue, Engagement, SEO & Image Resizer | ChannelDesk',
+    title: 'Free YouTube Creator Tools: Revenue, Engagement, SEO & Image Resizer | ChannelDesk',
     description:
       'Use free offline YouTube tools: earnings & RPM calculator, watch-time estimator, SEO score checker, Studio CSV report analyzer, search topic ideas, thumbnail downloader, link builders, and banner/thumbnail resizer.',
     keywords: [
@@ -63,7 +63,7 @@ export const ROUTE_SEO: RouteSeoEntry[] = [
   },
   {
     path: '/content',
-    title: 'YouTube Content Board — Kanban, List & Publishing Calendar | ChannelDesk',
+    title: 'YouTube Content Board: Kanban, List & Publishing Calendar | ChannelDesk',
     description:
       'Plan YouTube videos, Shorts, and Community posts across Idea, Script, Edit, Review, Ready, and Published stages with drag-and-drop and 1-click Copy buttons.',
     keywords: [
@@ -91,7 +91,7 @@ export const ROUTE_SEO: RouteSeoEntry[] = [
   },
   {
     path: '/theme',
-    title: 'Theme Studio — Live tweakcn-Compatible Colors, Fonts & Presets | ChannelDesk',
+    title: 'Theme Studio: Live tweakcn-Compatible Colors, Fonts & Presets | ChannelDesk',
     description:
       'Customize ChannelDesk with 12 built-in flat presets, custom saved presets, typography & spacing controls, Dark/Light toggle, and validated tweakcn.com CSS import.',
     keywords: ['tweakcn theme studio', 'shadcn theme editor', 'custom dashboard themes'],
@@ -100,7 +100,7 @@ export const ROUTE_SEO: RouteSeoEntry[] = [
   },
   {
     path: '/transparency',
-    title: 'How It Works & Privacy — Offline Features & Network Transparency | ChannelDesk',
+    title: 'How It Works & Privacy: Offline Features & Network Transparency | ChannelDesk',
     description:
       'Plain-English breakdown of every offline feature, on-demand public internet lookup, and Web vs Desktop capability in ChannelDesk. Zero hidden tracking, zero login required.',
     keywords: ['privacy first youtube tool', 'offline youtube manager', 'open creator tools'],

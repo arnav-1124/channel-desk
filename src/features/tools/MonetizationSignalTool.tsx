@@ -1,29 +1,38 @@
 import { useState } from 'react';
-import { CheckCircle2, Loader2, Search, ShieldAlert } from 'lucide-react';
+import { CheckCircle2, Loader2, RefreshCw, Search, ShieldAlert } from 'lucide-react';
 import {
   formatLookupError,
+  getLastLookupMeta,
   lookupMonetizationSignal,
+  type LookupResultMeta,
   type MonetizationCheckReport,
 } from '@/lib/ytLookupClient';
+import { formatCacheAge } from '@/lib/ytLookupSafety';
 
 export function MonetizationSignalTool() {
   const [input, setInput] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [report, setReport] = useState<MonetizationCheckReport | null>(null);
+  const [meta, setMeta] = useState<LookupResultMeta | null>(null);
 
-  const run = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const check = async (forceRefresh = false) => {
     setError(null);
-    setReport(null);
+    if (!forceRefresh) setReport(null);
     setBusy(true);
     try {
-      setReport(await lookupMonetizationSignal(input));
+      setReport(await lookupMonetizationSignal(input, { forceRefresh }));
+      setMeta(getLastLookupMeta('monetize', input));
     } catch (err) {
       setError(formatLookupError(err));
     } finally {
       setBusy(false);
     }
+  };
+
+  const run = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await check(false);
   };
 
   const isConfirmed = report?.verdict.startsWith('Monetized (');
@@ -32,7 +41,7 @@ export function MonetizationSignalTool() {
   const isLikelyNo = report?.verdict.startsWith('Likely Not Monetized');
   const verdictMeaning = report
     ? isConfirmed
-      ? 'Join/Memberships or Super Thanks is active — YouTube requires Partner Program approval for these.'
+      ? 'Join/Memberships or Super Thanks is active. YouTube requires Partner Program approval for these.'
       : isLikelyYes
         ? 'YouTube is serving active ad markers (yt_ad=1 / adPlacements) on this channel’s videos.'
         : isBelow
@@ -40,11 +49,11 @@ export function MonetizationSignalTool() {
           : isLikelyNo
             ? 'YouTube returned no active ad markers (yt_ad=1 / adPlacements) or YPP buttons on the checked videos.'
             : report.verdict.startsWith('Mixed')
-              ? 'Only 1 checked item showed ads — this can be a copyright-claimed video or Right-to-Monetize ad rather than full YPP.'
+              ? 'Only 1 checked item showed ads. This can be a copyright-claimed video or Right-to-Monetize ad rather than full YPP.'
               : report.verdict.startsWith('Unclear')
                 ? 'Shorts rarely expose public ad markers, so Shorts-only channels cannot be ruled out publicly.'
                 : report.verdict.includes('Desktop')
-                  ? 'YouTube withheld player data from this cloud IP — use the Desktop App for a direct home-IP check.'
+                  ? 'YouTube withheld player data from this cloud IP. Use the Desktop App or Browser Helper for a home-IP check.'
                   : 'Could not load recent videos from YouTube right now. Try again in a moment.'
     : '';
 
@@ -76,6 +85,25 @@ export function MonetizationSignalTool() {
 
       {report && (
         <div className="space-y-3.5">
+          {meta?.fromCache && meta.cachedAt && (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-border bg-secondary/50 px-3 py-1.5 text-[0.6875rem] text-muted-foreground">
+              <span>
+                Loaded from 1-hour cache ({formatCacheAge(meta.cachedAt)}, 0 YouTube calls)
+                {meta.partial ? '. Basic signal reused from an earlier video lookup.' : '.'}
+              </span>
+              {meta.partial && (
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => void check(true)}
+                  className="inline-flex items-center gap-1 text-foreground font-medium hover:underline cursor-pointer disabled:opacity-40"
+                >
+                  <RefreshCw className="w-3 h-3 shrink-0" /> Run full check
+                </button>
+              )}
+            </div>
+          )}
+
           <div
             className={`rounded-lg border p-4 flex items-start gap-2.5 ${
               isConfirmed || isLikelyYes
@@ -101,7 +129,7 @@ export function MonetizationSignalTool() {
             <div className="rounded-lg border border-border bg-background p-3.5 space-y-1.5">
               <div className="font-semibold text-foreground">Strong YPP Clues (Memberships / Super Thanks)</div>
               {report.strongSignals.length === 0 ? (
-                <p className="text-muted-foreground">None found publicly (many monetized channels simply leave Memberships &amp; Super Thanks turned off).</p>
+                <p className="text-muted-foreground">None found publicly (many monetized channels leave Memberships &amp; Super Thanks turned off).</p>
               ) : (
                 <ul className="list-disc pl-4 space-y-1 text-emerald-700 dark:text-emerald-300">
                   {report.strongSignals.map((s) => <li key={s}>{s}</li>)}
@@ -110,7 +138,7 @@ export function MonetizationSignalTool() {
             </div>
 
             <div className="rounded-lg border border-border bg-background p-3.5 space-y-1.5">
-              <div className="font-semibold text-foreground">Weak Ad Clues (Not Proof!)</div>
+              <div className="font-semibold text-foreground">Weak Ad Clues (Not Proof)</div>
               {report.weakSignals.length === 0 ? (
                 <p className="text-muted-foreground">No ad-slot markers included in the public response.</p>
               ) : (

@@ -118,7 +118,7 @@ export function ImportChannelModal({
       open={open}
       onOpenChange={handleClose}
       title="Import Channel from YouTube"
-      description="Copies a public channel's banner, profile picture, recent videos, Shorts, tags, and cover images into your folder — no login needed."
+      description="Copies a public channel's banner, profile picture, recent videos, Shorts, tags, and cover images into your folder, no login needed."
     >
       <form onSubmit={(e) => void handleSubmit(e)} className="space-y-4 text-xs">
         <div className="grid grid-cols-2 gap-1 rounded-lg border border-border bg-background p-1">
@@ -153,7 +153,7 @@ export function ImportChannelModal({
           <span className="block text-[0.65625rem] text-muted-foreground">
             {role === 'watchlist'
               ? 'Stored separately in your Watchlist folder so it never mixes with your own Dashboard stats.'
-              : 'Safe for your own channel — reads public pages gently with no login or cookies.'}
+              : 'Safe for your own channel, reads public pages gently with no login or cookies.'}
           </span>
         </label>
 

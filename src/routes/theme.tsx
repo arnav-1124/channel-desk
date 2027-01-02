@@ -150,7 +150,7 @@ function ThemeStudioPage() {
         <div>
           <h1 className="text-xl font-semibold tracking-tight text-foreground">Appearance &amp; Theme Studio</h1>
           <p className="text-xs text-muted-foreground mt-1">
-            Switch presets, tune colors, fonts, text size, spacing &amp; corner roundness live — or paste validated CSS from <strong className="text-foreground">tweakcn.com</strong>.
+            Switch presets, tune colors, fonts, text size, spacing, and corner roundness live, or paste validated CSS from <strong className="text-foreground">tweakcn.com</strong>.
           </p>
         </div>
 
@@ -391,7 +391,7 @@ function ThemeStudioPage() {
                 <div className="font-semibold text-destructive">Invalid values (fix before applying):</div>
                 {validation.invalidValues.map((iv) => (
                   <div key={iv.name} className="font-mono text-muted-foreground">
-                    <span className="text-foreground">{iv.name}</span>: &ldquo;{iv.value}&rdquo; — {iv.reason}
+                    <span className="text-foreground">{iv.name}</span>: &ldquo;{iv.value}&rdquo; ({iv.reason})
                   </div>
                 ))}
               </div>

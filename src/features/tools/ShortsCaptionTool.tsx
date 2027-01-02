@@ -5,7 +5,7 @@ import { useWorkspace } from '@/app/WorkspaceContext';
 const TEMPLATES = [
   'Nobody talks about this {topic} trick... #shorts',
   'Stop making this {topic} mistake! #shorts',
-  'I tried {topic} for 7 days — here’s what happened #shorts',
+  'I tried {topic} for 7 days: here’s what happened #shorts',
   '3-second {topic} fix you need today #shorts',
 ];
 

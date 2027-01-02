@@ -50,7 +50,7 @@ export function AppUpdateCard() {
             </span>
           </div>
           <p className="text-[0.6875rem] text-muted-foreground">
-            Scans GitHub Releases for a newer version — nothing downloads or installs unless you choose to.
+            Scans GitHub Releases for a newer version. nothing downloads or installs unless you choose to.
           </p>
         </div>
 

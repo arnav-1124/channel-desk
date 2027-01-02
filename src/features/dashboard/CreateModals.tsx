@@ -154,7 +154,7 @@ export function CreateItemModal({
             maxLength={100}
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            placeholder="e.g. Episode 2 — The Locked Room"
+            placeholder="e.g. Episode 2: The Locked Room"
             className="w-full h-9 px-3 rounded-md bg-background border border-input text-foreground focus:outline-none focus:border-ring"
           />
         </label>

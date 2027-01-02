@@ -82,7 +82,7 @@ export function ReviewNotesTab({
 
       <div className="rounded-xl border border-border bg-card divide-y divide-border">
         {notes.length === 0 ? (
-          <div className="p-6 text-center text-muted-foreground">No review notes yet — everything is stored in <code>review.json</code>.</div>
+          <div className="p-6 text-center text-muted-foreground">No review notes yet. everything is stored in <code>review.json</code>.</div>
         ) : (
           notes.map((n) => (
             <div key={n.id} className="p-3.5 flex items-center gap-3">

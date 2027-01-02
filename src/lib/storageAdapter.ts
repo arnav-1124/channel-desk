@@ -168,7 +168,7 @@ export const tauriStorageAdapter: StorageAdapter = {
   },
 };
 
-/** Browser File System Access API adapter (Chrome/Edge) — lets users open local/G-Drive folders right on the web! */
+/** Browser File System Access API adapter (Chrome/Edge) - lets users open local/G-Drive folders right on the web! */
 export const webStorageAdapter: StorageAdapter = {
   async getAppConfig() {
     return { lastRootPath: null, recentRoots: [] };

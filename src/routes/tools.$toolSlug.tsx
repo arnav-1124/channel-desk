@@ -96,7 +96,7 @@ function ToolDetailPage() {
               onClick={toggleFav}
               className="h-8 px-2.5 rounded-md border border-border bg-card hover:bg-accent text-xs text-foreground inline-flex items-center gap-1.5 cursor-pointer"
             >
-              <Star className={`w-3.5 h-3.5 ${isFav ? 'fill-amber-500 text-amber-500' : 'text-muted-foreground'}`} />
+              <Star className={`w-3.5 h-3.5 shrink-0 ${isFav ? 'fill-foreground text-foreground' : 'text-muted-foreground'}`} />
               {isFav ? 'Saved' : 'Save'}
             </button>
           </Tooltip>
@@ -106,7 +106,7 @@ function ToolDetailPage() {
               onClick={() => void copyLink()}
               className="h-8 px-2.5 rounded-md border border-border bg-card hover:bg-accent text-xs text-foreground inline-flex items-center gap-1.5 cursor-pointer"
             >
-              {copiedLink ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5 text-sky-500" />}
+              {copiedLink ? <Check className="w-3.5 h-3.5 text-emerald-500 shrink-0" /> : <Copy className="w-3.5 h-3.5 text-muted-foreground shrink-0" />}
               Share
             </button>
           </Tooltip>

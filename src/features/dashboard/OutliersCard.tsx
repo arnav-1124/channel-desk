@@ -33,7 +33,7 @@ export function OutliersCard({
           <div>
             <h2 className="text-sm font-semibold text-foreground">Outlier Video Finder</h2>
             <p className="text-[0.6875rem] text-muted-foreground">
-              Videos outperforming their own channel&apos;s median views — spot winning topics fast
+              Videos outperforming their own channel&apos;s median views. spot winning topics fast
             </p>
           </div>
         </div>

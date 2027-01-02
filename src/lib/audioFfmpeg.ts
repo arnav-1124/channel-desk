@@ -38,7 +38,7 @@ async function getFfmpegInstance(onProgress?: (pct: number, stage: string) => vo
 }
 
 /**
- * Pure ffmpeg CLI arg builder — ALWAYS strips metadata & encoder tags
+ * Pure ffmpeg CLI arg builder - ALWAYS strips metadata & encoder tags
  * (`-map_metadata -1 -fflags +bitexact -vn`) so output files contain ZERO watermarks or traces.
  */
 export function buildFfmpegAudioArgs(

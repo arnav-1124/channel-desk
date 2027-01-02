@@ -94,10 +94,10 @@ export const NETWORK_ACTIVITIES: NetworkActivity[] = [
   },
   {
     id: 'audio-full-engine',
-    feature: 'Audio Converter — Full Engine (One-Time Download)',
+    feature: 'Audio Converter: Full Engine (One-Time Download)',
     trigger: 'Only if you switch Engine to "Full Engine" and click Convert',
     hosts: ['cdn.jsdelivr.net'],
-    dataSent: 'Nothing — downloads the local WebAssembly audio engine files only',
+    dataSent: 'Nothing. Downloads the local WebAssembly audio engine files only.',
     dataReceived: 'Local offline audio engine (~30 MB, cached by your browser; your audio files NEVER leave your device)',
     loginRequired: 'No',
     desktopOnly: false,
@@ -135,6 +135,6 @@ export const CAPABILITY_MATRIX: CapabilityRow[] = [
   { feature: 'Import Channel by @handle & Refresh', web: false, desktop: true, note: 'Browsers block reading YouTube pages' },
   { feature: 'Tag Extractor, Video Data & Channel ID Lookup', web: true, desktop: true, note: 'Desktop direct via Rust; Web via Browser Helper extension (home IP, $0/mo) or /api/yt-lookup fallback' },
 { feature: 'Search Ideas & Dislike Ratio', web: true, desktop: true, note: 'Zero login; optional Web helper caches 5 min' },
-{ feature: 'Direct Folder Edit (Chrome / Edge)', web: true, desktop: true, note: 'No server uploads — stays on your drive' },
+{ feature: 'Direct Folder Edit (Chrome / Edge)', web: true, desktop: true, note: 'No server uploads. Stays on your drive.' },
   { feature: 'Attach Local Files & Recycle Bin Restore', web: false, desktop: true, note: 'Moves real folders on your PC' },
 ];

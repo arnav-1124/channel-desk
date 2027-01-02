@@ -36,7 +36,7 @@ export function SearchIdeasTool() {
     <section className="rounded-xl border border-border bg-card p-5 space-y-3.5 text-xs">
       <div className="space-y-1">
         <div className="flex items-center gap-2">
-          <Search className="w-4 h-4 text-violet-500" />
+          <Search className="w-4 h-4 text-muted-foreground shrink-0" />
           <h2 className="text-sm font-semibold text-foreground">Search Topic Ideas</h2>
         </div>
         <p className="text-[0.71875rem] text-muted-foreground">
@@ -79,7 +79,7 @@ export function SearchIdeasTool() {
                   onClick={() => void navigator.clipboard.writeText(idea).then(() => notify(`Copied "${idea}"`))}
                   className="h-6 px-2 rounded-sm bg-secondary hover:bg-accent border border-border text-[0.65625rem] text-foreground inline-flex items-center gap-1 cursor-pointer shrink-0"
                 >
-                  <Copy className="w-3 h-3 text-sky-500" /> Copy
+                  <Copy className="w-3 h-3 text-muted-foreground shrink-0" /> Copy
                 </button>
               </Tooltip>
             </div>
@@ -114,7 +114,7 @@ export function DislikeRatioTool() {
     <section className="rounded-xl border border-border bg-card p-5 space-y-3.5 text-xs">
       <div className="space-y-1">
         <div className="flex items-center gap-2">
-          <ThumbsUp className="w-4 h-4 text-sky-500" />
+          <ThumbsUp className="w-4 h-4 text-muted-foreground shrink-0" />
           <h2 className="text-sm font-semibold text-foreground">Like / Dislike Estimator</h2>
         </div>
         <p className="text-[0.71875rem] text-muted-foreground">
@@ -202,7 +202,7 @@ export function ThumbnailDownloaderTool() {
     <section className="rounded-xl border border-border bg-card p-5 space-y-4 text-xs">
       <div className="space-y-1">
         <div className="flex items-center gap-2">
-          <ImageIcon className="w-4 h-4 text-rose-500" />
+          <ImageIcon className="w-4 h-4 text-muted-foreground shrink-0" />
           <h2 className="text-sm font-semibold text-foreground">Cover Image / Thumbnail Downloader</h2>
         </div>
         <p className="text-[0.71875rem] text-muted-foreground">

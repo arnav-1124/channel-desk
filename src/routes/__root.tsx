@@ -6,6 +6,7 @@ import { WorkspaceProvider, useWorkspace } from '@/app/WorkspaceContext';
 import { AppSidebar } from '@/components/shell/AppSidebar';
 import { TopBar } from '@/components/shell/TopBar';
 import { CommandPalette } from '@/components/shell/CommandPalette';
+import { UniverseBackdrop } from '@/components/shell/UniverseBackdrop';
 import { DesktopOnlyProvider } from '@/components/ui/DesktopOnlyDialog';
 import { TooltipProvider } from '@/components/ui/Tooltip';
 import { applyRouteSeo } from '@/lib/seo';
@@ -43,28 +44,37 @@ function RootLayout() {
 
   if (isLanding) {
     return (
-      <div className="h-full w-full overflow-y-auto overflow-x-hidden bg-background text-foreground">
-        <ErrorBoundary>
-          <Outlet />
-        </ErrorBoundary>
+      <div className="relative h-full w-full overflow-y-auto overflow-x-hidden bg-background text-foreground">
+        <div className="relative z-10 min-h-full">
+          <ErrorBoundary>
+            <Outlet />
+          </ErrorBoundary>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="h-full w-full flex bg-background text-foreground overflow-hidden">
-      <AppSidebar mobileOpen={mobileMenuOpen} onCloseMobile={() => setMobileMenuOpen(false)} />
+    <div className="relative h-full w-full overflow-hidden bg-background text-foreground">
+      <UniverseBackdrop />
 
-      <div className="flex-1 min-w-0 h-full flex flex-col overflow-hidden">
-        <TopBar
-          onOpenPalette={() => setPaletteOpen(true)}
-          onOpenMobileMenu={() => setMobileMenuOpen(true)}
-        />
-        <main className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden relative">
-          <ErrorBoundary>
-            <Outlet />
-          </ErrorBoundary>
-        </main>
+      {/* Full-bleed app chrome with transparent main canvas so the universe shows directly behind every page */}
+      <div className="relative z-10 h-full w-full flex overflow-hidden">
+        <AppSidebar mobileOpen={mobileMenuOpen} onCloseMobile={() => setMobileMenuOpen(false)} />
+
+        <div className="flex-1 min-w-0 h-full flex flex-col overflow-hidden bg-transparent">
+          <TopBar
+            onOpenPalette={() => setPaletteOpen(true)}
+            onOpenMobileMenu={() => setMobileMenuOpen(true)}
+          />
+          <main className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden relative bg-transparent">
+            <div key={pathname} className="cd-page-in min-h-full">
+              <ErrorBoundary>
+                <Outlet />
+              </ErrorBoundary>
+            </div>
+          </main>
+        </div>
       </div>
 
       <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} onToggleSidebar={triggerSidebarShortcut} />

@@ -42,7 +42,7 @@ export function DescriptionTemplateTool() {
         </div>
 
         <label className="block space-y-1">
-          <span className="text-[0.6875rem] text-muted-foreground">Opening Hook (first 2 lines — shown before &ldquo;Show more&rdquo;)</span>
+          <span className="text-[0.6875rem] text-muted-foreground">Opening Hook (first 2 lines, shown before &ldquo;Show more&rdquo;)</span>
           <textarea rows={2} value={hook} onChange={(e) => setHook(e.target.value)} className="w-full p-2.5 rounded-md bg-background border border-input text-foreground focus:outline-none focus:border-ring" />
         </label>
         <label className="block space-y-1">

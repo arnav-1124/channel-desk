@@ -241,7 +241,7 @@ export function SeoPolicyTab({ focus = 'all' }: { focus?: SeoPolicyFocus }) {
           {csvName ? (
             <span className="text-emerald-600 dark:text-emerald-400 font-medium">Loaded {csvName} ({csvSummary?.rowCount ?? 0} rows)</span>
           ) : (
-            <span>Drag &amp; drop a YouTube Studio spreadsheet (.csv) here — it stays private on your computer.</span>
+            <span>Drag &amp; drop a YouTube Studio spreadsheet (.csv) here. it stays private on your computer.</span>
           )}
         </div>
 

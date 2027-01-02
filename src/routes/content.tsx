@@ -136,7 +136,7 @@ function ContentPipelinePage() {
           {scan && (
             <>
               <button type="button" disabled={busy} onClick={() => setShowNewChannel(true)} className="h-8 px-3 rounded-md border border-border bg-card text-xs text-foreground hover:bg-accent inline-flex items-center gap-1.5 cursor-pointer">
-                <Plus className="w-3.5 h-3.5 text-rose-500" /> Channel
+                <Plus className="w-3.5 h-3.5 text-muted-foreground shrink-0" /> Channel
               </button>
               {scan.channels.length > 0 && (
                 <button type="button" disabled={busy} onClick={() => setShowNewItem(true)} className="h-8 px-3.5 rounded-md bg-primary text-primary-foreground text-xs font-medium hover:opacity-90 inline-flex items-center gap-1.5 cursor-pointer">
@@ -144,7 +144,7 @@ function ContentPipelinePage() {
                 </button>
               )}
               <button type="button" disabled={busy} onClick={() => void rescan()} className="h-8 px-3 rounded-md border border-border bg-card text-xs text-foreground hover:bg-accent inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-40">
-                <RefreshCw className={`w-3.5 h-3.5 text-cyan-500 ${busy ? 'animate-spin' : ''}`} /> Refresh
+                <RefreshCw className={`w-3.5 h-3.5 text-muted-foreground shrink-0 ${busy ? 'animate-spin' : ''}`} /> Refresh
               </button>
             </>
           )}

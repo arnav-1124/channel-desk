@@ -132,7 +132,7 @@ export function CalculatorsTab({ focus = 'all' }: { focus?: CalculatorFocus }) {
           Formula: ({revViews.toLocaleString()} ÷ 1,000) × ${(useCustomRpm ? parsedCustomRpm : preset.mid).toFixed(2)} = ${rev.mid.toFixed(2)}
         </div>
         <p className="text-[0.65625rem] text-muted-foreground">
-          Rough estimate only — real earnings vary by viewer country, ad type, and watch time. For your exact numbers, drop your downloaded YouTube Studio report in <strong className="text-foreground">SEO &amp; Reports</strong>.
+          Rough estimate only. real earnings vary by viewer country, ad type, and watch time. For your exact numbers, drop your downloaded YouTube Studio report in <strong className="text-foreground">SEO &amp; Reports</strong>.
         </p>
       </section>
       )}

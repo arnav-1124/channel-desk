@@ -30,7 +30,7 @@ export function ExportBar({
       const artifact = await buildArtifact(format);
       const outcome = await deliverExportArtifact(artifact);
       if (outcome === 'printed') {
-        notify('Opened print-ready report — choose "Save as PDF"');
+        notify('Opened print-ready report. Choose "Save as PDF".');
       } else if (outcome === 'downloaded') {
         notify(`Exported ${artifact.fileName}`);
       }

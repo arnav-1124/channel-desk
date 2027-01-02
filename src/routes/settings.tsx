@@ -65,14 +65,14 @@ function SettingsPage() {
         <div className="min-w-0 flex-1">
           <h1 className="text-xl font-semibold tracking-tight text-foreground">Folders &amp; Storage</h1>
           <p className="text-xs text-muted-foreground mt-1 max-w-xl">
-            All your channels, scripts, cover images, and notes live as regular folders on your computer or cloud drive — you always own your files.
+            All your channels, scripts, cover images, and notes live as regular folders on your computer or cloud drive.
           </p>
         </div>
         <div className="flex gap-2 shrink-0">
           {scan && (
             <Tooltip content="Check connected folder for new or edited files" side="bottom">
               <button type="button" disabled={busy} onClick={() => void rescan().then(() => loadTrash())} className="h-8 px-3 rounded-md border border-border bg-card hover:bg-accent text-xs text-foreground inline-flex items-center gap-1.5 cursor-pointer">
-                <RefreshCw className={`w-3.5 h-3.5 text-cyan-500 ${busy ? 'animate-spin' : ''}`} /> Refresh
+                <RefreshCw className={`w-3.5 h-3.5 shrink-0 text-muted-foreground ${busy ? 'animate-spin' : ''}`} /> Refresh
               </button>
             </Tooltip>
           )}
@@ -106,9 +106,9 @@ function SettingsPage() {
       {scan && <FolderHealthCard scan={scan} />}
 
       {/* Transparent Web vs Desktop Capabilities Notice */}
-      <section className="rounded-xl border border-border bg-card p-4 space-y-2 text-xs">
+      <section className="rounded-xl border border-border bg-card/85 p-4 space-y-2 text-xs">
         <div className="flex items-center gap-2 font-medium text-foreground">
-          <Info className="w-4 h-4 shrink-0 text-sky-500" />
+          <Info className="w-4 h-4 shrink-0 text-muted-foreground" />
           <span>Web Version vs. Desktop App ({inTauri ? 'Currently using Desktop App' : 'Currently in Web Preview'})</span>
         </div>
         <p className="text-[0.71875rem] text-muted-foreground">
@@ -136,7 +136,7 @@ function SettingsPage() {
         </section>
       )}
 
-      {/* Recycle Bin (.trash/) Viewer — live on Desktop, greyed clickable preview on Web */}
+      {/* Recycle Bin (.trash/) Viewer */}
       {!inTauri ? (
         <button
           type="button"
@@ -149,7 +149,7 @@ function SettingsPage() {
           className="w-full text-left rounded-xl border border-border bg-card p-4 flex flex-wrap items-center justify-between gap-2 text-xs opacity-60 hover:opacity-85 transition-opacity cursor-pointer"
         >
           <span className="flex items-center gap-2 font-medium text-foreground">
-            <Trash2 className="w-4 h-4 text-rose-500 shrink-0" /> Recycle Bin (.trash) — 1-Click Restore
+            <Trash2 className="w-4 h-4 text-muted-foreground shrink-0" /> Recycle Bin (.trash) - 1-Click Restore
           </span>
           <DesktopBadge />
         </button>
@@ -190,8 +190,8 @@ function SettingsPage() {
       )}
 
       <div className="space-y-2">
-        <h2 className="text-xs font-medium text-muted-foreground">How Your Folder Is Organized (Universal — Works on Any Drive)</h2>
-        <pre className="rounded-xl border border-border bg-card p-5 text-[0.71875rem] font-mono text-muted-foreground overflow-x-auto leading-relaxed">{`<Your-Connected-Folder>/
+        <h2 className="text-xs font-medium text-muted-foreground">How Your Folder Is Organized (Works on Any Drive)</h2>
+        <pre className="rounded-xl border border-border bg-card/85 p-5 text-[0.71875rem] font-mono text-muted-foreground overflow-x-auto leading-relaxed">{`<Your-Connected-Folder>/
 ├── channels/       # Your own channels (counted on Dashboard & Content Board)
 │   └── <channel>/
 │       ├── assets/       # Banner & profile picture
@@ -203,11 +203,11 @@ function SettingsPage() {
       </div>
 
       {/* Universal Cloud Drive Setup Guide */}
-      <section className="rounded-xl border border-border bg-card p-5 space-y-2.5 text-xs">
+      <section className="rounded-xl border border-border bg-card/85 p-5 space-y-2.5 text-xs">
         <h2 className="text-sm font-semibold text-foreground">Best Setup for Google Drive, OneDrive, or Dropbox</h2>
         <ol className="list-decimal pl-5 space-y-1.5 text-muted-foreground leading-relaxed">
           <li>Install your cloud drive&apos;s desktop app (e.g. <strong className="text-foreground">Google Drive for Desktop</strong>).</li>
-          <li>Create <strong className="text-foreground">one lightweight data folder</strong> inside it, like <code className="font-mono text-foreground">My Drive/ChannelDesk-Data/</code>, and keep it available offline (titles, descriptions, tags, scripts, notes &amp; cover images — only a few MB even for 1,000 videos!).</li>
+          <li>Create <strong className="text-foreground">one lightweight data folder</strong> inside it, like <code className="font-mono text-foreground">My Drive/ChannelDesk-Data/</code>, and keep it available offline (titles, descriptions, tags, scripts, notes, and cover images take only a few MB even for 1,000 videos).</li>
           <li>Store heavy raw <code className="font-mono text-foreground">.mp4</code> / <code className="font-mono text-foreground">.wav</code> files in a <strong className="text-foreground">separate cloud folder set to Online-only</strong>, and paste their links into each item&apos;s <strong className="text-foreground">Cloud File Links</strong> box inside the edit panel.</li>
           <li>Click <strong className="text-foreground">Connect Folder</strong> above and pick <code className="font-mono text-foreground">ChannelDesk-Data</code>. Changes sync both ways automatically on Desktop (or via refresh on Web).</li>
         </ol>

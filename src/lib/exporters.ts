@@ -304,7 +304,7 @@ export function buildChannelExport(
   return {
     fileName: `${base}.html`,
     mime: 'text/html;charset=utf-8',
-    content: wrapPrintHtml(`${channel.name} — Channel Report`, body),
+    content: wrapPrintHtml(`${channel.name}: Channel Report`, body),
     isPrintView: true,
   };
 }
@@ -389,7 +389,7 @@ export function buildItemExport(
       `> **Channel:** ${channel?.name ?? item.channelSlug} · **Type:** ${item.kind} · **Stage:** ${STATUS_LABELS[item.meta.status]} · **Scheduled:** ${item.meta.scheduledFor ?? 'Not set'}`,
       '',
       '## Upload Checklist',
-      ...checks.map((c) => `- [${c.passed ? 'x' : ' '}] **${c.label}** — ${c.detail}`),
+      ...checks.map((c) => `- [${c.passed ? 'x' : ' '}] **${c.label}** (${c.detail})`),
       '',
       '## Description',
       '',

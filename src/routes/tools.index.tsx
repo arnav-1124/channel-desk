@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useDeferredValue, useMemo, useState } from 'react';
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
 import { Bookmark, Search, Shuffle, Star } from 'lucide-react';
 import { DesktopBadge, useDesktopOnly } from '@/components/ui/DesktopOnlyDialog';
@@ -28,6 +28,7 @@ function ToolsDirectoryPage() {
   const isDesktop = isTauriRuntime();
   const [category, setCategory] = useState<ToolCategory>('all');
   const [query, setQuery] = useState('');
+  const deferredQuery = useDeferredValue(query);
   const [onlyFavs, setOnlyFavs] = useState(false);
   const [favs, setFavs] = useState<string[]>(readFavs);
 
@@ -42,14 +43,14 @@ function ToolsDirectoryPage() {
   };
 
   const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
+    const q = deferredQuery.trim().toLowerCase();
     return TOOL_CATALOG.filter((t) => {
       if (onlyFavs && !favs.includes(t.slug)) return false;
       if (category !== 'all' && !t.categories.includes(category)) return false;
       if (q && !`${t.name} ${t.shortDesc} ${t.keywords.join(' ')}`.toLowerCase().includes(q)) return false;
       return true;
     });
-  }, [category, query, onlyFavs, favs]);
+  }, [category, deferredQuery, onlyFavs, favs]);
 
   const openRandom = () => {
     const pick = TOOL_CATALOG[Math.floor(Math.random() * TOOL_CATALOG.length)];
@@ -60,9 +61,9 @@ function ToolsDirectoryPage() {
     <div className="p-3.5 sm:p-5 lg:p-6 max-w-6xl mx-auto space-y-5">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-foreground">Free YouTube Creator Tools</h1>
+          <h1 className="text-xl font-semibold tracking-tight text-foreground">Creator Tools</h1>
           <p className="text-xs text-muted-foreground mt-1">
-            {TOOL_CATALOG.length} fast, accurate tools — zero ads, zero CAPTCHAs, zero login. Every result shows its exact data source.
+            {TOOL_CATALOG.length} ad-free tools with no login required. Every result labels its exact source.
           </p>
         </div>
 
@@ -71,13 +72,13 @@ function ToolsDirectoryPage() {
             <button
               type="button"
               onClick={() => setOnlyFavs((v) => !v)}
-              className={`h-8 px-3 rounded-md border text-xs inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
+              className={`h-9 px-3 rounded-md border text-xs inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
                 onlyFavs
                   ? 'bg-primary text-primary-foreground border-primary font-medium'
-                  : 'border-border bg-card text-foreground hover:bg-accent'
+                  : 'border-border bg-card/90 text-foreground hover:bg-accent'
               }`}
             >
-              <Bookmark className={`w-3.5 h-3.5 ${onlyFavs ? '' : 'text-amber-500'}`} />
+              <Bookmark className="w-3.5 h-3.5 shrink-0" />
               Saved ({favs.length})
             </button>
           </Tooltip>
@@ -85,48 +86,51 @@ function ToolsDirectoryPage() {
             <button
               type="button"
               onClick={openRandom}
-              className="h-8 px-3 rounded-md border border-border bg-card hover:bg-accent text-xs text-foreground inline-flex items-center gap-1.5 cursor-pointer"
+              className="h-9 px-3 rounded-md border border-border bg-card/90 hover:bg-accent text-xs text-foreground inline-flex items-center gap-1.5 cursor-pointer transition-colors"
             >
-              <Shuffle className="w-3.5 h-3.5 text-violet-500" />
+              <Shuffle className="w-3.5 h-3.5 shrink-0 text-muted-foreground" />
               Random Tool
             </button>
           </Tooltip>
         </div>
       </header>
 
-      {/* Search + Category Filter Tabs */}
-      <div className="flex flex-wrap items-center gap-2.5">
-        <div className="relative flex-1 min-w-[220px] max-w-sm">
-          <Search className="w-3.5 h-3.5 text-sky-500 absolute left-3 top-1/2 -translate-y-1/2" />
+      {/* Search + Clean Scrollable Category Underline Bar */}
+      <div className="space-y-3">
+        <div className="relative max-w-sm">
+          <Search className="w-3.5 h-3.5 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search tools (tags, revenue, banner, ID...)"
-            className="w-full h-9 pl-8.5 pr-3 rounded-md bg-card border border-input text-xs text-foreground focus:outline-none focus:border-ring"
+            placeholder="Search tools (audio, tags, revenue, ID...)"
+            className="w-full h-9 pl-8.5 pr-3 rounded-md bg-card/90 border border-input text-xs text-foreground focus:outline-none focus:border-ring"
           />
         </div>
 
-        <div className="flex flex-wrap gap-1 rounded-lg border border-border bg-card p-1">
-          {TOOL_CATEGORIES.map((c) => (
-            <button
-              key={c.id}
-              type="button"
-              onClick={() => setCategory(c.id)}
-              className={`h-7 px-2.5 rounded-md text-xs cursor-pointer transition-colors ${
-                category === c.id
-                  ? 'bg-accent text-accent-foreground font-medium'
-                  : 'text-muted-foreground hover:text-foreground'
-              }`}
-            >
-              {c.label}
-            </button>
-          ))}
-        </div>
+        <nav aria-label="Tool categories" className="border-b border-border flex items-center gap-1 overflow-x-auto no-scrollbar">
+          {TOOL_CATEGORIES.map((c) => {
+            const active = category === c.id;
+            return (
+              <button
+                key={c.id}
+                type="button"
+                onClick={() => setCategory(c.id)}
+                className={`h-9 px-3 text-xs whitespace-nowrap shrink-0 border-b-2 transition-colors cursor-pointer ${
+                  active
+                    ? 'border-foreground text-foreground font-medium'
+                    : 'border-transparent text-muted-foreground hover:text-foreground'
+                }`}
+              >
+                {c.label}
+              </button>
+            );
+          })}
+        </nav>
       </div>
 
       {/* Tool Cards Grid */}
       {filtered.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-border bg-card p-10 text-center text-xs text-muted-foreground">
+        <div className="rounded-xl border border-dashed border-border bg-card/85 p-10 text-center text-xs text-muted-foreground">
           No tools match your search. Clear the filter to view all {TOOL_CATALOG.length} tools.
         </div>
       ) : (
@@ -149,7 +153,7 @@ function ToolsDirectoryPage() {
                         onClick={(e) => toggleFav(tool.slug, e)}
                         className="w-6 h-6 shrink-0 rounded-sm hover:bg-accent flex items-center justify-center cursor-pointer"
                       >
-                        <Star className={`w-3.5 h-3.5 ${isFav ? 'fill-amber-500 text-amber-500' : 'text-muted-foreground'}`} />
+                        <Star className={`w-3.5 h-3.5 ${isFav ? 'fill-foreground text-foreground' : 'text-muted-foreground'}`} />
                       </button>
                     </Tooltip>
                   </div>
@@ -174,7 +178,7 @@ function ToolsDirectoryPage() {
               return (
                 <div
                   key={tool.slug}
-                  className="group relative rounded-xl border border-border bg-card p-4 flex flex-col gap-3 opacity-60 hover:opacity-85 transition-opacity"
+                  className="group relative rounded-xl border border-border bg-card/85 p-4 flex flex-col gap-3 opacity-60 hover:opacity-85 transition-opacity"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <button
@@ -194,7 +198,7 @@ function ToolsDirectoryPage() {
                           onClick={(e) => toggleFav(tool.slug, e)}
                           className="w-6 h-6 shrink-0 rounded-sm hover:bg-accent flex items-center justify-center cursor-pointer"
                         >
-                          <Star className={`w-3.5 h-3.5 ${isFav ? 'fill-amber-500 text-amber-500' : 'text-muted-foreground'}`} />
+                          <Star className={`w-3.5 h-3.5 ${isFav ? 'fill-foreground text-foreground' : 'text-muted-foreground'}`} />
                         </button>
                       </Tooltip>
                     </div>
@@ -219,7 +223,7 @@ function ToolsDirectoryPage() {
                 key={tool.slug}
                 to="/tools/$toolSlug"
                 params={{ toolSlug: tool.slug }}
-                className="group rounded-xl border border-border bg-card hover:border-foreground/30 p-4 flex flex-col gap-3 transition-colors"
+                className="group rounded-xl border border-border bg-card/86 hover:border-foreground/30 p-4 flex flex-col gap-3 transition-colors"
               >
                 {inner}
               </Link>

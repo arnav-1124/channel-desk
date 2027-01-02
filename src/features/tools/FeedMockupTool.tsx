@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { Monitor, Smartphone, Upload } from 'lucide-react';
 
 export function FeedMockupTool() {
-  const [title, setTitle] = useState('I Tested 5 YouTube Thumbnail Styles for 30 Days — Here Are the Real Numbers');
+  const [title, setTitle] = useState('I Tested 5 YouTube Thumbnail Styles for 30 Days: Here Are the Real Numbers');
   const [channel, setChannel] = useState('ChannelDesk Lab');
   const [views, setViews] = useState('142K views');
   const [age, setAge] = useState('2 days ago');

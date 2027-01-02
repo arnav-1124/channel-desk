@@ -84,7 +84,7 @@ export function DesktopMediaTool() {
               Local Media Toolkit <DesktopBadge />
             </h2>
             <p className="text-muted-foreground leading-relaxed max-w-2xl">
-              Runs <strong>ffmpeg</strong> and <strong>yt-dlp</strong> directly on your own computer — zero file-size limits, zero ads, and your videos never leave your PC.
+              Runs <strong>ffmpeg</strong> and <strong>yt-dlp</strong> directly on your own computer with zero file-size limits, zero ads, and your videos never leave your PC.
             </p>
           </div>
           <a

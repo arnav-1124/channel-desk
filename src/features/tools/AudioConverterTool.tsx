@@ -2,10 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Archive,
   AudioLines,
-  CheckCircle2,
   Cpu,
-  Download,
-  Loader2,
   RefreshCw,
   ShieldCheck,
   Trash2,
@@ -18,10 +15,7 @@ import { Switch } from '@/components/ui/Switch';
 import {
   AUDIO_FORMATS,
   convertAudioFile,
-  formatBytes,
-  formatDuration,
   isFormatSupportedByEngine,
-  type AudioConvertResult,
   type AudioEngineMode,
   type AudioOutputFormat,
   type ChannelMode,
@@ -29,56 +23,34 @@ import {
   type WavBitDepth,
 } from '@/lib/audioConverter';
 import { buildZipBlobFromBlobs } from '@/lib/zipBuilder';
+import {
+  AudioQueueRow,
+  BITRATE_OPTIONS,
+  CHANNEL_OPTIONS,
+  SAMPLE_RATE_OPTIONS,
+  WAV_DEPTH_OPTIONS,
+  type AudioItemSettings,
+  type QueueAudio,
+} from './AudioQueueRow';
 
-const WAV_DEPTH_OPTIONS: SelectOption[] = [
-  { value: '16', label: '16-bit PCM (Standard)' },
-  { value: '24', label: '24-bit PCM (Studio quality)' },
-];
-
-const BITRATE_OPTIONS: SelectOption[] = [
-  { value: '128', label: '128 kbps (Small voice)' },
-  { value: '192', label: '192 kbps (Balanced)' },
-  { value: '256', label: '256 kbps (High quality)' },
-  { value: '320', label: '320 kbps (Max quality)' },
-];
-
-const SAMPLE_RATE_OPTIONS: SelectOption[] = [
-  { value: 'keep', label: 'Keep original' },
-  { value: '48000', label: '48,000 Hz (YouTube / Video)' },
-  { value: '44100', label: '44,100 Hz (Music / CD)' },
-  { value: '22050', label: '22,050 Hz (Small voice)' },
-];
-
-const CHANNEL_OPTIONS: SelectOption[] = [
-  { value: 'keep', label: 'Keep original' },
-  { value: 'stereo', label: 'Stereo (2 channels)' },
-  { value: 'mono', label: 'Mono (1 channel — smaller)' },
-];
-
-interface QueueAudio {
-  id: string;
-  file: File;
-  status: 'pending' | 'working' | 'done' | 'error';
-  progress: number;
-  stage: string;
-  result?: AudioConvertResult;
-  resultUrl?: string;
-  error?: string;
-}
+type BatchMode = 'same' | 'custom';
 
 export function AudioConverterTool() {
   const { notify } = useWorkspace();
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [items, setItems] = useState<QueueAudio[]>([]);
+  const [batchMode, setBatchMode] = useState<BatchMode>('same');
   const [engine, setEngine] = useState<AudioEngineMode>('fast');
-  const [format, setFormat] = useState<AudioOutputFormat>('wav');
-  const [wavDepth, setWavDepth] = useState<WavBitDepth>(16);
-  const [mp3Bitrate, setMp3Bitrate] = useState<Mp3Bitrate>(192);
-  const [sampleRate, setSampleRate] = useState<string>('keep');
-  const [channels, setChannels] = useState<ChannelMode>('keep');
-  const [normalize, setNormalize] = useState(false);
-  const [trimStart, setTrimStart] = useState('');
-  const [trimEnd, setTrimEnd] = useState('');
+  const [shared, setShared] = useState<AudioItemSettings>({
+    format: 'wav',
+    wavDepth: 16,
+    mp3Bitrate: 192,
+    sampleRate: 'keep',
+    channels: 'keep',
+    normalize: false,
+    trimStart: '',
+    trimEnd: '',
+  });
   const [busy, setBusy] = useState(false);
   const [dragging, setDragging] = useState(false);
   const urlsRef = useRef<Set<string>>(new Set());
@@ -104,30 +76,55 @@ export function AudioConverterTool() {
     [engine],
   );
 
+  const patchShared = (patch: Partial<AudioItemSettings>) => setShared((prev) => ({ ...prev, ...patch }));
+
+  const patchItemSettings = (id: string, patch: Partial<AudioItemSettings>) => {
+    setItems((prev) =>
+      prev.map((it) => (it.id === id ? { ...it, settings: { ...it.settings, ...patch } } : it)),
+    );
+  };
+
   const handleEngineChange = (next: AudioEngineMode) => {
     setEngine(next);
-    if (next === 'fast' && !isFormatSupportedByEngine(format, 'fast')) {
-      setFormat('wav');
+    if (next === 'fast') {
+      if (!isFormatSupportedByEngine(shared.format, 'fast')) patchShared({ format: 'wav' });
+      setItems((prev) =>
+        prev.map((it) =>
+          isFormatSupportedByEngine(it.settings.format, 'fast')
+            ? it
+            : { ...it, settings: { ...it.settings, format: 'wav' } },
+        ),
+      );
     }
+  };
+
+  const handleBatchModeChange = (next: BatchMode) => {
+    if (next === 'custom' && batchMode === 'same') {
+      setItems((prev) => prev.map((it) => ({ ...it, settings: { ...shared } })));
+    }
+    setBatchMode(next);
   };
 
   const addFiles = (fileList: FileList | null) => {
     if (!fileList || fileList.length === 0) return;
-    const incoming: QueueAudio[] = [];
-    for (const file of Array.from(fileList)) {
-      incoming.push({
-        id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-        file,
-        status: 'pending',
-        progress: 0,
-        stage: 'Ready',
-      });
+    let defaultFormat = shared.format;
+    if (items.length === 0 && fileList.length === 1) {
+      if (/\.wav$/i.test(fileList[0].name)) {
+        defaultFormat = 'mp3';
+        patchShared({ format: 'mp3' });
+      } else if (/\.mp3$/i.test(fileList[0].name)) {
+        defaultFormat = 'wav';
+        patchShared({ format: 'wav' });
+      }
     }
-    if (incoming.length === 0) return;
-    if (items.length === 0 && incoming.length === 1) {
-      if (/\.wav$/i.test(incoming[0].file.name)) setFormat('mp3');
-      else if (/\.mp3$/i.test(incoming[0].file.name)) setFormat('wav');
-    }
+    const incoming: QueueAudio[] = Array.from(fileList).map((file) => ({
+      id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+      file,
+      status: 'pending',
+      progress: 0,
+      stage: 'Ready',
+      settings: { ...shared, format: defaultFormat },
+    }));
     setItems((prev) => [...prev, ...incoming]);
   };
 
@@ -150,17 +147,22 @@ export function AudioConverterTool() {
 
   const handleConvertAll = async () => {
     if (items.length === 0 || busy) return;
-    const startSec = trimStart.trim() ? Number(trimStart) : null;
-    const endSec = trimEnd.trim() ? Number(trimEnd) : null;
-    if (startSec !== null && endSec !== null && endSec <= startSec) {
-      notify('Trim end time must be greater than start time.');
-      return;
-    }
-
     setBusy(true);
     let okCount = 0;
 
     for (const item of items) {
+      const cfg = batchMode === 'custom' ? item.settings : shared;
+      const startSec = cfg.trimStart.trim() ? Number(cfg.trimStart) : null;
+      const endSec = cfg.trimEnd.trim() ? Number(cfg.trimEnd) : null;
+      if (startSec !== null && endSec !== null && endSec <= startSec) {
+        setItems((prev) =>
+          prev.map((it) =>
+            it.id === item.id ? { ...it, status: 'error', error: 'Trim end must be greater than start.' } : it,
+          ),
+        );
+        continue;
+      }
+
       setItems((prev) =>
         prev.map((it) =>
           it.id === item.id ? { ...it, status: 'working', progress: 5, stage: 'Starting...', error: undefined } : it,
@@ -171,12 +173,12 @@ export function AudioConverterTool() {
           item.file,
           {
             engine,
-            format,
-            wavBitDepth: wavDepth,
-            mp3Bitrate,
-            sampleRate: sampleRate === 'keep' ? 'keep' : Number(sampleRate),
-            channels,
-            normalize,
+            format: cfg.format,
+            wavBitDepth: cfg.wavDepth,
+            mp3Bitrate: cfg.mp3Bitrate,
+            sampleRate: cfg.sampleRate === 'keep' ? 'keep' : Number(cfg.sampleRate),
+            channels: cfg.channels,
+            normalize: cfg.normalize,
             trimStartSec: startSec,
             trimEndSec: endSec,
           },
@@ -211,7 +213,7 @@ export function AudioConverterTool() {
     }
 
     setBusy(false);
-    notify(`Converted ${okCount}/${items.length} file(s) cleanly`);
+    notify(`Converted ${okCount}/${items.length} file(s)`);
   };
 
   const downloadOne = (it: QueueAudio) => {
@@ -232,27 +234,27 @@ export function AudioConverterTool() {
     const url = URL.createObjectURL(zipBlob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `converted-audio-${format}.zip`;
+    a.download = batchMode === 'custom' ? 'converted-audio-batch.zip' : `converted-audio-${shared.format}.zip`;
     a.click();
     window.setTimeout(() => URL.revokeObjectURL(url), 5000);
     notify(`Downloaded ${doneItems.length} file(s) as .zip`);
   };
 
-  const showBitrate = format === 'mp3' || format === 'm4a' || format === 'ogg' || format === 'opus';
+  const showBitrate =
+    shared.format === 'mp3' || shared.format === 'm4a' || shared.format === 'ogg' || shared.format === 'opus';
 
   return (
     <section className="space-y-4 text-xs">
-      {/* Engine Selector */}
       <div className="rounded-xl border border-border bg-card p-4 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="text-sm font-semibold text-foreground">Conversion Engine</h2>
             <p className="text-[0.6875rem] text-muted-foreground">
-              Stored nowhere — files live strictly in temporary memory until you refresh or close this tab.
+              Files stay strictly in temporary browser memory and clear when you close this tab.
             </p>
           </div>
           <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md border border-emerald-500/30 bg-emerald-500/10 text-[0.625rem] font-medium text-emerald-700 dark:text-emerald-300 shrink-0">
-            <ShieldCheck className="w-3 h-3 shrink-0" /> Zero Watermarks · Zero Traces
+            <ShieldCheck className="w-3 h-3 shrink-0" /> No Watermarks
           </span>
         </div>
 
@@ -269,14 +271,14 @@ export function AudioConverterTool() {
           >
             <div className="flex items-center justify-between gap-2">
               <span className="inline-flex items-center gap-1.5 font-semibold text-foreground">
-                <Zap className="w-3.5 h-3.5 text-amber-500 shrink-0" /> Fast Mode (Light)
+                <Zap className="w-3.5 h-3.5 text-muted-foreground shrink-0" /> Fast Mode
               </span>
               <span className="font-mono text-[0.59375rem] px-1.5 py-px rounded-sm border border-border bg-card text-muted-foreground">
-                0 MB · Instant
+                0 MB
               </span>
             </div>
             <p className="text-[0.6875rem] text-muted-foreground mt-1 leading-relaxed">
-              Instant conversion for <strong>WAV</strong> and <strong>MP3</strong>. Extra formats stay greyed out.
+              Instant WAV and MP3 conversion. Extra formats stay locked until Full Engine is selected.
             </p>
           </button>
 
@@ -292,40 +294,27 @@ export function AudioConverterTool() {
           >
             <div className="flex items-center justify-between gap-2">
               <span className="inline-flex items-center gap-1.5 font-semibold text-foreground">
-                <Cpu className="w-3.5 h-3.5 text-sky-500 shrink-0" /> Full Engine (All Formats)
+                <Cpu className="w-3.5 h-3.5 text-muted-foreground shrink-0" /> Full Engine
               </span>
               <span className="font-mono text-[0.59375rem] px-1.5 py-px rounded-sm border border-border bg-card text-muted-foreground">
-                ~30 MB 1× load
+                ~30 MB once
               </span>
             </div>
             <p className="text-[0.6875rem] text-muted-foreground mt-1 leading-relaxed">
-              Unlocks <strong>WAV, MP3, M4A, FLAC, OGG, OPUS</strong> &amp; extracts audio from <strong>MP4 / MKV / MOV</strong>.
+              WAV, MP3, M4A, FLAC, OGG, OPUS, plus audio extraction from MP4, MKV, and MOV.
             </p>
           </button>
         </div>
       </div>
 
-      {/* Multi-File Drop Zone */}
       <div
-        onDragOver={(e) => {
-          e.preventDefault();
-          setDragging(true);
-        }}
+        onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
         onDragLeave={() => setDragging(false)}
-        onDrop={(e) => {
-          e.preventDefault();
-          setDragging(false);
-          addFiles(e.dataTransfer.files);
-        }}
+        onDrop={(e) => { e.preventDefault(); setDragging(false); addFiles(e.dataTransfer.files); }}
         onClick={() => inputRef.current?.click()}
         role="button"
         tabIndex={0}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            inputRef.current?.click();
-          }
-        }}
+        onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); inputRef.current?.click(); } }}
         className={`rounded-xl border border-dashed p-6 sm:p-7 text-center space-y-2 cursor-pointer transition-colors ${
           dragging ? 'border-foreground bg-accent/60' : 'border-border bg-card hover:border-foreground/40'
         }`}
@@ -336,91 +325,108 @@ export function AudioConverterTool() {
           multiple
           accept="audio/*,video/*,.mp3,.wav,.m4a,.aac,.ogg,.opus,.flac,.webm,.mp4,.mkv,.mov"
           className="hidden"
-          onChange={(e) => {
-            addFiles(e.target.files);
-            e.target.value = '';
-          }}
+          onChange={(e) => { addFiles(e.target.files); e.target.value = ''; }}
         />
         <div className="w-10 h-10 shrink-0 rounded-lg bg-secondary border border-border flex items-center justify-center mx-auto">
-          {items.length > 0 ? (
-            <AudioLines className="w-5 h-5 shrink-0 text-emerald-500" />
-          ) : (
-            <Upload className="w-5 h-5 shrink-0 text-sky-500" />
-          )}
+          {items.length > 0 ? <AudioLines className="w-5 h-5 shrink-0 text-foreground" /> : <Upload className="w-5 h-5 shrink-0 text-muted-foreground" />}
         </div>
-        <div className="text-sm font-semibold text-foreground">
-          Drop one or multiple audio / video files here
-        </div>
+        <div className="text-sm font-semibold text-foreground">Drop audio or video files here</div>
         <div className="text-[0.6875rem] text-muted-foreground">
-          Batch convert MP3, WAV, M4A, AAC, OGG, OPUS, FLAC, WebM{engine === 'full' ? ', MP4, MKV & MOV' : ''} — zero uploads.
+          MP3, WAV, M4A, AAC, OGG, OPUS, FLAC, WebM{engine === 'full' ? ', MP4, MKV, MOV' : ''}. Zero uploads.
         </div>
       </div>
 
       {hasVideoFile && engine === 'fast' && (
         <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-amber-700 dark:text-amber-300">
-          <span>Video file in queue — switch to <strong>Full Engine</strong> for reliable MP4/MKV/MOV audio extraction.</span>
+          <span>Video file detected. Switch to <strong>Full Engine</strong> for reliable MP4/MKV/MOV audio extraction.</span>
           <button
             type="button"
             onClick={() => handleEngineChange('full')}
             className="h-7 px-2.5 rounded-md bg-primary text-primary-foreground text-[0.6875rem] font-semibold cursor-pointer shrink-0"
           >
-            Switch to Full Engine
+            Use Full Engine
           </button>
         </div>
       )}
 
-      {/* Options */}
       <div className="rounded-xl border border-border bg-card p-4 sm:p-5 space-y-4">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-          <label className="block space-y-1">
-            <span className="text-[0.6875rem] font-medium text-muted-foreground">Output Format</span>
-            <Select ariaLabel="Output format" value={format} onValueChange={(v) => setFormat(v as AudioOutputFormat)} options={formatOptions} className="w-full h-9" />
-          </label>
-
-          {format === 'wav' ? (
-            <label className="block space-y-1">
-              <span className="text-[0.6875rem] font-medium text-muted-foreground">Bit Depth</span>
-              <Select ariaLabel="WAV bit depth" value={String(wavDepth)} onValueChange={(v) => setWavDepth(Number(v) as WavBitDepth)} options={WAV_DEPTH_OPTIONS} className="w-full h-9" />
-            </label>
-          ) : showBitrate ? (
-            <label className="block space-y-1">
-              <span className="text-[0.6875rem] font-medium text-muted-foreground">Audio Quality (Bitrate)</span>
-              <Select ariaLabel="Audio bitrate" value={String(mp3Bitrate)} onValueChange={(v) => setMp3Bitrate(Number(v) as Mp3Bitrate)} options={BITRATE_OPTIONS} className="w-full h-9" />
-            </label>
-          ) : (
-            <div className="space-y-1">
-              <span className="block text-[0.6875rem] font-medium text-muted-foreground">Compression</span>
-              <div className="h-9 px-2.5 rounded-md border border-border bg-secondary/50 flex items-center text-muted-foreground text-[0.6875rem]">
-                Lossless FLAC (level 5)
-              </div>
-            </div>
-          )}
-
-          <label className="block space-y-1">
-            <span className="text-[0.6875rem] font-medium text-muted-foreground">Sample Rate</span>
-            <Select ariaLabel="Sample rate" value={sampleRate} onValueChange={setSampleRate} options={SAMPLE_RATE_OPTIONS} className="w-full h-9" />
-          </label>
-
-          <label className="block space-y-1">
-            <span className="text-[0.6875rem] font-medium text-muted-foreground">Channels</span>
-            <Select ariaLabel="Channels" value={channels} onValueChange={(v) => setChannels(v as ChannelMode)} options={CHANNEL_OPTIONS} className="w-full h-9" />
-          </label>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
-          <label className="block space-y-1">
-            <span className="text-[0.6875rem] font-medium text-muted-foreground">Trim Start (seconds, optional)</span>
-            <input value={trimStart} onChange={(e) => setTrimStart(e.target.value.replace(/[^\d.]/g, ''))} placeholder="0" className="w-full h-9 px-3 rounded-md bg-background border border-input font-mono text-foreground" />
-          </label>
-          <label className="block space-y-1">
-            <span className="text-[0.6875rem] font-medium text-muted-foreground">Trim End (seconds, optional)</span>
-            <input value={trimEnd} onChange={(e) => setTrimEnd(e.target.value.replace(/[^\d.]/g, ''))} placeholder="Leave empty for full clip" className="w-full h-9 px-3 rounded-md bg-background border border-input font-mono text-foreground" />
-          </label>
-          <div className="h-9 px-3 rounded-md border border-border bg-background flex items-center justify-between gap-2">
-            <span className="text-[0.6875rem] text-foreground">Normalize loudness (-1 dB)</span>
-            <Switch checked={normalize} onCheckedChange={setNormalize} ariaLabel="Normalize loudness" />
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="font-semibold text-foreground">Output Settings</span>
+          <div className="inline-flex rounded-md border border-border bg-background p-0.5 gap-0.5">
+            {([['same', 'Same for all'], ['custom', 'Custom per file']] as const).map(([id, label]) => (
+              <button
+                key={id}
+                type="button"
+                disabled={busy}
+                onClick={() => handleBatchModeChange(id)}
+                className={`h-7 px-2.5 rounded-sm text-[0.6875rem] cursor-pointer transition-colors disabled:opacity-40 ${
+                  batchMode === id ? 'bg-primary text-primary-foreground font-medium' : 'text-muted-foreground hover:text-foreground'
+                }`}
+              >
+                {label}
+              </button>
+            ))}
           </div>
         </div>
+
+        {batchMode === 'same' ? (
+          <>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <label className="block space-y-1">
+                <span className="text-[0.6875rem] font-medium text-muted-foreground">Output Format</span>
+                <Select ariaLabel="Output format" value={shared.format} onValueChange={(v) => patchShared({ format: v as AudioOutputFormat })} options={formatOptions} className="w-full h-9" />
+              </label>
+
+              {shared.format === 'wav' ? (
+                <label className="block space-y-1">
+                  <span className="text-[0.6875rem] font-medium text-muted-foreground">Bit Depth</span>
+                  <Select ariaLabel="WAV bit depth" value={String(shared.wavDepth)} onValueChange={(v) => patchShared({ wavDepth: Number(v) as WavBitDepth })} options={WAV_DEPTH_OPTIONS} className="w-full h-9" />
+                </label>
+              ) : showBitrate ? (
+                <label className="block space-y-1">
+                  <span className="text-[0.6875rem] font-medium text-muted-foreground">Audio Quality (Bitrate)</span>
+                  <Select ariaLabel="Audio bitrate" value={String(shared.mp3Bitrate)} onValueChange={(v) => patchShared({ mp3Bitrate: Number(v) as Mp3Bitrate })} options={BITRATE_OPTIONS} className="w-full h-9" />
+                </label>
+              ) : (
+                <div className="space-y-1">
+                  <span className="block text-[0.6875rem] font-medium text-muted-foreground">Compression</span>
+                  <div className="h-9 px-2.5 rounded-md border border-border bg-secondary/50 flex items-center text-muted-foreground text-[0.6875rem]">
+                    Lossless FLAC (level 5)
+                  </div>
+                </div>
+              )}
+
+              <label className="block space-y-1">
+                <span className="text-[0.6875rem] font-medium text-muted-foreground">Sample Rate</span>
+                <Select ariaLabel="Sample rate" value={shared.sampleRate} onValueChange={(v) => patchShared({ sampleRate: v })} options={SAMPLE_RATE_OPTIONS} className="w-full h-9" />
+              </label>
+
+              <label className="block space-y-1">
+                <span className="text-[0.6875rem] font-medium text-muted-foreground">Channels</span>
+                <Select ariaLabel="Channels" value={shared.channels} onValueChange={(v) => patchShared({ channels: v as ChannelMode })} options={CHANNEL_OPTIONS} className="w-full h-9" />
+              </label>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+              <label className="block space-y-1">
+                <span className="text-[0.6875rem] font-medium text-muted-foreground">Trim Start (seconds, optional)</span>
+                <input value={shared.trimStart} onChange={(e) => patchShared({ trimStart: e.target.value.replace(/[^\d.]/g, '') })} placeholder="0" className="w-full h-9 px-3 rounded-md bg-background border border-input font-mono text-foreground" />
+              </label>
+              <label className="block space-y-1">
+                <span className="text-[0.6875rem] font-medium text-muted-foreground">Trim End (seconds, optional)</span>
+                <input value={shared.trimEnd} onChange={(e) => patchShared({ trimEnd: e.target.value.replace(/[^\d.]/g, '') })} placeholder="Leave empty for full clip" className="w-full h-9 px-3 rounded-md bg-background border border-input font-mono text-foreground" />
+              </label>
+              <div className="h-9 px-3 rounded-md border border-border bg-background flex items-center justify-between gap-2">
+                <span className="text-[0.6875rem] text-foreground">Normalize loudness (-1 dB)</span>
+                <Switch checked={shared.normalize} onCheckedChange={(v) => patchShared({ normalize: v })} ariaLabel="Normalize loudness" />
+              </div>
+            </div>
+          </>
+        ) : (
+          <p className="text-[0.6875rem] text-muted-foreground">
+            Adjust format, quality, trim, and loudness directly inside each file row below.
+          </p>
+        )}
 
         <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
           <div className="flex items-center gap-2">
@@ -432,85 +438,41 @@ export function AudioConverterTool() {
           </div>
           <div className="flex flex-wrap items-center gap-2">
             {doneItems.length > 1 && (
-              <button type="button" onClick={() => void downloadZip()} className="h-9 px-3.5 rounded-md border border-border bg-secondary hover:bg-accent text-foreground font-semibold inline-flex items-center gap-1.5 cursor-pointer">
-                <Archive className="w-3.5 h-3.5 shrink-0 text-amber-500" /> Download All (.zip)
+              <button type="button" onClick={() => void downloadZip()} className="h-9 px-3.5 rounded-md border border-border bg-secondary hover:bg-accent text-foreground font-semibold inline-flex items-center gap-1.5 cursor-pointer active:scale-[0.985] transition-transform">
+                <Archive className="w-3.5 h-3.5 shrink-0 text-muted-foreground" /> Download All (.zip)
               </button>
             )}
             <button
               type="button"
               disabled={items.length === 0 || busy}
               onClick={() => void handleConvertAll()}
-              className="h-9 px-4 rounded-md bg-primary text-primary-foreground hover:opacity-90 font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-40"
+              className="h-9 px-4 rounded-md bg-primary text-primary-foreground hover:opacity-90 font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-40 active:scale-[0.985] transition-transform"
             >
               <RefreshCw className={`w-3.5 h-3.5 shrink-0 ${busy ? 'animate-spin' : ''}`} />
-              {busy ? 'Converting...' : `Convert ${items.length > 1 ? `All (${items.length})` : ''} to ${format.toUpperCase()}`}
+              {busy
+                ? 'Converting...'
+                : batchMode === 'custom'
+                  ? `Convert All (${items.length})`
+                  : `Convert ${items.length > 1 ? `All (${items.length})` : ''} to ${shared.format.toUpperCase()}`}
             </button>
           </div>
         </div>
       </div>
 
-      {/* Batch Queue */}
       {items.length > 0 && (
         <div className="rounded-xl border border-border bg-card divide-y divide-border overflow-hidden">
-          {items.map((it) => {
-            const diffPct =
-              it.result && it.file.size > 0
-                ? Math.round(((it.result.outputSize - it.file.size) / it.file.size) * 100)
-                : null;
-            return (
-              <div key={it.id} className="p-4 space-y-2.5">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="min-w-0 flex-1">
-                    <div className="font-medium text-foreground truncate">{it.result?.filename ?? it.file.name}</div>
-                    <div className="text-[0.65625rem] font-mono text-muted-foreground">
-                      {formatBytes(it.file.size)}
-                      {it.result && (
-                        <>
-                          {' → '}
-                          <strong className="text-foreground">{formatBytes(it.result.outputSize)}</strong>
-                          {diffPct !== null && ` (${diffPct > 0 ? `+${diffPct}%` : `${diffPct}%`})`}
-                          {it.result.durationSeconds > 0 && ` · ${formatDuration(it.result.durationSeconds)}`}
-                          {it.result.sampleRate > 0 && ` · ${it.result.sampleRate.toLocaleString()} Hz`}
-                          {it.result.channels === 1 ? ' · Mono' : it.result.channels === 2 ? ' · Stereo' : ''}
-                        </>
-                      )}
-                      {it.status === 'pending' && ' · Ready'}
-                      {it.error && <span className="text-destructive ml-1">{it.error}</span>}
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-2 shrink-0">
-                    {it.status === 'working' && (
-                      <span className="inline-flex items-center gap-1.5 text-[0.65625rem] font-mono text-sky-500">
-                        <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" /> {it.progress}%
-                      </span>
-                    )}
-                    {it.status === 'done' && (
-                      <>
-                        <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                        <button type="button" onClick={() => downloadOne(it)} className="h-7 px-2.5 rounded-md border border-border bg-secondary hover:bg-accent text-foreground font-medium inline-flex items-center gap-1 cursor-pointer">
-                          <Download className="w-3 h-3 shrink-0" /> Save
-                        </button>
-                      </>
-                    )}
-                    <button type="button" disabled={busy} onClick={() => removeItem(it.id)} aria-label={`Remove ${it.file.name}`} className="w-7 h-7 shrink-0 rounded-md text-muted-foreground hover:text-destructive hover:bg-accent flex items-center justify-center cursor-pointer disabled:opacity-40">
-                      <Trash2 className="w-3.5 h-3.5 shrink-0" />
-                    </button>
-                  </div>
-                </div>
-
-                {it.status === 'working' && (
-                  <div className="space-y-1">
-                    <div className="text-[0.65625rem] text-muted-foreground">{it.stage}</div>
-                    <div className="h-1 rounded-full bg-secondary overflow-hidden">
-                      <div className="h-full bg-sky-500 transition-all" style={{ width: `${it.progress}%` }} />
-                    </div>
-                  </div>
-                )}
-
-                {it.resultUrl && <audio controls src={it.resultUrl} className="w-full h-9" />}
-              </div>
-            );
-          })}
+          {items.map((it) => (
+            <AudioQueueRow
+              key={it.id}
+              item={it}
+              busy={busy}
+              customMode={batchMode === 'custom'}
+              formatOptions={formatOptions}
+              onPatchSettings={(patch) => patchItemSettings(it.id, patch)}
+              onDownload={() => downloadOne(it)}
+              onRemove={() => removeItem(it.id)}
+            />
+          ))}
         </div>
       )}
     </section>

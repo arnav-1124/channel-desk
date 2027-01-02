@@ -140,7 +140,7 @@ export function ChaptersFormatterTool() {
         {analysis.issues.length === 0 && analysis.chapters.length >= 3 ? (
           <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-3 text-emerald-700 dark:text-emerald-300 flex items-center gap-2">
             <CheckCircle2 className="w-4 h-4 shrink-0" />
-            <span>Ready for YouTube — starts at 00:00, 3+ chapters, and 10s+ spacing.</span>
+            <span>Ready for YouTube: starts at 00:00, 3+ chapters, and 10s+ spacing.</span>
           </div>
         ) : (
           <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 space-y-1 text-amber-800 dark:text-amber-300">

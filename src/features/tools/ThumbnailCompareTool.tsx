@@ -4,8 +4,8 @@ import { ArrowLeftRight, Columns2, Monitor, Smartphone, Upload } from 'lucide-re
 export function ThumbnailCompareTool() {
   const [thumbA, setThumbA] = useState<string | null>(null);
   const [thumbB, setThumbB] = useState<string | null>(null);
-  const [titleA, setTitleA] = useState('Version A — Bold Text & Clean Subject');
-  const [titleB, setTitleB] = useState('Version B — Curiosity Angle Without Clutter');
+  const [titleA, setTitleA] = useState('Version A: Bold Text & Clean Subject');
+  const [titleB, setTitleB] = useState('Version B: Curiosity Angle Without Clutter');
   const [mode, setMode] = useState<'desktop' | 'mobile'>('desktop');
   const refA = useRef<HTMLInputElement | null>(null);
   const refB = useRef<HTMLInputElement | null>(null);

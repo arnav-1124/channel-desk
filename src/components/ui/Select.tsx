@@ -13,7 +13,7 @@ export interface SelectOption {
   hint?: string;
 }
 
-/** Themed Radix Select — always renders above drawers & dialogs (`z-[75]`). */
+/** Themed Radix Select - always renders above drawers & dialogs (`z-[75]`). */
 export function Select({
   value,
   onValueChange,

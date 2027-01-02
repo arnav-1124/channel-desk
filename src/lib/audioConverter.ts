@@ -12,12 +12,12 @@ export interface AudioFormatInfo {
 }
 
 export const AUDIO_FORMATS: AudioFormatInfo[] = [
-  { id: 'wav', label: 'WAV — Lossless PCM (Best for editing)', short: 'WAV', fastSupported: true },
-  { id: 'mp3', label: 'MP3 — Compressed (Small universal file)', short: 'MP3', fastSupported: true },
-  { id: 'm4a', label: 'M4A (AAC) — Modern Apple / YouTube audio', short: 'M4A', fastSupported: false },
-  { id: 'flac', label: 'FLAC — Lossless compressed (~50% smaller)', short: 'FLAC', fastSupported: false },
-  { id: 'ogg', label: 'OGG (Vorbis) — Web & game audio', short: 'OGG', fastSupported: false },
-  { id: 'opus', label: 'OPUS — Ultra-small crisp voice', short: 'OPUS', fastSupported: false },
+  { id: 'wav', label: 'WAV (Lossless PCM, best for editing)', short: 'WAV', fastSupported: true },
+  { id: 'mp3', label: 'MP3 (Compressed, universal file)', short: 'MP3', fastSupported: true },
+  { id: 'm4a', label: 'M4A (AAC, Apple & YouTube audio)', short: 'M4A', fastSupported: false },
+  { id: 'flac', label: 'FLAC (Lossless compressed, ~50% smaller)', short: 'FLAC', fastSupported: false },
+  { id: 'ogg', label: 'OGG (Vorbis, web & game audio)', short: 'OGG', fastSupported: false },
+  { id: 'opus', label: 'OPUS (Ultra-small voice audio)', short: 'OPUS', fastSupported: false },
 ];
 
 export function isFormatSupportedByEngine(format: AudioOutputFormat, engine: AudioEngineMode): boolean {

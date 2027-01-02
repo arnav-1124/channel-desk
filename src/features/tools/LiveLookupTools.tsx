@@ -1,15 +1,40 @@
 import { useState } from 'react';
-import { Check, Copy, ExternalLink, Info, Loader2, Search } from 'lucide-react';
+import { Check, Copy, ExternalLink, Info, Loader2, RefreshCw, Search } from 'lucide-react';
 import { useWorkspace } from '@/app/WorkspaceContext';
 import {
   formatLookupError,
+  getLastLookupMeta,
   lookupPublicChannel,
   lookupPublicVideo,
+  type LookupResultMeta,
   type PublicChannelData,
   type PublicVideoData,
 } from '@/lib/ytLookupClient';
+import { formatCacheAge } from '@/lib/ytLookupSafety';
 
 export { MonetizationSignalTool } from './MonetizationSignalTool';
+
+function CacheNote({ meta, onRefresh, busy }: { meta: LookupResultMeta | null; onRefresh?: () => void; busy?: boolean }) {
+  if (!meta?.fromCache || !meta.cachedAt) return null;
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-border bg-secondary/50 px-3 py-1.5 text-[0.6875rem] text-muted-foreground">
+      <span>
+        Loaded from 1-hour cache ({formatCacheAge(meta.cachedAt)}, 0 YouTube calls)
+        {meta.partial ? '. Basic profile reused from an earlier check.' : '.'}
+      </span>
+      {meta.partial && onRefresh && (
+        <button
+          type="button"
+          disabled={busy}
+          onClick={onRefresh}
+          className="inline-flex items-center gap-1 text-foreground font-medium hover:underline cursor-pointer disabled:opacity-40"
+        >
+          <RefreshCw className="w-3 h-3 shrink-0" /> Load full details
+        </button>
+      )}
+    </div>
+  );
+}
 
 function CopyChip({ value, label }: { value: string; label?: string }) {
   const { notify } = useWorkspace();
@@ -25,7 +50,7 @@ function CopyChip({ value, label }: { value: string; label?: string }) {
       }}
       className="h-7 px-2.5 shrink-0 rounded-md border border-border bg-secondary hover:bg-accent text-[0.6875rem] text-foreground inline-flex items-center gap-1 cursor-pointer"
     >
-      {copied ? <Check className="w-3 h-3 text-emerald-500" /> : <Copy className="w-3 h-3 text-sky-500" />}
+      {copied ? <Check className="w-3 h-3 text-emerald-500" /> : <Copy className="w-3 h-3 text-muted-foreground" />}
       {label ?? (copied ? 'Copied' : 'Copy')}
     </button>
   );
@@ -44,16 +69,19 @@ export function TagExtractorTool() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [data, setData] = useState<PublicVideoData | null>(null);
+  const [meta, setMeta] = useState<LookupResultMeta | null>(null);
   const [selected, setSelected] = useState<Set<string>>(new Set());
 
   const run = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
     setData(null);
+    setMeta(null);
     setBusy(true);
     try {
       const res = await lookupPublicVideo(input);
       setData(res);
+      setMeta(getLastLookupMeta('video', input));
       setSelected(new Set(res.keywords));
     } catch (err) {
       setError(formatLookupError(err));
@@ -99,6 +127,7 @@ export function TagExtractorTool() {
 
       {data && (
         <div className="space-y-4">
+          <CacheNote meta={meta} />
           <div className="rounded-lg border border-border bg-background p-3.5 flex flex-wrap items-center justify-between gap-3">
             <div className="min-w-0">
               <div className="font-semibold text-sm text-foreground truncate">{data.title}</div>
@@ -147,14 +176,14 @@ export function TagExtractorTool() {
                 <button
                   type="button"
                   onClick={() => void navigator.clipboard.writeText(data.hashtags.join(' ')).then(() => notify('Copied hashtags'))}
-                  className="text-[0.6875rem] text-sky-600 dark:text-sky-400 hover:underline cursor-pointer"
+                  className="text-[0.6875rem] text-foreground hover:underline cursor-pointer"
                 >
                   Copy Hashtags
                 </button>
               </div>
               <div className="flex flex-wrap gap-1.5">
                 {data.hashtags.map((h) => (
-                  <span key={h} className="px-2 py-0.5 rounded-md bg-sky-500/12 border border-sky-500/25 text-sky-700 dark:text-sky-300 text-[0.6875rem]">
+                  <span key={h} className="px-2 py-0.5 rounded-md bg-secondary border border-border text-foreground text-[0.6875rem]">
                     {h}
                   </span>
                 ))}
@@ -172,14 +201,17 @@ export function VideoDataViewerTool() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [data, setData] = useState<PublicVideoData | null>(null);
+  const [meta, setMeta] = useState<LookupResultMeta | null>(null);
 
   const run = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
     setData(null);
+    setMeta(null);
     setBusy(true);
     try {
       setData(await lookupPublicVideo(input));
+      setMeta(getLastLookupMeta('video', input));
     } catch (err) {
       setError(formatLookupError(err));
     } finally {
@@ -215,11 +247,12 @@ export function VideoDataViewerTool() {
 
       {data && (
         <div className="space-y-4">
+          <CacheNote meta={meta} />
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
             <Stat label="Views" value={data.viewCount.toLocaleString()} />
             <Stat label="Length" value={fmtDuration(data.durationSeconds)} />
-            <Stat label="Published" value={data.publishDate ? data.publishDate.slice(0, 10) : '—'} />
-            <Stat label="Category" value={data.category || '—'} />
+            <Stat label="Published" value={data.publishDate ? data.publishDate.slice(0, 10) : '-'} />
+            <Stat label="Category" value={data.category || '-'} />
           </div>
 
           <div className="rounded-lg border border-border bg-background p-4 space-y-2.5">
@@ -258,19 +291,25 @@ export function ChannelIdFinderTool() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [data, setData] = useState<PublicChannelData | null>(null);
+  const [meta, setMeta] = useState<LookupResultMeta | null>(null);
 
-  const run = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const fetchChannel = async (forceRefresh = false) => {
     setError(null);
-    setData(null);
+    if (!forceRefresh) setData(null);
     setBusy(true);
     try {
-      setData(await lookupPublicChannel(input));
+      setData(await lookupPublicChannel(input, { forceRefresh }));
+      setMeta(getLastLookupMeta('channel', input));
     } catch (err) {
       setError(formatLookupError(err));
     } finally {
       setBusy(false);
     }
+  };
+
+  const run = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await fetchChannel(false);
   };
 
   return (
@@ -301,6 +340,7 @@ export function ChannelIdFinderTool() {
 
       {data && (
         <div className="space-y-4">
+          <CacheNote meta={meta} busy={busy} onRefresh={() => void fetchChannel(true)} />
           <div className="flex flex-wrap items-center gap-3 rounded-lg border border-border bg-background p-4">
             {data.avatarUrl && <img src={data.avatarUrl} alt={data.name} className="w-12 h-12 rounded-full border border-border object-cover shrink-0" />}
             <div className="min-w-0 flex-1">

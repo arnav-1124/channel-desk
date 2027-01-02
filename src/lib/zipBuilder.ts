@@ -1,6 +1,6 @@
 /**
  * Tiny zero-dependency store-mode ZIP archive builder (UTF-8 filenames + IEEE CRC32).
- * Runs 100% locally in browser memory — zero uploads, zero extra npm bloat, zero watermarks.
+ * Runs 100% locally in browser memory - zero uploads, zero extra npm bloat, zero watermarks.
  */
 
 export interface ZipFileEntry {

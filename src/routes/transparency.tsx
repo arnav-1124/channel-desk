@@ -25,7 +25,7 @@ function TransparencyPage() {
           </p>
         </div>
         <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-secondary border border-border text-[0.6875rem] font-medium text-foreground">
-          <ShieldCheck className="w-3.5 h-3.5 text-cyan-500" />
+          <ShieldCheck className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
           {inTauri ? 'Running Desktop App' : 'Running Web Preview'}
         </span>
       </header>
@@ -33,7 +33,7 @@ function TransparencyPage() {
       {/* Core Promises */}
       <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         {PRIVACY_PROMISES.map((p) => (
-          <div key={p.title} className="rounded-lg border border-border bg-card p-4 space-y-1.5">
+          <div key={p.title} className="rounded-lg border border-border bg-card/86 p-4 space-y-1.5">
             <div className="flex items-center gap-2 text-xs font-semibold text-foreground">
               <Lock className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
               <span>{p.title}</span>
@@ -44,9 +44,9 @@ function TransparencyPage() {
       </section>
 
       {/* Offline vs Network */}
-      <section className="rounded-xl border border-border bg-card p-5 space-y-3">
+      <section className="rounded-xl border border-border bg-card/86 p-5 space-y-3">
         <div className="flex items-center gap-2">
-          <HardDrive className="w-4 h-4 text-sky-500" />
+          <HardDrive className="w-4 h-4 text-muted-foreground shrink-0" />
           <h2 className="text-sm font-semibold text-foreground">100% Offline Features (Never Leave Your PC)</h2>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
@@ -60,9 +60,9 @@ function TransparencyPage() {
       </section>
 
       {/* Exact On-Demand Network Calls */}
-      <section className="rounded-xl border border-border bg-card overflow-hidden">
+      <section className="rounded-xl border border-border bg-card/86 overflow-hidden">
         <div className="px-5 py-4 border-b border-border flex items-center gap-2">
-          <Globe className="w-4 h-4 text-violet-500" />
+          <Globe className="w-4 h-4 text-muted-foreground shrink-0" />
           <div>
             <h2 className="text-sm font-semibold text-foreground">On-Demand Internet Lookups</h2>
             <p className="text-[0.6875rem] text-muted-foreground">These only run when you explicitly click their button. No background polling.</p>
@@ -113,7 +113,7 @@ function TransparencyPage() {
       </section>
 
       {/* Web vs Desktop Matrix */}
-      <section className="rounded-xl border border-border bg-card overflow-hidden">
+      <section className="rounded-xl border border-border bg-card/86 overflow-hidden">
         <div className="px-5 py-4 border-b border-border">
           <h2 className="text-sm font-semibold text-foreground">Web Version vs. Desktop App</h2>
           <p className="text-[0.6875rem] text-muted-foreground">Transparent side-by-side limits so you always know what works where.</p>
