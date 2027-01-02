@@ -1,6 +1,6 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { CheckCircle2, Download, Puzzle, RefreshCw } from 'lucide-react';
-import { Dialog } from '@/components/ui/Dialog';
+import { BrowserHelperDialog } from '@/features/tools/BrowserHelperDialog';
 import { isTauriRuntime } from '@/lib/storageAdapter';
 import {
   getExtensionStatus,
@@ -78,47 +78,7 @@ export function ExtensionStatusCard() {
         </div>
       </div>
 
-      <Dialog
-        open={installOpen}
-        onOpenChange={setInstallOpen}
-        title="Install ChannelDesk Helper (30 Seconds)"
-        description="Free Manifest V3 extension for Chrome, Edge, or Brave — anonymous fetches only, zero cookies sent."
-      >
-        <div className="space-y-4 text-xs">
-          <ol className="list-decimal pl-5 space-y-2 text-foreground leading-relaxed">
-            <li>
-              Click <strong>Download Helper (.zip)</strong> below and unzip it into a permanent folder.
-            </li>
-            <li>
-              Open <code className="font-mono px-1 py-0.5 rounded-sm bg-secondary border border-border">chrome://extensions</code>, <code className="font-mono px-1 py-0.5 rounded-sm bg-secondary border border-border">edge://extensions</code>, or <code className="font-mono px-1 py-0.5 rounded-sm bg-secondary border border-border">brave://extensions</code> and enable <strong>Developer mode</strong> (top right).
-            </li>
-            <li>
-              Click <strong>Load unpacked</strong>, select the unzipped folder containing <code className="font-mono px-1 py-0.5 rounded-sm bg-secondary border border-border">manifest.json</code>, then refresh this tab — this bar will turn green.
-            </li>
-          </ol>
-
-          <div className="rounded-lg border border-border bg-secondary/50 p-3 text-muted-foreground leading-relaxed">
-            <strong className="text-foreground">IP safety &amp; privacy:</strong> Max 1–2 lightweight requests per channel check, 1-hour local cache, safety cap of <strong>3 live lookups/hour</strong>, <code className="font-mono text-foreground">permissions: []</code>, and <code className="font-mono text-foreground">credentials: &quot;omit&quot;</code> (zero Google cookies sent).
-          </div>
-
-          <div className="flex flex-wrap items-center justify-end gap-2 pt-1">
-            <button
-              type="button"
-              onClick={() => pingExtension()}
-              className="h-8 px-3 rounded-md border border-border bg-card hover:bg-accent text-foreground inline-flex items-center gap-1.5 cursor-pointer"
-            >
-              <RefreshCw className="w-3.5 h-3.5 shrink-0" /> Re-check
-            </button>
-            <a
-              href="/downloads/channeldesk-helper.zip"
-              download="channeldesk-helper.zip"
-              className="h-8 px-3.5 rounded-md bg-primary text-primary-foreground hover:opacity-90 font-semibold inline-flex items-center gap-1.5"
-            >
-              <Download className="w-3.5 h-3.5 shrink-0" /> Download Helper (.zip)
-            </a>
-          </div>
-        </div>
-      </Dialog>
+      <BrowserHelperDialog open={installOpen} onOpenChange={setInstallOpen} />
     </>
   );
 }

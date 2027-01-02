@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Link } from '@tanstack/react-router';
 import {
   FolderCog,
@@ -8,6 +8,7 @@ import {
   Palette,
   PanelLeftClose,
   PanelLeftOpen,
+  Puzzle,
   ShieldCheck,
   Tv,
   Wrench,
@@ -16,8 +17,10 @@ import {
 import { useWorkspace } from '@/app/WorkspaceContext';
 import { useDesktopOnly } from '@/components/ui/DesktopOnlyDialog';
 import { Tooltip } from '@/components/ui/Tooltip';
+import { BrowserHelperDialog } from '@/features/tools/BrowserHelperDialog';
 import { getAppVersion } from '@/lib/appUpdater';
 import { isTauriRuntime } from '@/lib/storageAdapter';
+import { getExtensionStatus, subscribeExtensionStatus } from '@/lib/ytExtensionBridge';
 import { formatDisplayPath } from '@/lib/utils';
 
 const STORAGE_WIDTH = 'channeldesk.sidebar.width';
@@ -72,6 +75,12 @@ export function AppSidebar({
   const [width, setWidth] = useState<number>(readSavedWidth);
   const [collapsed, setCollapsed] = useState<boolean>(readSavedCollapsed);
   const [dragging, setDragging] = useState(false);
+  const [helperOpen, setHelperOpen] = useState(false);
+  const ext = useSyncExternalStore(
+    subscribeExtensionStatus,
+    getExtensionStatus,
+    () => ({ connected: false, version: null }),
+  );
   const startXRef = useRef(0);
   const startWidthRef = useRef(width);
 
@@ -279,8 +288,34 @@ export function AppSidebar({
         )}
       </div>
 
-      {/* Separate Bottom System Section (Appearance, How It Works, future Login/API) */}
+      {/* Separate Bottom System Section (Appearance, How It Works, Browser Helper) */}
       <nav aria-label="App Settings" className="p-2 border-t border-sidebar-border flex flex-col gap-0.5">
+        {!inTauri && (
+          <Tooltip content="Simple guide: download & add the free browser helper extension" side="right">
+            <button
+              type="button"
+              onClick={() => {
+                onCloseMobile();
+                setHelperOpen(true);
+              }}
+              className={`group flex items-center rounded-md text-xs text-sidebar-foreground/85 hover:bg-accent hover:text-accent-foreground transition-colors cursor-pointer ${
+                collapsed && !mobileOpen ? 'h-9 justify-center px-0' : 'h-8 justify-between px-2.5'
+              }`}
+            >
+              <span className="flex items-center gap-2.5 min-w-0">
+                <Puzzle className="w-4 h-4 shrink-0 text-sky-500" />
+                {(!collapsed || mobileOpen) && <span className="truncate">Browser Helper</span>}
+              </span>
+              {(!collapsed || mobileOpen) && (
+                <span
+                  className={`w-1.5 h-1.5 rounded-full shrink-0 ${
+                    ext.connected ? 'bg-emerald-500' : 'bg-amber-500'
+                  }`}
+                />
+              )}
+            </button>
+          </Tooltip>
+        )}
         {SYSTEM_ITEMS.map(({ to, label, tip, icon: Icon, iconColor }) => (
           <Tooltip key={to} content={tip} side="right">
             <Link
@@ -352,6 +387,7 @@ export function AppSidebar({
         </div>
       </Tooltip>
     </aside>
+    {!inTauri && <BrowserHelperDialog open={helperOpen} onOpenChange={setHelperOpen} />}
     </>
   );
 }
