@@ -298,7 +298,7 @@ select {
   .lu-footer-spin,
   .lu-footer-spin-rev,
   .lu-footer-wave,
-  .lu-wordmark-breathe {
+  .lu-wordmark-trace {
     animation: none !important;
   }
   .cd-reveal {
@@ -382,12 +382,15 @@ select {
   0% { transform: scale(0.35); opacity: 0.36; }
   100% { transform: scale(2.6); opacity: 0; }
 }
-@keyframes lu-wordmark-breathe {
-  0%, 100% { opacity: 0.05; transform: translate3d(0, 0, 0); }
-  50% { opacity: 0.1; transform: translate3d(0, -3px, 0); }
+@keyframes lu-wordmark-trace {
+  0% { stroke-dashoffset: 1200; }
+  100% { stroke-dashoffset: 0; }
 }
 .lu-horizon-scan { animation: lu-horizon-scan 9s ease-in-out infinite; }
 .lu-footer-spin { animation: lu-arc-sweep 48s linear infinite; }
 .lu-footer-spin-rev { animation: lu-gyro-b 68s linear infinite; }
 .lu-footer-wave { animation: lu-footer-wave 5.2s cubic-bezier(0.16, 1, 0.3, 1) infinite; }
-.lu-wordmark-breathe { animation: lu-wordmark-breathe 7s ease-in-out infinite; }
+.lu-wordmark-trace {
+  stroke-dasharray: 110 490;
+  animation: lu-wordmark-trace 9s linear infinite;
+}
