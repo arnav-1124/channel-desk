@@ -59,7 +59,7 @@ export function Slider({
         if (e.key === 'ArrowLeft') onChange(snap(value - step));
         else if (e.key === 'ArrowRight') onChange(snap(value + step));
       }}
-      className="relative h-5 flex items-center select-none touch-none cursor-pointer group focus:outline-none"
+      className="relative w-full h-5 flex items-center select-none touch-none cursor-pointer group focus:outline-none"
     >
       <div className="w-full h-1.5 rounded-full bg-secondary border border-border overflow-hidden">
         <div className="h-full bg-primary transition-none" style={{ width: `${pct}%` }} />

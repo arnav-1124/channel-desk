@@ -9,6 +9,7 @@ import { CommentGeneratorTool } from './CommentGeneratorTool';
 import { DescriptionTemplateTool } from './DescriptionTemplateTool';
 import { DesktopMediaTool } from './DesktopMediaTool';
 import { FeedMockupTool } from './FeedMockupTool';
+import { ImageConverterTool } from './ImageConverterTool';
 import {
   ChannelIdFinderTool,
   MonetizationSignalTool,
@@ -99,6 +100,8 @@ export function ToolRenderer({ slug }: { slug: string }) {
       return <RpmCompareTool />;
     case 'youtube-audio-converter':
       return <AudioConverterTool />;
+    case 'image-format-converter':
+      return <ImageConverterTool />;
     default:
       return <CalculatorsTab />;
   }

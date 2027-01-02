@@ -2,6 +2,7 @@ import { TOOL_CATALOG_EXTRA } from './toolCatalogExtra';
 
 export type ToolCategory =
   | 'all'
+  | 'converters'
   | 'calculators'
   | 'extractors'
   | 'seo'
@@ -59,7 +60,8 @@ export interface ToolDefinition {
     | 'descTemplate'
     | 'bitrate'
     | 'rpmChart'
-    | 'audioConvert';
+    | 'audioConvert'
+    | 'imageConvert';
   iconColor: string;
   featured?: boolean;
   requiresLookup?: boolean;
@@ -73,6 +75,7 @@ export interface ToolDefinition {
 
 export const TOOL_CATEGORIES: Array<{ id: ToolCategory; label: string }> = [
   { id: 'all', label: 'All Tools' },
+  { id: 'converters', label: 'Format Converters' },
   { id: 'calculators', label: 'Calculators' },
   { id: 'extractors', label: 'Extractors' },
   { id: 'seo', label: 'SEO & Audit' },

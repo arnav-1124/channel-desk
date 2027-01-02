@@ -15,6 +15,7 @@ import {
   HeartHandshake,
   Hash,
   Image as ImageIcon,
+  ImageDown,
   Info,
   Link2,
   ListOrdered,
@@ -85,6 +86,7 @@ const ICONS: Record<ToolDefinition['iconKey'], typeof Tag> = {
   bitrate: HardDriveUpload,
   rpmChart: BarChart3,
   audioConvert: AudioLines,
+  imageConvert: ImageDown,
 };
 
 export function ToolIcon({ tool, className = 'w-4 h-4' }: { tool: ToolDefinition; className?: string }) {

@@ -1,8 +1,8 @@
 # ChannelDesk
 
-Free, local-first YouTube channel workspace & **33 creator tools** — manage multiple channels, benchmark competitors in a Watchlist, plan uploads on a Kanban board, and run fast zero-ad tools from **any local or cloud-synced drive**.
+Free, local-first YouTube channel workspace & **34 creator tools** — manage multiple channels, benchmark competitors in a Watchlist, plan uploads on a Kanban board, and run fast zero-ad tools from **any local or cloud-synced drive**.
 
-- **Web App:** https://channel-desk-two.vercel.app/ (Landing page at `/`, workspace at `/dashboard`, 33 SEO tool pages at `/tools`)
+- **Web App:** https://channel-desk-two.vercel.app/ (Landing page at `/`, workspace at `/dashboard`, 34 SEO tool pages at `/tools`)
 - **Desktop App (Windows `.exe` / `.msi`):** https://github.com/arnav-1124/channel-desk/releases/latest (`v1.2.2`)
 - **Optional Browser Helper Extension (MV3, `$0/mo`):** [`extension/`](./extension/README.md) — runs public YouTube lookups from your own browser IP (`permissions: []`, zero cookies, `1–2` requests/check, 1h cache, max `3/hr` cap)
 

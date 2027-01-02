@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { createFileRoute, Link } from '@tanstack/react-router';
-import { ArrowLeft, Check, Copy, Info, Star } from 'lucide-react';
+import { ArrowLeft, Check, Copy, Star } from 'lucide-react';
 import { useWorkspace } from '@/app/WorkspaceContext';
 import { Tooltip } from '@/components/ui/Tooltip';
 import { ExtensionStatusCard } from '@/features/tools/ExtensionStatusCard';
 import { SourceBadge, ToolIcon } from '@/features/tools/SourceBadge';
+import { ToolGuidesAccordion } from '@/features/tools/ToolGuidesAccordion';
 import { ToolRenderer } from '@/features/tools/ToolRenderer';
 import { findToolBySlug, getRelatedTools } from '@/lib/toolCatalog';
 
@@ -120,38 +121,8 @@ function ToolDetailPage() {
       {/* Interactive Tool Body */}
       <ToolRenderer slug={tool.slug} />
 
-      {/* Radical Transparency: Accuracy & Source Note */}
-      <section className="rounded-xl border border-border bg-secondary/50 p-4 flex items-start gap-2.5 text-xs">
-        <Info className="w-4 h-4 text-sky-500 shrink-0 mt-0.5" />
-        <div className="space-y-1">
-          <div className="font-semibold text-foreground">Data Source &amp; Accuracy Note</div>
-          <p className="text-muted-foreground leading-relaxed">{tool.accuracyNote}</p>
-        </div>
-      </section>
-
-      {/* SEO-Rich How To + FAQ (Beats TubePilot's missing guides & FAQs!) */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-        <section className="rounded-xl border border-border bg-card p-5 space-y-2.5">
-          <h2 className="text-sm font-semibold text-foreground">How to Use {tool.name}</h2>
-          <ol className="list-decimal pl-5 space-y-1.5 text-muted-foreground leading-relaxed">
-            {tool.howTo.map((step) => (
-              <li key={step}>{step}</li>
-            ))}
-          </ol>
-        </section>
-
-        <section className="rounded-xl border border-border bg-card p-5 space-y-3">
-          <h2 className="text-sm font-semibold text-foreground">Frequently Asked Questions</h2>
-          <div className="space-y-2.5">
-            {tool.faq.map((item) => (
-              <div key={item.q} className="space-y-0.5">
-                <h3 className="font-semibold text-foreground">{item.q}</h3>
-                <p className="text-muted-foreground leading-relaxed">{item.a}</p>
-              </div>
-            ))}
-          </div>
-        </section>
-      </div>
+      {/* Clean Collapsible Transparency, How-To & FAQ Accordion */}
+      <ToolGuidesAccordion tool={tool} />
 
       {/* Related Tools Internal Linking Grid */}
       <section className="space-y-3 pt-2">
