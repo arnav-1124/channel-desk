@@ -199,7 +199,7 @@ async function runApiSmoke(apiBase) {
   const checks = [
     {
       name: 'monetize-channel-zogo',
-      url: `${apiBase}/api/yt-lookup?mode=monetize&target=%40ZoGoPunjabi`,
+      url: `${apiBase}/api/yt-lookup?mode=monetize&target=%40IShowSpeed`,
       expectStatus: 200,
       validate: (d) =>
         d.targetType === 'channel' &&
@@ -242,7 +242,7 @@ async function runApiSmoke(apiBase) {
     },
     {
       name: 'channel-zogo-counts',
-      url: `${apiBase}/api/yt-lookup?mode=channel&target=%40ZoGoPunjabi`,
+      url: `${apiBase}/api/yt-lookup?mode=channel&target=%40IShowSpeed`,
       expectStatus: 200,
       validate: (d) =>
         d.channelId && d.subscriberText

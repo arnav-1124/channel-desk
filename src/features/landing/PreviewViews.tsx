@@ -402,23 +402,23 @@ export function PreviewBoardView() {
   );
 }
 
-const CHANNEL_BENCH: Record<'aquadrop' | 'raat', { label: string; rows: Array<{ metric: string; mine: string; watch: string }> }> = {
-  aquadrop: {
-    label: 'AquaDrop POV',
+const CHANNEL_BENCH: Record<'ishowspeed' | 'pewdiepie', { label: string; rows: Array<{ metric: string; mine: string; watch: string }> }> = {
+  ishowspeed: {
+    label: 'IShowSpeed',
     rows: [
-      { metric: 'Avg Views / Video', mine: '18.4K', watch: '41.8K' },
-      { metric: 'Avg Like Rate', mine: '3.9%', watch: '5.1%' },
-      { metric: 'Upload Pace', mine: '1.2 / wk', watch: '2.5 / wk' },
-      { metric: 'Hashtag Purity', mine: '96 / 100', watch: '88 / 100' },
+      { metric: 'Avg Views / Video', mine: '18.4K', watch: '4.1M' },
+      { metric: 'Avg Like Rate', mine: '3.9%', watch: '5.6%' },
+      { metric: 'Upload Pace', mine: '1.2 / wk', watch: '3.0 / wk' },
+      { metric: 'Hashtag Purity', mine: '96 / 100', watch: '89 / 100' },
     ],
   },
-  raat: {
-    label: 'Raat Ki Kahaniyan',
+  pewdiepie: {
+    label: 'PewDiePie',
     rows: [
-      { metric: 'Avg Views / Video', mine: '32.1K', watch: '49.6K' },
-      { metric: 'Avg Like Rate', mine: '5.4%', watch: '4.8%' },
-      { metric: 'Upload Pace', mine: '2.0 / wk', watch: '1.8 / wk' },
-      { metric: 'Hashtag Purity', mine: '92 / 100', watch: '81 / 100' },
+      { metric: 'Avg Views / Video', mine: '32.1K', watch: '2.8M' },
+      { metric: 'Avg Like Rate', mine: '5.4%', watch: '6.2%' },
+      { metric: 'Upload Pace', mine: '2.0 / wk', watch: '1.5 / wk' },
+      { metric: 'Hashtag Purity', mine: '92 / 100', watch: '94 / 100' },
     ],
   },
 };
@@ -427,8 +427,8 @@ export function PreviewWatchlistView({
   selectedId,
   onSelectId,
 }: {
-  selectedId: 'aquadrop' | 'raat';
-  onSelectId: (id: 'aquadrop' | 'raat') => void;
+  selectedId: 'ishowspeed' | 'pewdiepie';
+  onSelectId: (id: 'ishowspeed' | 'pewdiepie') => void;
 }) {
   const [refreshed, setRefreshed] = useState(false);
   const bench = CHANNEL_BENCH[selectedId];
@@ -451,7 +451,7 @@ export function PreviewWatchlistView({
       </div>
 
       <div className="inline-flex rounded-md border border-border bg-card p-0.5 gap-0.5">
-        {(['aquadrop', 'raat'] as const).map((id) => (
+        {(['ishowspeed', 'pewdiepie'] as const).map((id) => (
           <button
             key={id}
             type="button"

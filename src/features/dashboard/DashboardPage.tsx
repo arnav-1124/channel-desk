@@ -223,7 +223,7 @@ export function DashboardPage() {
             <KpiCard label="Hashtag Purity" value={`${purity.score}/100`} sub={purity.label} />
           </div>
 
-          {/* Signal Warning Banner (inspired by @hiitsjoy teardown!) */}
+          {/* Topic Focus Alert Banner */}
           {purity.warning && (
             <div className="rounded-lg border border-border bg-secondary/70 px-4 py-2.5 text-xs text-foreground flex items-center gap-2">
               <AlertCircle className="w-4 h-4 shrink-0 text-muted-foreground" />

@@ -274,7 +274,7 @@ function ChannelsPage() {
           </p>
           <p className="max-w-md mx-auto">
             {roleTab === 'watchlist'
-              ? 'Click "Import from YouTube" and enter any public channel (like @aquadroppov) to track its videos, views, upload pace, and growth separately from your own channels.'
+              ? 'Click "Import from YouTube" and enter any public channel (like @IShowSpeed or @PewDiePie) to track its videos, views, upload pace, and growth separately from your own channels.'
               : 'Create a new channel or import your existing YouTube channel automatically.'}
           </p>
           {scan && (

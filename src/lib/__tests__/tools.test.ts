@@ -32,11 +32,11 @@ describe('local creator tools', () => {
   it('scores complete video SEO metadata highly', () => {
     const res = scoreSeoMetadata({
       kind: 'video',
-      title: 'Raat 12 Baje Rasoi Mein Chauthi Thali Kyun? | Hindi Story',
+      title: 'I Beat the Hardest Level in 10 Minutes | Gaming Challenge',
       description:
-        'Neempur gaon ki ek purani rasoi mein har raat barah baje chaar thaliyan sajti thin, jabki ghar mein sirf teen log rehte the. Dekhiye yeh poori kahani aur uska anokha rahasya!\n\n00:00 Hook\n00:40 Story\n02:10 Twist',
-      tags: ['hindi', 'story', 'mystery', 'horror', 'animation'],
-      hashtags: ['#HindiStories', '#Mystery'],
+        'Testing the hardest boss fight live with zero restarts, full reaction commentary, and frame-by-frame tips. Watch the entire gaming challenge run from start to finish and see how it ended!\n\n00:00 Hook\n00:40 Attempt\n02:10 Ending',
+      tags: ['gaming', 'challenge', 'boss', 'live', 'walkthrough'],
+      hashtags: ['#Gaming', '#Challenge'],
       hasThumbnail: true,
       hasCaption: true,
       hasScript: true,
@@ -55,7 +55,7 @@ describe('local creator tools', () => {
     expect(buildTimestampUrl('https://youtu.be/6iLcV_vSrRs', 95)).toBe('https://www.youtube.com/watch?v=6iLcV_vSrRs&t=95s');
     expect(buildEmbedCode('6iLcV_vSrRs', { width: 560, height: 315, startSec: 12 })).toContain('youtube-nocookie.com/embed/6iLcV_vSrRs?start=12');
     expect(buildRssUrl('UCmO2MhBKRaRswFGYYY-9rSA')?.url).toContain('channel_id=UCmO2MhBKRaRswFGYYY-9rSA');
-    expect(buildApaCitation({ channel: 'Uroka', date: '2026-12-22', title: 'Slide POV', url: 'https://youtu.be/abc' })).toContain('Uroka. (2026, December 22).');
+    expect(buildApaCitation({ channel: 'IShowSpeed', date: '2026-12-22', title: 'Live Gaming Challenge', url: 'https://youtu.be/abc' })).toContain('IShowSpeed. (2026, December 22).');
   });
 
   it('parses YouTube Studio CSV while skipping the Total row', () => {

@@ -10,9 +10,9 @@ import {
 import { ContentItemMetaSchema, type ChannelMeta, type DiscoveredItem } from '../schemas';
 
 const SAMPLE_CHANNEL: ChannelMeta = {
-  slug: 'raat-ki-kahaniyan',
-  name: 'Raat Ki Kahaniyan',
-  handle: '@RaatKiKahaniyan',
+  slug: 'pewdiepie',
+  name: 'PewDiePie',
+  handle: '@PewDiePie',
   language: 'hi',
   role: 'owned',
   defaultDescriptionFooter: 'Subscribe for weekly animated stories!',
@@ -23,16 +23,16 @@ const SAMPLE_CHANNEL: ChannelMeta = {
 
 const SAMPLE_ITEM: DiscoveredItem = {
   slug: 'ep001-chauthi-thali',
-  channelSlug: 'raat-ki-kahaniyan',
+  channelSlug: 'pewdiepie',
   kind: 'video',
-  folderPath: 'D:/Channels/channels/raat-ki-kahaniyan/videos/ep001-chauthi-thali',
+  folderPath: 'D:/Channels/channels/pewdiepie/videos/ep001-gaming-challenge',
   hasMetaJson: true,
   unresolvedNotes: 0,
   meta: {
     slug: 'ep001-chauthi-thali',
-    channelSlug: 'raat-ki-kahaniyan',
+    channelSlug: 'pewdiepie',
     kind: 'video',
-    title: 'Raat 12 Baje Chauthi Thali',
+    title: 'Ultimate Gaming Challenge',
     status: 'ready',
     description: 'Hook line\n\n00:00 Intro\n00:45 Story Begins\n02:10 Ending Twist',
     tags: ['hindi story', 'mystery'],

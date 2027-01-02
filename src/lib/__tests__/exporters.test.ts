@@ -3,9 +3,9 @@ import { buildChannelExport, buildItemExport } from '../exporters';
 import type { ChannelMeta, DiscoveredItem } from '../schemas';
 
 const CH: ChannelMeta = {
-  slug: 'raat-ki-kahaniyan',
-  name: 'Raat Ki Kahaniyan',
-  handle: '@RaatKiKahaniyan',
+  slug: 'ishowspeed',
+  name: 'IShowSpeed',
+  handle: '@IShowSpeed',
   language: 'hi',
   role: 'owned',
   defaultDescriptionFooter: 'Subscribe for weekly stories!',
@@ -16,7 +16,7 @@ const CH: ChannelMeta = {
 
 const ITEM: DiscoveredItem = {
   slug: 'ep001-thali',
-  channelSlug: 'raat-ki-kahaniyan',
+  channelSlug: 'ishowspeed',
   kind: 'video',
   folderPath: 'D:/demo/ep001-thali',
   hasMetaJson: true,
@@ -25,7 +25,7 @@ const ITEM: DiscoveredItem = {
   warnings: ['No Video', 'No Thumb'],
   meta: {
     slug: 'ep001-thali',
-    channelSlug: 'raat-ki-kahaniyan',
+    channelSlug: 'ishowspeed',
     kind: 'video',
     title: 'रात 12 बजे… चौथी थाली',
     status: 'review',
@@ -54,7 +54,7 @@ describe('exporters', () => {
 
   it('generates Notion markdown with checklist & table', () => {
     const chMd = buildChannelExport(CH, [ITEM], 'notion-md');
-    expect(chMd.content).toContain('# Raat Ki Kahaniyan');
+    expect(chMd.content).toContain('# IShowSpeed');
     expect(chMd.content).toContain('| रात 12 बजे… चौथी थाली | video | Review |');
     const itemMd = buildItemExport(ITEM, CH, 'notion-md', { scriptText: 'Hello world' });
     expect(itemMd.content).toContain('## Upload Checklist');

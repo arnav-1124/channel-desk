@@ -102,8 +102,8 @@ const TITLES: Record<PreviewTab, string> = {
 };
 
 const CHANNELS = [
-  { id: 'aquadrop', name: 'AquaDrop POV', count: 31 },
-  { id: 'raat', name: 'Raat Ki Kahaniyan', count: 18 },
+  { id: 'ishowspeed', name: 'IShowSpeed', count: 31 },
+  { id: 'pewdiepie', name: 'PewDiePie', count: 18 },
 ] as const;
 
 export function LiveAppPreview() {
@@ -111,7 +111,7 @@ export function LiveAppPreview() {
   const [previewMode, setPreviewMode] = useState<'dark' | 'light'>('dark');
   const [previewRadius, setPreviewRadius] = useState<PreviewAccent>('balanced');
   const [collapsed, setCollapsed] = useState(false);
-  const [selectedChannelId, setSelectedChannelId] = useState<'aquadrop' | 'raat'>('aquadrop');
+  const [selectedChannelId, setSelectedChannelId] = useState<'ishowspeed' | 'pewdiepie'>('ishowspeed');
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [spin, setSpin] = useState(false);

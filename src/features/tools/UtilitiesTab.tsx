@@ -161,7 +161,7 @@ export function UtilitiesTab({ focus = 'all' }: { focus?: UtilitiesFocus }) {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <Field label="Channel Name">
-            <input value={apaCh} onChange={(e) => setApaCh(e.target.value)} placeholder="Example: Raat Ki Kahaniyan" className="w-full h-9 px-3 rounded-md bg-background border border-input text-foreground focus:outline-none focus:border-ring" />
+            <input value={apaCh} onChange={(e) => setApaCh(e.target.value)} placeholder="Example: IShowSpeed" className="w-full h-9 px-3 rounded-md bg-background border border-input text-foreground focus:outline-none focus:border-ring" />
           </Field>
           <div className="flex flex-col gap-1">
             <span className="text-[0.6875rem] text-muted-foreground">Upload Date</span>

@@ -44,7 +44,7 @@ export function CreateChannelModal({
             autoFocus
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="e.g. Raat Ki Kahaniyan"
+            placeholder="e.g. PewDiePie"
             className="w-full h-9 px-3 rounded-md bg-background border border-input text-foreground focus:outline-none focus:border-ring"
           />
         </label>

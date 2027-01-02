@@ -147,7 +147,7 @@ export function ImportChannelModal({
             disabled={running}
             value={handle}
             onChange={(e) => setHandle(e.target.value)}
-            placeholder={role === 'watchlist' ? '@aquadroppov or https://www.youtube.com/@handle' : '@yourchannel or https://www.youtube.com/@handle'}
+            placeholder={role === 'watchlist' ? '@IShowSpeed or https://www.youtube.com/@handle' : '@yourchannel or https://www.youtube.com/@handle'}
             className="w-full h-9 px-3 rounded-md bg-background border border-input text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-ring disabled:opacity-50"
           />
           <span className="block text-[0.65625rem] text-muted-foreground">
